@@ -172,6 +172,7 @@ void browser::browser::assets_edit_erase ( int32_t from, int32_t to ) {
 		return;
 
 	assets_edit_text.remove_range ( static_cast < size_t > ( low ), static_cast < size_t > ( high - low ) );
+	assets_edit_problem.set ( L"" );
 	assets_edit_caret = low;
 	assets_edit_anchor = low;
 	assets_edit_dirty = true;
@@ -203,6 +204,7 @@ void browser::browser::assets_edit_insert ( const wchar_t* text, int32_t count )
 		made.push ( assets_edit_text [ static_cast < size_t > ( i ) ] );
 
 	assets_edit_text = staple::move ( made );
+	assets_edit_problem.set ( L"" );
 	assets_edit_caret = at + added;
 	assets_edit_anchor = assets_edit_caret;
 	assets_edit_dirty = true;
