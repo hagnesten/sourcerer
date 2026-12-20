@@ -4,6 +4,32 @@
 #include "staple/writer/writer.h"
 #include "staple/math/math.h"
 
+bool stage::material_switch ( const formats::material_info& info, const wchar_t* name ) {
+
+	for ( const formats::material_param& param : info.params )
+		if ( param.kind == formats::material_param_int && staple::same_text ( param.name.get ( ), name ) )
+			return !staple::same_text ( param.value.get ( ), L"0" ) && !param.value.empty ( );
+
+	return false;
+
+}
+
+bool stage::material_cutout ( const formats::material_info& info ) {
+
+	const wchar_t* shader = info.shader.get ( );
+
+	return material_switch ( info, L"F_ALPHA_TEST" ) || material_switch ( info, L"F_TRANSLUCENT" ) || material_switch ( info, L"F_OVERLAY" ) || staple::contains_folded ( shader, L"overlay" ) || staple::contains_folded ( shader, L"decal" ) || staple::contains_folded ( shader, L"foliage" );
+
+}
+
+bool stage::material_additive ( const formats::material_info& info ) {
+
+	const wchar_t* shader = info.shader.get ( );
+
+	return material_switch ( info, L"F_ADDITIVE_BLEND" ) || staple::contains_folded ( shader, L"spritecard" ) || staple::contains_folded ( shader, L"csgo_effects" ) || staple::contains_folded ( shader, L"light_shaft" ) || staple::contains_folded ( shader, L"lightshaft" );
+
+}
+
 bool stage::read_material ( texture_source& source, const wchar_t* material, model_texture& out ) {
 
 	out = model_texture ( );
@@ -21,6 +47,9 @@ bool stage::read_material ( texture_source& source, const wchar_t* material, mod
 	formats::material_info info;
 
 	if ( formats::read_material ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) ) {
+
+		out.flags |= material_cutout ( info ) ? link::scene_flag_alpha_test : 0;
+		out.flags |= material_additive ( info ) ? link::scene_flag_additive : 0;
 
 		const wchar_t* names [ 3 ] [ 2 ] = { { L"g_tNormal", L"g_tNormalRoughness" }, { L"g_tMetalness", L"g_tRoughness" }, { L"g_tAmbientOcclusion", L"g_tAmbientOcclusion" } };
 		const int32_t bits [ 3 ] = { link::scene_flag_normal, link::scene_flag_material, link::scene_flag_occlusion };

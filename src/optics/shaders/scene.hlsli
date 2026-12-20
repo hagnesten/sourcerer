@@ -23,6 +23,7 @@ static const int FLAG_OCCLUSION = 4;
 static const int FLAG_HEMI = 8;
 static const int FLAG_TWO_CHANNEL = 16;
 static const int FLAG_ROUGH_ONLY = 32;
+static const int FLAG_ALPHA_TEST = 64;
 
 static const float PI = 3.14159265;
 
@@ -175,6 +176,10 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 
 	bool textured = options.x > 0.5 && mode != MODE_CLAY && mode != MODE_WIREFRAME;
 	float4 base = textured ? color_texture.Sample ( wrap_sampler, input.uv ) : float4 ( 0.62, 0.63, 0.66, 1.0 );
+
+	if ( textured && ( flags & FLAG_ALPHA_TEST ) )
+		clip ( base.a - 0.5 );
+
 	float roughness = 0.62;
 	float metalness = 0.0;
 	float occlusion = 1.0;

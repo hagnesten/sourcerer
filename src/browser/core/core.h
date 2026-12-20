@@ -10,6 +10,7 @@
 #include "formats/model/model.h"
 #include "formats/decode/decode.h"
 #include "formats/vmdl/vmdl.h"
+#include "formats/map_world/map_world.h"
 #include "formats/source2/source2.h"
 #include "formats/resource/resource.h"
 #include "formats/texture/texture.h"
@@ -240,6 +241,22 @@ namespace browser {
 
 		void assets_load_model ( int32_t index );
 
+		bool assets_read_any ( const wchar_t* path, staple::list < uint8_t >& out );
+
+		bool assets_open_file ( const wchar_t* path, formats::asset_archive& made );
+
+		void assets_open_companion ( );
+
+		bool assets_load_map ( int32_t index );
+
+		void assets_map_build ( );
+
+		int32_t assets_map_pick ( math::rect view, math::vec2 at );
+
+		void assets_map_open_picked ( );
+
+		void draw_map_bar ( math::rect bar, float x, float right );
+
 		bool assets_load_texture ( const wchar_t* material );
 
 		void assets_pick_skin ( int32_t skin );
@@ -297,6 +314,22 @@ namespace browser {
 		staple::text assets_paint_folder;
 		staple::text assets_model_twin;
 		bool assets_model_stand_in = false;
+		formats::map_world assets_map;
+		bool assets_is_map = false;
+		staple::list < int32_t > assets_map_owner;
+		formats::asset_archive assets_companion;
+		staple::text assets_companion_path;
+		int32_t assets_map_picked = -1;
+		int32_t assets_map_missing = 0;
+		int32_t assets_map_loaded = 0;
+		double assets_map_seconds = 0.0;
+		int32_t assets_slots_sent = 0;
+		optics::color assets_map_sky;
+		bool assets_map_has_sky = false;
+
+		void assets_map_read_sky ( );
+		math::vec2 assets_view_press;
+		bool assets_view_moved = false;
 		formats::material_info assets_material;
 		bool assets_is_material = false;
 		staple::list < int32_t > assets_material_rows;

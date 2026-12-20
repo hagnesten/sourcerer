@@ -44,7 +44,7 @@ namespace optics {
 
 	class canvas;
 
-	constexpr int32_t scene_material_slots = 32;
+	constexpr int32_t scene_material_slots = 1024;
 
 	constexpr int32_t scene_map_count = 4;
 
@@ -61,6 +61,8 @@ namespace optics {
 	constexpr int32_t scene_flag_two_channel = 16;
 
 	constexpr int32_t scene_flag_rough_only = 32;
+
+	constexpr int32_t scene_flag_alpha_test = 64;
 
 	constexpr uint32_t scene_msaa_samples = 4;
 

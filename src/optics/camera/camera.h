@@ -28,4 +28,6 @@ namespace optics {
 
 	void orbit_fly ( orbit_camera& camera, float forward, float across, float rise );
 
+	void orbit_ray ( const orbit_camera& camera, float aspect, float across, float up, float* origin, float* direction );
+
 }

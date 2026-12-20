@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -146,6 +146,10 @@
     <ClCompile Include="src\staple\utf8\utf8.cpp" />
     <ClCompile Include="src\staple\writer\writer.cpp" />
     <ClCompile Include="src\staple\zstd\zstd.cpp" />
+    <ClCompile Include="src\formats\archive_index\archive_index.cpp" />
+    <ClCompile Include="src\formats\map_world\map_world.cpp" />
+    <ClCompile Include="src\browser\tools\map\map.cpp" />
+    <ClCompile Include="src\browser\views\map\map.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\browser\common\effect_load\effect_load.h" />
@@ -277,6 +281,10 @@
     <ClInclude Include="src\staple\utility\utility.h" />
     <ClInclude Include="src\staple\writer\writer.h" />
     <ClInclude Include="src\staple\zstd\zstd.h" />
+    <ClInclude Include="src\formats\archive_index\archive_index.h" />
+    <ClInclude Include="src\formats\map_world\map_world.h" />
+    <ClInclude Include="src\browser\tools\map\map.h" />
+    <ClInclude Include="src\browser\views\map\map.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\optics\shaders\ui_vs.hlsl">

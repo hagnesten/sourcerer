@@ -7,13 +7,38 @@
 void browser::browser::assets_open ( const wchar_t* path ) {
 
 	formats::asset_archive made;
+
+	if ( !assets_open_file ( path, made ) )
+		return;
+
+	assets_adopt ( made, path, true );
+
+	if ( assets_archive.entries.count ( ) > map_world_scan_limit )
+		return;
+
+	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ ) {
+
+		if ( !formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L"/world.vwrld_c" ) )
+			continue;
+
+		assets_reveal ( i );
+		assets_select ( i );
+
+		return;
+
+	}
+
+}
+
+bool browser::browser::assets_open_file ( const wchar_t* path, formats::asset_archive& made ) {
+
 	machine::mapping main_map;
 
 	if ( !machine::map_file ( path, false, main_map ) || !main_map.data ) {
 
 		assets_note.set ( L"Could not read that file." );
 
-		return;
+		return false;
 
 	}
 
@@ -27,9 +52,9 @@ void browser::browser::assets_open ( const wchar_t* path ) {
 	if ( !formats::open_archive_view ( main_map.data, main_map.size, leaf, made ) ) {
 
 		formats::release_archive ( made );
-		assets_note.set ( L"Sourcerer does not recognise that file as a Source VPK, Unreal pak or IoStore, or a Unity bundle." );
+		assets_note.set ( L"Sourcerer does not recognize that file as a Source VPK, Unreal pak or IoStore, or a Unity bundle." );
 
-		return;
+		return false;
 
 	}
 
@@ -86,7 +111,7 @@ void browser::browser::assets_open ( const wchar_t* path ) {
 			formats::release_archive ( made );
 			assets_note.set ( L"The matching .ucas file is missing next to the .utoc." );
 
-			return;
+			return false;
 
 		}
 
@@ -100,7 +125,7 @@ void browser::browser::assets_open ( const wchar_t* path ) {
 
 	}
 
-	assets_adopt ( made, path, true );
+	return true;
 
 }
 
@@ -380,6 +405,8 @@ void browser::browser::assets_select ( int32_t index ) {
 	assets_faces = 0;
 	assets_text_scroll = scroller ( );
 	assets_has_model = false;
+	assets_is_map = false;
+	assets_map_picked = -1;
 	assets_skins.clear ( );
 	assets_is_texture = false;
 	assets_is_material = false;
@@ -427,6 +454,9 @@ void browser::browser::assets_select ( int32_t index ) {
 		return;
 
 	}
+
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vwrld_c" ) && assets_load_map ( index ) )
+		return;
 
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vpcf_c" ) && assets_load_particles ( index ) )
 		return;

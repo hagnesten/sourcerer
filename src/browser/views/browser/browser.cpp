@@ -2,6 +2,7 @@
 #include "browser/tools/panes/panes.h"
 #include "frame/style/icons/icons.h"
 #include "browser/views/model/model.h"
+#include "browser/tools/map/map.h"
 #include "staple/strings/strings.h"
 #include "staple/clock/clock.h"
 #include "machine/keys/keys.h"
@@ -768,7 +769,9 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 	staple::writer skin_name;
 	optics::color skin_tone = ink ( tone::INK_SOFT );
 
-	if ( assets_skin < 0 )
+	if ( assets_is_map )
+		draw_map_bar ( bar, x, right );
+	else if ( assets_skin < 0 )
 		skin_name.add ( assets_skins.empty ( ) ? L"Model material" : L"Default finish" );
 	else {
 
@@ -797,10 +800,26 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 	uint64_t orbit_id = make_id ( "assets_model_orbit" );
 	widget& orbit = state ( orbit_id );
 
-	interact ( orbit_id, view, orbit );
+	bool view_clicked = interact ( orbit_id, view, orbit );
+
 	scroll_region ( orbit_id, view );
 
+	if ( view_clicked && !assets_view_moved && assets_is_map ) {
+
+		assets_map_picked = assets_map_pick ( view, mouse );
+		redraw ( 2 );
+
+	}
+
 	if ( active_id ( ) == orbit_id && mouse_down ) {
+
+		if ( press_event ) {
+
+			assets_view_press = mouse;
+			assets_view_moved = false;
+
+		} else if ( math::abs ( mouse.x - assets_view_press.x ) + math::abs ( mouse.y - assets_view_press.y ) > 3.0f )
+			assets_view_moved = true;
 
 		if ( !press_event ) {
 
@@ -902,16 +921,21 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 
 	assets_view_aspect = aspect;
 	assets_frame_pending = false;
-	float near_plane = staple::max ( assets_camera.distance * 0.01f, 0.05f );
-	float far_plane = assets_camera.distance * 20.0f + 100.0f;
+	float extent = 0.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		extent = staple::max ( extent, assets_model.high [ i ] - assets_model.low [ i ] );
+
+	float near_plane = assets_is_map ? staple::max ( extent * 0.0002f, 1.0f ) : staple::max ( assets_camera.distance * 0.01f, 0.05f );
+	float far_plane = assets_is_map ? assets_camera.distance + extent * map_far_reach : assets_camera.distance * 20.0f + 100.0f;
 
 	optics::orbit_matrix ( assets_camera, aspect, near_plane, far_plane, scene_matrix, scene_eye );
 
 	float to_eye [ 3 ] = { scene_eye [ 0 ] - assets_camera.center [ 0 ], scene_eye [ 1 ] - assets_camera.center [ 1 ], scene_eye [ 2 ] - assets_camera.center [ 2 ] };
 
-	scene_light [ 0 ] = to_eye [ 0 ] + to_eye [ 2 ] * 0.6f;
-	scene_light [ 1 ] = assets_camera.distance * 0.9f;
-	scene_light [ 2 ] = to_eye [ 2 ] - to_eye [ 0 ] * 0.6f;
+	scene_light [ 0 ] = assets_is_map ? 0.45f : to_eye [ 0 ] + to_eye [ 2 ] * 0.6f;
+	scene_light [ 1 ] = assets_is_map ? 1.0f : assets_camera.distance * 0.9f;
+	scene_light [ 2 ] = assets_is_map ? 0.3f : to_eye [ 2 ] - to_eye [ 0 ] * 0.6f;
 	scene_width = staple::min ( static_cast < int32_t > ( view.w * dpi * 2.0f ), 4096 );
 	scene_height = staple::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
 	scene_wanted = true;

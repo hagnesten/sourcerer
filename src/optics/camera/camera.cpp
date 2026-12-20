@@ -114,6 +114,41 @@ void optics::orbit_fly ( orbit_camera& camera, float forward, float across, floa
 
 }
 
+void optics::orbit_ray ( const orbit_camera& camera, float aspect, float across, float up, float* origin, float* direction ) {
+
+	orbit_eye ( camera, origin );
+
+	float z [ 3 ] = { camera.center [ 0 ] - origin [ 0 ], camera.center [ 1 ] - origin [ 1 ], camera.center [ 2 ] - origin [ 2 ] };
+	float length = math::sqrt ( z [ 0 ] * z [ 0 ] + z [ 1 ] * z [ 1 ] + z [ 2 ] * z [ 2 ] );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		z [ i ] /= length > 0.0f ? length : 1.0f;
+
+	float x [ 3 ] = { z [ 2 ], 0.0f, -z [ 0 ] };
+
+	length = math::sqrt ( x [ 0 ] * x [ 0 ] + x [ 2 ] * x [ 2 ] );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		x [ i ] /= length > 0.0f ? length : 1.0f;
+
+	float y [ 3 ] = { z [ 1 ] * x [ 2 ] - z [ 2 ] * x [ 1 ], z [ 2 ] * x [ 0 ] - z [ 0 ] * x [ 2 ], z [ 0 ] * x [ 1 ] - z [ 1 ] * x [ 0 ] };
+	float half_sine = 0.0f;
+	float half_cosine = 1.0f;
+
+	math::sin_cos ( camera.field * 0.5f, half_sine, half_cosine );
+
+	float tangent = half_cosine > 0.0f ? half_sine / half_cosine : 1.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		direction [ i ] = z [ i ] + x [ i ] * across * tangent * ( aspect > 0.0f ? aspect : 1.0f ) + y [ i ] * up * tangent;
+
+	length = math::sqrt ( direction [ 0 ] * direction [ 0 ] + direction [ 1 ] * direction [ 1 ] + direction [ 2 ] * direction [ 2 ] );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		direction [ i ] /= length > 0.0f ? length : 1.0f;
+
+}
+
 void optics::orbit_matrix ( const orbit_camera& camera, float aspect, float near_plane, float far_plane, float* matrix, float* eye ) {
 
 	float cos_pitch = math::cos ( camera.pitch );

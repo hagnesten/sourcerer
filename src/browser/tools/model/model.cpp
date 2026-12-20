@@ -1,17 +1,11 @@
 #include "browser/tools/model/model.h"
+#include "formats/archive_index/archive_index.h"
 #include "staple/strings/strings.h"
 #include "staple/math/math.h"
 
 int32_t browser::browser::assets_find_entry ( const wchar_t* path ) {
 
-	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ ) {
-
-		if ( !staple::compare_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), path ) )
-			return i;
-
-	}
-
-	return -1;
+	return formats::find_entry ( assets_archive, path );
 
 }
 
@@ -59,17 +53,17 @@ bool browser::browser::assets_read_map ( const wchar_t* texture, model_map& out 
 	if ( !texture || !*texture )
 		return false;
 
-	int32_t texture_entry = assets_find_entry ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
 	formats::vtex_layout layout;
 	staple::text problem;
 	staple::list < uint8_t > bytes;
 
-	if ( texture_entry < 0 || !formats::extract_asset ( assets_archive, texture_entry, bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+	if ( !assets_read_any ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		return false;
 
 	int32_t mip = 0;
+	int32_t cap = assets_is_map ? assets_map_texture_limit : assets_model_texture_limit;
 
-	while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > assets_model_texture_limit )
+	while ( mip + 1 < layout.info.mips && ( formats::vtex_level_width ( layout, mip ) > cap || formats::vtex_level_height ( layout, mip ) > cap ) )
 		mip++;
 
 	int32_t format = layout.info.format;
@@ -233,6 +227,9 @@ void browser::browser::assets_model_parts ( staple::list < int32_t >& triples ) 
 
 		const wchar_t* material = assets_part_material ( part );
 		int32_t slot = painted && staple::contains_folded ( material, assets_paint_folder.get ( ) ) ? assets_paint_slot : assets_material_slot ( material );
+
+		if ( assets_is_map && slot >= 0 && slot < assets_model_textures.count ( ) && ( assets_model_textures [ static_cast < size_t > ( slot ) ].flags & link::scene_flag_additive ) )
+			continue;
 
 		triples.push ( static_cast < int32_t > ( part.first_index ) );
 		triples.push ( static_cast < int32_t > ( part.index_count ) );

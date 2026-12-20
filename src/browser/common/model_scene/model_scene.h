@@ -2,6 +2,7 @@
 
 #include "browser/common/stage/stage.h"
 #include "formats/vmdl/vmdl.h"
+#include "formats/vmat/vmat.h"
 #include "optics/camera/camera.h"
 
 namespace stage {
@@ -25,6 +26,12 @@ namespace stage {
 	};
 
 	bool read_material ( texture_source& source, const wchar_t* material, model_texture& out );
+
+	bool material_switch ( const formats::material_info& info, const wchar_t* name );
+
+	bool material_cutout ( const formats::material_info& info );
+
+	bool material_additive ( const formats::material_info& info );
 
 	void frame_model ( const formats::model_mesh& mesh, float aspect, optics::orbit_camera& camera );
 

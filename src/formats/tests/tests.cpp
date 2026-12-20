@@ -23,6 +23,9 @@
 #include "formats/particle_effect/particle_effect.h"
 #include "formats/particle_schema/particle_schema.h"
 #include "staple/lz4/lz4.h"
+#include "staple/zstd/zstd.h"
+#include "formats/archive_index/archive_index.h"
+#include "formats/map_world/map_world.h"
 #include "formats/resource_writer/resource_writer.h"
 #include "formats/kv3_numbers/kv3_numbers.h"
 #include "formats/kv3_writer/kv3_writer.h"
@@ -1767,6 +1770,52 @@ int32_t formats::assets_self_test ( wchar_t* report, int32_t room ) {
 		}
 
 		verify ( widened_ok, staple::writer ( ).add ( L"widened floats print and parse back exactly " ).add ( widened_note.text ( ) ).text ( ) );
+
+	}
+
+	{
+
+		int32_t sums [ 3 ] = { };
+
+		for ( int16_t value : staple::zstd_ll_default )
+			sums [ 0 ] += value < 0 ? 1 : value;
+
+		for ( int16_t value : staple::zstd_ml_default )
+			sums [ 1 ] += value < 0 ? 1 : value;
+
+		for ( int16_t value : staple::zstd_of_default )
+			sums [ 2 ] += value < 0 ? 1 : value;
+
+		verify ( sums [ 0 ] == 64 && sums [ 1 ] == 64 && sums [ 2 ] == 32, L"zstd predefined distributions fill their tables" );
+
+		const uint8_t frames [ ] = { 0x28, 0xB5, 0x2F, 0xFD, 0x20, 3, 0x19, 0, 0, 'a', 'b', 'c', 0x28, 0xB5, 0x2F, 0xFD, 0x20, 2, 0x11, 0, 0, 'd', 'e' };
+		staple::list < uint8_t > joined;
+		bool decoded = staple::zstd_decompress ( frames, sizeof ( frames ), joined, 64 );
+
+		verify ( decoded && joined.count ( ) == 5 && joined [ 0 ] == 'a' && joined [ 4 ] == 'e', L"zstd decodes concatenated frames" );
+
+	}
+
+	{
+
+		asset_archive indexed;
+		const wchar_t* names [ 3 ] = { L"materials/Foo.vmat_c", L"models\\props\\bar.vmdl_c", L"sounds/x.vsnd_c" };
+
+		for ( const wchar_t* name : names )
+			indexed.entries.emplace ( ).path.set ( name );
+
+		verify ( find_entry ( indexed, L"MATERIALS/foo.VMAT_C" ) == 0 && find_entry ( indexed, L"models/props/bar.vmdl_c" ) == 1 && find_entry ( indexed, L"sounds/y.vsnd_c" ) == -1, L"archive index finds paths ignoring case and slashes" );
+
+		float angles [ 3 ] = { 0.0f, 90.0f, 0.0f };
+		float scales [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float origin [ 3 ] = { 10.0f, 20.0f, 30.0f };
+		float matrix [ 12 ] = { };
+		float point [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		float placed [ 3 ] = { };
+
+		angle_matrix ( angles, scales, origin, matrix );
+		apply_transform ( matrix, point, placed );
+		verify ( math::abs ( placed [ 0 ] - 10.0f ) < 0.001f && math::abs ( placed [ 1 ] - 21.0f ) < 0.001f && math::abs ( placed [ 2 ] - 30.0f ) < 0.001f, L"entity angles turn +X to +Y at yaw 90" );
 
 	}
 

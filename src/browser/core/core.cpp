@@ -2,6 +2,7 @@
 #include "browser/harness/assets_test/assets_test.h"
 #include "formats/tests/tests.h"
 #include "machine/keys/keys.h"
+#include "staple/files/files.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/utility/utility.h"
@@ -225,6 +226,65 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		assets_particle_panel = !assets_particle_panel;
 	else if ( staple::same_text ( word, L"vpk" ) )
 		assets_command ( rest );
+	else if ( staple::same_text ( word, L"mapreport" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::writer report;
+		staple::list < char > bytes;
+		auto flush = [ & ] ( ) {
+
+			for ( int32_t i = 0; i < report.size ( ); i++ )
+				bytes.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+			report.clear ( );
+
+		};
+
+		line.next ( target, 400 );
+		report.add ( L"map " ).add ( assets_map.name.get ( ) ).add ( L" objects " ).number ( assets_map.objects.count ( ) ).add ( L" loaded " ).number ( assets_map_loaded ).add ( L" missing " ).number ( assets_map_missing ).add ( L" entities " ).number ( assets_map.entities ).add ( L" sky " ).add ( assets_map.sky.get ( ) ).add ( L" parts " ).number ( assets_model.parts.count ( ) ).add ( L" triangles " ).number ( assets_model.indices.count ( ) / 3 ).add ( L" seconds " ).fixed ( assets_map_seconds, 2 ).add ( L" companion " ).add ( assets_companion_path.get ( ) ).add ( L"\r\n" );
+
+		flush ( );
+
+		for ( const model_texture& item : assets_model_textures ) {
+
+			report.add ( item.pixels.empty ( ) ? L"NOCOLOR " : L"color " ).number ( item.width ).add ( L"x" ).number ( item.height ).add ( L" flags " ).number ( item.flags ).add ( L" " ).add ( item.material.get ( ) ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		for ( int32_t p = 0; p < assets_model.parts.count ( ) && p < assets_map_owner.count ( ); p++ ) {
+
+			const formats::map_object& object = assets_map.objects [ static_cast < size_t > ( assets_map_owner [ static_cast < size_t > ( p ) ] ) ];
+
+			report.add ( L"part " ).number ( p ).add ( L" kind " ).number ( static_cast < int32_t > ( object.kind ) ).add ( L" tris " ).number ( assets_model.parts [ static_cast < size_t > ( p ) ].index_count / 3 ).add ( L" " ).add ( assets_model.parts [ static_cast < size_t > ( p ) ].material.get ( ) ).add ( L" <- " ).add ( object.model.get ( ) ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		staple::list < uint8_t > drawn;
+
+		drawn.fill ( static_cast < size_t > ( assets_map.objects.count ( ) ), 0 );
+
+		for ( int32_t owner_index : assets_map_owner )
+			drawn [ static_cast < size_t > ( owner_index ) ] = 1;
+
+		for ( int32_t o = 0; o < assets_map.objects.count ( ); o++ ) {
+
+			if ( drawn [ static_cast < size_t > ( o ) ] )
+				continue;
+
+			staple::writer path;
+			staple::list < uint8_t > probe;
+
+			formats::resource_path ( assets_map.objects [ static_cast < size_t > ( o ) ].model.get ( ), path );
+			report.add ( L"undrawn kind " ).number ( static_cast < int32_t > ( assets_map.objects [ static_cast < size_t > ( o ) ].kind ) ).add ( assets_read_any ( path.text ( ), probe ) ? L" found " : L" absent " ).add ( assets_map.objects [ static_cast < size_t > ( o ) ].label.get ( ) ).add ( L" " ).add ( path.text ( ) ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		files::write ( target, bytes.data ( ), bytes.count ( ) );
+
+	}
 	else
 		return false;
 
@@ -306,7 +366,7 @@ bool browser::browser::read_bytes ( const wchar_t* path, staple::list < uint8_t 
 	if ( models && models->edited_model ( path, out ) )
 		return true;
 
-	return extract ( assets_find_entry ( path ), out );
+	return assets_read_any ( path, out );
 
 }
 
@@ -356,7 +416,9 @@ void browser::browser::render_scene ( ) {
 	gpu->scene_show_mesh ( true );
 	gpu->particle_upload ( nullptr, 0, nullptr, 0 );
 
-	if ( assets_model_uploaded != assets_model_revision ) {
+	bool fresh_model = assets_model_uploaded != assets_model_revision;
+
+	if ( fresh_model ) {
 
 		staple::list < float > packed;
 
@@ -389,7 +451,11 @@ void browser::browser::render_scene ( ) {
 
 	if ( assets_textures_uploaded != assets_textures_revision ) {
 
-		for ( int32_t slot = 0; slot < link::scene_material_slots - 1; slot++ ) {
+		bool whole = fresh_model || assets_textures_uploaded < 0 || assets_slots_sent > assets_model_textures.count ( );
+		int32_t first = whole ? 0 : assets_slots_sent;
+		int32_t last = whole ? link::scene_material_slots - 1 : staple::min ( assets_model_textures.count ( ), link::scene_material_slots - 1 );
+
+		for ( int32_t slot = first; slot < last; slot++ ) {
 
 			int32_t base_slot = slot * link::scene_map_count;
 			const model_texture* item = slot < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( slot ) ] : nullptr;
@@ -414,6 +480,7 @@ void browser::browser::render_scene ( ) {
 
 		}
 
+		assets_slots_sent = assets_model_textures.count ( );
 		assets_textures_uploaded = assets_textures_revision;
 
 	}
@@ -458,7 +525,7 @@ void browser::browser::render_scene ( ) {
 	}
 
 	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
-	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, assets_is_map && assets_map_has_sky ? assets_map_sky : ink ( tone::SUNKEN ) );
 
 }
 

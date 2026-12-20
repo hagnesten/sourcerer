@@ -11,7 +11,7 @@ namespace link {
 
 	constexpr int32_t particle_texture_slots = 32;
 
-	constexpr int32_t scene_material_slots = 32;
+	constexpr int32_t scene_material_slots = 1024;
 
 	constexpr int32_t scene_map_count = 4;
 
@@ -26,6 +26,10 @@ namespace link {
 	constexpr int32_t scene_flag_two_channel = 16;
 
 	constexpr int32_t scene_flag_rough_only = 32;
+
+	constexpr int32_t scene_flag_alpha_test = 64;
+
+	constexpr int32_t scene_flag_additive = 128;
 
 	enum class tone : int32_t {
 

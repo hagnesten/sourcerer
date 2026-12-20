@@ -10,4 +10,6 @@ namespace browser {
 
 	constexpr int64_t assets_read_limit = 1ll << 30;
 
+	constexpr int32_t map_world_scan_limit = 20000;
+
 }

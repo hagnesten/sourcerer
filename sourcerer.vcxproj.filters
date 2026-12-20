@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="assets">
@@ -442,6 +442,18 @@
     <Filter Include="src\staple\zstd">
       <UniqueIdentifier>{85390ED0-54F4-4778-A761-DD344796D264}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\archive_index">
+      <UniqueIdentifier>{5206A470-A6C0-4A12-AFCF-9D7B3C9B829A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\map_world">
+      <UniqueIdentifier>{C114743B-478E-4E4E-8B6D-0B82273365FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\map">
+      <UniqueIdentifier>{8291A796-D747-4C0E-B34F-538000414A53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\map">
+      <UniqueIdentifier>{A2881C0D-AFDC-4958-81EB-CA4DD0D33784}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -785,6 +797,18 @@
     </ClCompile>
     <ClCompile Include="src\staple\zstd\zstd.cpp">
       <Filter>src\staple\zstd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\archive_index\archive_index.cpp">
+      <Filter>src\formats\archive_index</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\map_world\map_world.cpp">
+      <Filter>src\formats\map_world</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\map\map.cpp">
+      <Filter>src\browser\tools\map</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\map\map.cpp">
+      <Filter>src\browser\views\map</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1174,6 +1198,18 @@
     </ClInclude>
     <ClInclude Include="src\staple\zstd\zstd.h">
       <Filter>src\staple\zstd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\archive_index\archive_index.h">
+      <Filter>src\formats\archive_index</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\map_world\map_world.h">
+      <Filter>src\formats\map_world</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\map\map.h">
+      <Filter>src\browser\tools\map</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\map\map.h">
+      <Filter>src\browser\views\map</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
