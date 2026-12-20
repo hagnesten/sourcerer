@@ -1,0 +1,345 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{A41C7E92-3B6D-4F18-8E25-5D9C0B7F2E63}</ProjectGuid>
+    <RootNamespace>sourcerer</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="sourcerer.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>Sourcerer</TargetName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="src\browser\common\effect_load\effect_load.cpp" />
+    <ClCompile Include="src\browser\common\harness\harness.cpp" />
+    <ClCompile Include="src\browser\common\layout\layout.cpp" />
+    <ClCompile Include="src\browser\common\model_scene\model_scene.cpp" />
+    <ClCompile Include="src\browser\common\stage\stage.cpp" />
+    <ClCompile Include="src\browser\core\core.cpp" />
+    <ClCompile Include="src\browser\harness\assets_test\assets_test.cpp" />
+    <ClCompile Include="src\browser\tools\actions\actions.cpp" />
+    <ClCompile Include="src\browser\tools\gltf\gltf.cpp" />
+    <ClCompile Include="src\browser\tools\inspect\inspect.cpp" />
+    <ClCompile Include="src\browser\tools\model\model.cpp" />
+    <ClCompile Include="src\browser\tools\panes\panes.cpp" />
+    <ClCompile Include="src\browser\tools\particles\particles.cpp" />
+    <ClCompile Include="src\browser\tools\sound\sound.cpp" />
+    <ClCompile Include="src\browser\tools\source\source.cpp" />
+    <ClCompile Include="src\browser\tools\tabs\tabs.cpp" />
+    <ClCompile Include="src\browser\tools\texture\texture.cpp" />
+    <ClCompile Include="src\browser\tools\verify\verify.cpp" />
+    <ClCompile Include="src\browser\views\browser\browser.cpp" />
+    <ClCompile Include="src\browser\views\material\material.cpp" />
+    <ClCompile Include="src\browser\views\model\model.cpp" />
+    <ClCompile Include="src\browser\views\particles\particles.cpp" />
+    <ClCompile Include="src\browser\views\resource\resource.cpp" />
+    <ClCompile Include="src\browser\views\sound\sound.cpp" />
+    <ClCompile Include="src\browser\views\source\source.cpp" />
+    <ClCompile Include="src\browser\views\texture\texture.cpp" />
+    <ClCompile Include="src\decoders\images\images.cpp" />
+    <ClCompile Include="src\formats\anim\anim.cpp" />
+    <ClCompile Include="src\formats\audio\mp3\mp3.cpp" />
+    <ClCompile Include="src\formats\audio\spec\spec.cpp" />
+    <ClCompile Include="src\formats\audio\vsnd\vsnd.cpp" />
+    <ClCompile Include="src\formats\audio\wave\wave.cpp" />
+    <ClCompile Include="src\formats\bc6h\bc6h.cpp" />
+    <ClCompile Include="src\formats\bcn\bcn.cpp" />
+    <ClCompile Include="src\formats\decode\decode.cpp" />
+    <ClCompile Include="src\formats\etc\etc.cpp" />
+    <ClCompile Include="src\formats\exr\exr.cpp" />
+    <ClCompile Include="src\formats\gltf\gltf.cpp" />
+    <ClCompile Include="src\formats\iostore\iostore.cpp" />
+    <ClCompile Include="src\formats\items\items.cpp" />
+    <ClCompile Include="src\formats\keyvalues\keyvalues.cpp" />
+    <ClCompile Include="src\formats\kv3\kv3.cpp" />
+    <ClCompile Include="src\formats\kv3_edit\kv3_edit.cpp" />
+    <ClCompile Include="src\formats\kv3_numbers\kv3_numbers.cpp" />
+    <ClCompile Include="src\formats\kv3_text\kv3_text.cpp" />
+    <ClCompile Include="src\formats\kv3_writer\kv3_writer.cpp" />
+    <ClCompile Include="src\formats\meshopt\meshopt.cpp" />
+    <ClCompile Include="src\formats\model\model.cpp" />
+    <ClCompile Include="src\formats\pak\pak.cpp" />
+    <ClCompile Include="src\formats\panorama\panorama.cpp" />
+    <ClCompile Include="src\formats\particle_effect\particle_effect.cpp" />
+    <ClCompile Include="src\formats\particle_schema\particle_schema.cpp" />
+    <ClCompile Include="src\formats\particle_sim\particle_sim.cpp" />
+    <ClCompile Include="src\formats\particles\particles.cpp" />
+    <ClCompile Include="src\formats\resource\resource.cpp" />
+    <ClCompile Include="src\formats\resource_writer\resource_writer.cpp" />
+    <ClCompile Include="src\formats\source2\source2.cpp" />
+    <ClCompile Include="src\formats\tests\tests.cpp" />
+    <ClCompile Include="src\formats\texture\texture.cpp" />
+    <ClCompile Include="src\formats\unity\unity.cpp" />
+    <ClCompile Include="src\formats\vmat\vmat.cpp" />
+    <ClCompile Include="src\formats\vmdl\vmdl.cpp" />
+    <ClCompile Include="src\formats\vpk\vpk.cpp" />
+    <ClCompile Include="src\formats\writers\writers.cpp" />
+    <ClCompile Include="src\frame\bridge\bridge.cpp" />
+    <ClCompile Include="src\frame\capture\capture.cpp" />
+    <ClCompile Include="src\frame\chrome\chrome.cpp" />
+    <ClCompile Include="src\frame\settings\settings.cpp" />
+    <ClCompile Include="src\frame\status\status.cpp" />
+    <ClCompile Include="src\frame\studio\studio.cpp" />
+    <ClCompile Include="src\frame\theme\theme.cpp" />
+    <ClCompile Include="src\frame\toolkit\kit.cpp" />
+    <ClCompile Include="src\frame\widgets\controls\controls.cpp" />
+    <ClCompile Include="src\frame\widgets\fields\fields.cpp" />
+    <ClCompile Include="src\frame\widgets\hits\hits.cpp" />
+    <ClCompile Include="src\frame\window\window.cpp" />
+    <ClCompile Include="src\freestanding\arithmetic\arithmetic.cpp" />
+    <ClCompile Include="src\freestanding\memory\memory.cpp" />
+    <ClCompile Include="src\freestanding\rounding\rounding.cpp" />
+    <ClCompile Include="src\freestanding\startup\startup.cpp" />
+    <ClCompile Include="src\launch\launch.cpp" />
+    <ClCompile Include="src\machine\audio\audio.cpp" />
+    <ClCompile Include="src\machine\clock\clock.cpp" />
+    <ClCompile Include="src\machine\desktop\desktop.cpp" />
+    <ClCompile Include="src\machine\files\files.cpp" />
+    <ClCompile Include="src\machine\libraries\libraries.cpp" />
+    <ClCompile Include="src\machine\memory\memory.cpp" />
+    <ClCompile Include="src\machine\network\network.cpp" />
+    <ClCompile Include="src\machine\process\process.cpp" />
+    <ClCompile Include="src\machine\syscalls\syscalls.cpp" />
+    <ClCompile Include="src\machine\threads\threads.cpp" />
+    <ClCompile Include="src\optics\camera\camera.cpp" />
+    <ClCompile Include="src\optics\canvas\canvas.cpp" />
+    <ClCompile Include="src\optics\gpu\gpu.cpp" />
+    <ClCompile Include="src\optics\png\png.cpp" />
+    <ClCompile Include="src\optics\typeface\typeface.cpp" />
+    <ClCompile Include="src\optics\variation\variation.cpp" />
+    <ClCompile Include="src\staple\bytes\bytes.cpp" />
+    <ClCompile Include="src\staple\clock\clock.cpp" />
+    <ClCompile Include="src\staple\deflate\deflate.cpp" />
+    <ClCompile Include="src\staple\extended\extended.cpp" />
+    <ClCompile Include="src\staple\files\files.cpp" />
+    <ClCompile Include="src\staple\inflate\inflate.cpp" />
+    <ClCompile Include="src\staple\json\json.cpp" />
+    <ClCompile Include="src\staple\leb\leb.cpp" />
+    <ClCompile Include="src\staple\lz4\lz4.cpp" />
+    <ClCompile Include="src\staple\lzma\lzma.cpp" />
+    <ClCompile Include="src\staple\math\math.cpp" />
+    <ClCompile Include="src\staple\md5\md5.cpp" />
+    <ClCompile Include="src\staple\random\random.cpp" />
+    <ClCompile Include="src\staple\reals\reals.cpp" />
+    <ClCompile Include="src\staple\utf8\utf8.cpp" />
+    <ClCompile Include="src\staple\writer\writer.cpp" />
+    <ClCompile Include="src\staple\zstd\zstd.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\browser\common\effect_load\effect_load.h" />
+    <ClInclude Include="src\browser\common\harness\harness.h" />
+    <ClInclude Include="src\browser\common\layout\layout.h" />
+    <ClInclude Include="src\browser\common\model_scene\model_scene.h" />
+    <ClInclude Include="src\browser\common\services\services.h" />
+    <ClInclude Include="src\browser\common\stage\stage.h" />
+    <ClInclude Include="src\browser\core\core.h" />
+    <ClInclude Include="src\browser\harness\assets_test\assets_test.h" />
+    <ClInclude Include="src\browser\tools\actions\actions.h" />
+    <ClInclude Include="src\browser\tools\gltf\gltf.h" />
+    <ClInclude Include="src\browser\tools\inspect\inspect.h" />
+    <ClInclude Include="src\browser\tools\model\model.h" />
+    <ClInclude Include="src\browser\tools\panes\panes.h" />
+    <ClInclude Include="src\browser\tools\particles\particles.h" />
+    <ClInclude Include="src\browser\tools\sound\sound.h" />
+    <ClInclude Include="src\browser\tools\source\source.h" />
+    <ClInclude Include="src\browser\tools\tabs\tabs.h" />
+    <ClInclude Include="src\browser\tools\texture\texture.h" />
+    <ClInclude Include="src\browser\tools\verify\verify.h" />
+    <ClInclude Include="src\browser\views\browser\browser.h" />
+    <ClInclude Include="src\browser\views\material\material.h" />
+    <ClInclude Include="src\browser\views\model\model.h" />
+    <ClInclude Include="src\browser\views\particles\particles.h" />
+    <ClInclude Include="src\browser\views\resource\resource.h" />
+    <ClInclude Include="src\browser\views\sound\sound.h" />
+    <ClInclude Include="src\browser\views\source\source.h" />
+    <ClInclude Include="src\browser\views\texture\texture.h" />
+    <ClInclude Include="src\decoders\images\images.h" />
+    <ClInclude Include="src\formats\anim\anim.h" />
+    <ClInclude Include="src\formats\audio\mp3\mp3.h" />
+    <ClInclude Include="src\formats\audio\spec\spec.h" />
+    <ClInclude Include="src\formats\audio\vsnd\vsnd.h" />
+    <ClInclude Include="src\formats\audio\wave\wave.h" />
+    <ClInclude Include="src\formats\bc6h\bc6h.h" />
+    <ClInclude Include="src\formats\bcn\bcn.h" />
+    <ClInclude Include="src\formats\decode\decode.h" />
+    <ClInclude Include="src\formats\etc\etc.h" />
+    <ClInclude Include="src\formats\exr\exr.h" />
+    <ClInclude Include="src\formats\gltf\gltf.h" />
+    <ClInclude Include="src\formats\iostore\iostore.h" />
+    <ClInclude Include="src\formats\items\items.h" />
+    <ClInclude Include="src\formats\keyvalues\keyvalues.h" />
+    <ClInclude Include="src\formats\kv3\kv3.h" />
+    <ClInclude Include="src\formats\kv3_edit\kv3_edit.h" />
+    <ClInclude Include="src\formats\kv3_numbers\kv3_numbers.h" />
+    <ClInclude Include="src\formats\kv3_text\kv3_text.h" />
+    <ClInclude Include="src\formats\kv3_writer\kv3_writer.h" />
+    <ClInclude Include="src\formats\meshopt\meshopt.h" />
+    <ClInclude Include="src\formats\model\model.h" />
+    <ClInclude Include="src\formats\pak\pak.h" />
+    <ClInclude Include="src\formats\panorama\panorama.h" />
+    <ClInclude Include="src\formats\particle_effect\particle_effect.h" />
+    <ClInclude Include="src\formats\particle_schema\particle_schema.h" />
+    <ClInclude Include="src\formats\particle_sim\particle_sim.h" />
+    <ClInclude Include="src\formats\particles\particles.h" />
+    <ClInclude Include="src\formats\resource\resource.h" />
+    <ClInclude Include="src\formats\resource_writer\resource_writer.h" />
+    <ClInclude Include="src\formats\source2\source2.h" />
+    <ClInclude Include="src\formats\tests\tests.h" />
+    <ClInclude Include="src\formats\texture\texture.h" />
+    <ClInclude Include="src\formats\unity\unity.h" />
+    <ClInclude Include="src\formats\vmat\vmat.h" />
+    <ClInclude Include="src\formats\vmdl\vmdl.h" />
+    <ClInclude Include="src\formats\vpk\vpk.h" />
+    <ClInclude Include="src\formats\writers\writers.h" />
+    <ClInclude Include="src\frame\bridge\bridge.h" />
+    <ClInclude Include="src\frame\capture\capture.h" />
+    <ClInclude Include="src\frame\chrome\chrome.h" />
+    <ClInclude Include="src\frame\link\api.h" />
+    <ClInclude Include="src\frame\settings\settings.h" />
+    <ClInclude Include="src\frame\status\status.h" />
+    <ClInclude Include="src\frame\studio\studio.h" />
+    <ClInclude Include="src\frame\style\icons\icons.h" />
+    <ClInclude Include="src\frame\style\metrics\metrics.h" />
+    <ClInclude Include="src\frame\theme\theme.h" />
+    <ClInclude Include="src\frame\toolkit\kit.h" />
+    <ClInclude Include="src\frame\widgets\controls\controls.h" />
+    <ClInclude Include="src\frame\widgets\fields\fields.h" />
+    <ClInclude Include="src\frame\widgets\hits\hits.h" />
+    <ClInclude Include="src\frame\window\window.h" />
+    <ClInclude Include="src\freestanding\arithmetic\arithmetic.h" />
+    <ClInclude Include="src\freestanding\memory\memory.h" />
+    <ClInclude Include="src\freestanding\rounding\rounding.h" />
+    <ClInclude Include="src\freestanding\startup\startup.h" />
+    <ClInclude Include="src\launch\launch.h" />
+    <ClInclude Include="src\machine\audio\audio.h" />
+    <ClInclude Include="src\machine\clock\clock.h" />
+    <ClInclude Include="src\machine\desktop\desktop.h" />
+    <ClInclude Include="src\machine\files\files.h" />
+    <ClInclude Include="src\machine\keys\keys.h" />
+    <ClInclude Include="src\machine\libraries\libraries.h" />
+    <ClInclude Include="src\machine\memory\memory.h" />
+    <ClInclude Include="src\machine\network\network.h" />
+    <ClInclude Include="src\machine\process\process.h" />
+    <ClInclude Include="src\machine\syscalls\syscalls.h" />
+    <ClInclude Include="src\machine\threads\threads.h" />
+    <ClInclude Include="src\optics\camera\camera.h" />
+    <ClInclude Include="src\optics\canvas\canvas.h" />
+    <ClInclude Include="src\optics\colors\colors.h" />
+    <ClInclude Include="src\optics\commands\commands.h" />
+    <ClInclude Include="src\optics\fonts\fonts.h" />
+    <ClInclude Include="src\optics\gpu\gpu.h" />
+    <ClInclude Include="src\optics\png\png.h" />
+    <ClInclude Include="src\optics\typeface\typeface.h" />
+    <ClInclude Include="src\optics\variation\variation.h" />
+    <ClInclude Include="src\staple\bytes\bytes.h" />
+    <ClInclude Include="src\staple\clock\clock.h" />
+    <ClInclude Include="src\staple\colors\colors.h" />
+    <ClInclude Include="src\staple\deflate\deflate.h" />
+    <ClInclude Include="src\staple\extended\extended.h" />
+    <ClInclude Include="src\staple\files\files.h" />
+    <ClInclude Include="src\staple\inflate\inflate.h" />
+    <ClInclude Include="src\staple\json\json.h" />
+    <ClInclude Include="src\staple\leb\leb.h" />
+    <ClInclude Include="src\staple\list\list.h" />
+    <ClInclude Include="src\staple\lz4\lz4.h" />
+    <ClInclude Include="src\staple\lzma\lzma.h" />
+    <ClInclude Include="src\staple\math\math.h" />
+    <ClInclude Include="src\staple\md5\md5.h" />
+    <ClInclude Include="src\staple\random\random.h" />
+    <ClInclude Include="src\staple\reals\reals.h" />
+    <ClInclude Include="src\staple\sort\sort.h" />
+    <ClInclude Include="src\staple\strings\strings.h" />
+    <ClInclude Include="src\staple\text\text.h" />
+    <ClInclude Include="src\staple\types\types.h" />
+    <ClInclude Include="src\staple\utf8\utf8.h" />
+    <ClInclude Include="src\staple\utility\utility.h" />
+    <ClInclude Include="src\staple\writer\writer.h" />
+    <ClInclude Include="src\staple\zstd\zstd.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="src\optics\shaders\ui_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>vs_main</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\ui_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\ui_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_main</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\ui_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\full_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>vs_full</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\full_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\down_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_down</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\down_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\up_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_up</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\up_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\cover_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_cover</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\cover_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\scene_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>vs_scene</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\scene_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\scene_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_scene</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\scene_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\particle_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>vs_particle</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\particle_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\optics\shaders\particle_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_particle</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\particle_ps.cso</ObjectFileOutput>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\optics\shaders\particle.hlsli" />
+    <None Include="src\optics\shaders\post.hlsli" />
+    <None Include="src\optics\shaders\scene.hlsli" />
+    <None Include="src\optics\shaders\ui.hlsli" />
+    <None Include="assets\sourcerer.manifest" />
+    <Image Include="assets\sourcerer.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="assets\sourcerer.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

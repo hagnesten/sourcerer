@@ -1,0 +1,469 @@
+#include "browser/core/core.h"
+#include "browser/harness/assets_test/assets_test.h"
+#include "formats/tests/tests.h"
+#include "machine/keys/keys.h"
+#include "staple/strings/strings.h"
+#include "staple/writer/writer.h"
+#include "staple/utility/utility.h"
+
+const link::about browser::plugin_about = { L"vpk", L"VPK Browser", L"Browse game archives (Source VPK, Unreal pak and IoStore, Unity bundles): models with materials and animations, textures, sounds, particles, Panorama and KeyValues3, with glTF and file export.", L"1.0", L"Sourcerer", icons::PACKAGE };
+
+const link::command_info browser::plugin_commands [ plugin_command_count ] = {
+	{ L"VPK Browser: browse game archives, models and textures", L"Ctrl+Alt+V", 'V', icons::PACKAGE, true },
+	{ L"Open VPK or game archive\x2026", L"", 0, icons::FOLDER_OPEN, false }
+};
+
+const link::about& browser::browser::describe ( ) const {
+
+	return plugin_about;
+
+}
+
+void browser::browser::attach ( link::host& owner_host ) {
+
+	bind ( owner_host, "vpk" );
+	assets_stage.kit = this;
+	assets_stage.source = this;
+
+}
+
+void browser::browser::detach ( ) {
+
+	assets_sound_stop ( );
+
+	if ( assets_fullscreen )
+		ask ( link::request::WINDOWED );
+
+	assets_fullscreen = false;
+	assets_alone = false;
+
+}
+
+int32_t browser::browser::command_count ( ) const {
+
+	return plugin_command_count;
+
+}
+
+const link::command_info* browser::browser::command ( int32_t index ) const {
+
+	return index >= 0 && index < plugin_command_count ? &plugin_commands [ index ] : nullptr;
+
+}
+
+void browser::browser::run ( int32_t index ) {
+
+	sync ( );
+	show_assets ( );
+
+	if ( index == command_open )
+		ask ( link::request::OPEN_FILE, L"Game archives\x0001*.vpk;*.pak;*.utoc;*.unity3d;*.bundle;*.assets\x0001All files\x0001*.*" );
+
+}
+
+void browser::browser::draw ( math::rect area ) {
+
+	sync ( );
+	draw_assets_tool ( area );
+
+}
+
+bool browser::browser::alone ( ) const {
+
+	return assets_alone && !binary_loaded ( );
+
+}
+
+bool browser::browser::fullscreen ( ) const {
+
+	return assets_fullscreen;
+
+}
+
+void browser::browser::draw_fullscreen ( math::rect area ) {
+
+	sync ( );
+
+	if ( !assets_has_model && !assets_has_particles ) {
+
+		assets_fullscreen = false;
+		ask ( link::request::WINDOWED );
+
+		return;
+
+	}
+
+	if ( assets_has_particles )
+		draw_particle_view ( area );
+	else
+		draw_assets_model ( area );
+
+}
+
+bool browser::browser::wants_scene ( ) const {
+
+	return scene_wanted;
+
+}
+
+void browser::browser::lost_device ( ) {
+
+	assets_model_uploaded = -1;
+	assets_textures_uploaded = -1;
+	assets_skin_uploaded = -1;
+	assets_overlay_uploaded = -1;
+	assets_stage.uploaded = -1;
+
+}
+
+bool browser::browser::key ( uint32_t code ) {
+
+	if ( code == keys::ESCAPE && assets_fullscreen ) {
+
+		assets_fullscreen = false;
+		ask ( link::request::WINDOWED );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+double browser::browser::wake ( double now ) const {
+
+	return owner && ( owner->shown ( *this ) || assets_alone ) ? assets_note.remaining ( now ) : -1.0;
+
+}
+
+bool browser::browser::claims ( const wchar_t* path ) const {
+
+	return formats::is_archive_path ( path );
+
+}
+
+bool browser::browser::open ( const wchar_t* path ) {
+
+	sync ( );
+	assets_open_picked ( path );
+
+	return true;
+
+}
+
+bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
+
+	sync ( );
+
+	link::words line = { rest };
+
+	if ( staple::same_text ( word, L"assets" ) ) {
+
+		wchar_t path [ 400 ];
+		wchar_t pick [ 400 ];
+		int64_t index = 0;
+
+		line.next ( path, 400 );
+		line.next ( pick, 400 );
+
+		const wchar_t* named = owner ? owner->argument ( L"--particle-archive" ) : nullptr;
+
+		if ( staple::same_text ( path, L"@archive" ) && named )
+			staple::copy_text ( named, path, 400 );
+
+		if ( staple::parse_integer ( pick, index ) )
+			assets_capture ( path, static_cast < int32_t > ( index ) );
+		else
+			assets_capture_entry ( path, pick );
+
+	} else if ( staple::same_text ( word, L"skin" ) ) {
+
+		wchar_t name [ 200 ];
+
+		line.next ( name, 200 );
+		assets_capture_skin ( name );
+
+	} else if ( staple::same_text ( word, L"panel" ) )
+		assets_model_panel = !assets_model_panel;
+	else if ( staple::same_text ( word, L"view" ) )
+		assets_render_mode = static_cast < link::scene_view > ( staple::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, static_cast < int32_t > ( link::scene_view::COUNT ) - 1 ) );
+	else if ( staple::same_text ( word, L"glb" ) ) {
+
+		wchar_t folder [ 256 ];
+
+		line.next ( folder, 256 );
+		set_field_text ( assets_folder, folder );
+		assets_export_gltf ( );
+
+	} else if ( staple::same_text ( word, L"shadows" ) )
+		assets_shadows = !assets_shadows;
+	else if ( staple::same_text ( word, L"saveview" ) )
+		assets_views.push ( assets_camera );
+	else if ( staple::same_text ( word, L"fly" ) ) {
+
+		assets_fly = !assets_fly;
+		assets_fly_clock = 0.0;
+
+	} else if ( staple::same_text ( word, L"anim" ) ) {
+
+		assets_anim = static_cast < int32_t > ( line.number ( ) );
+		assets_anim_time = line.number ( );
+		assets_anim_playing = false;
+		assets_anim_frame = -2;
+
+	} else if ( staple::same_text ( word, L"bones" ) ) {
+
+		assets_show_bones = !assets_show_bones;
+		assets_overlay_revision++;
+
+	} else if ( staple::same_text ( word, L"inspect" ) )
+		assets_inspect = static_cast < int32_t > ( line.whole ( ) );
+	else if ( staple::same_text ( word, L"fullscreen" ) )
+		assets_fullscreen = !assets_fullscreen;
+	else if ( staple::same_text ( word, L"modules" ) )
+		assets_particle_panel = !assets_particle_panel;
+	else if ( staple::same_text ( word, L"vpk" ) )
+		assets_command ( rest );
+	else
+		return false;
+
+	return true;
+
+}
+
+int32_t browser::browser::self_test ( wchar_t* report, int32_t room ) {
+
+#ifdef SOURCERER_HARNESS
+
+	return formats::assets_self_test ( report, room );
+
+#else
+
+	if ( room > 0 )
+		report [ 0 ] = 0;
+
+	return 0;
+
+#endif
+
+}
+
+bool browser::browser::harness ( ) {
+
+#ifdef SOURCERER_HARNESS
+
+	return owner && harness::assets_mode ( *owner );
+
+#else
+
+	return false;
+
+#endif
+
+}
+
+void* browser::browser::service ( const wchar_t* name ) {
+
+	return staple::same_text ( name, services::archive_name ) ? static_cast < services::archive_access* > ( this ) : nullptr;
+
+}
+
+const formats::asset_archive* browser::browser::archive ( ) const {
+
+	return &assets_archive;
+
+}
+
+int32_t browser::browser::find ( const wchar_t* path ) {
+
+	return assets_find_entry ( path );
+
+}
+
+bool browser::browser::extract ( int32_t entry, staple::list < uint8_t >& out ) {
+
+	return entry >= 0 && entry < assets_archive.entries.count ( ) && formats::extract_asset ( assets_archive, entry, out );
+
+}
+
+int32_t browser::browser::picked ( ) const {
+
+	return assets_pick;
+
+}
+
+bool browser::browser::read_map ( const wchar_t* texture, model_map& out ) {
+
+	return assets_read_map ( texture, out );
+
+}
+
+bool browser::browser::read_bytes ( const wchar_t* path, staple::list < uint8_t >& out ) {
+
+	services::model_editing* models = owner ? static_cast < services::model_editing* > ( owner->service ( services::model_editor_name ) ) : nullptr;
+
+	if ( models && models->edited_model ( path, out ) )
+		return true;
+
+	return extract ( assets_find_entry ( path ), out );
+
+}
+
+void browser::browser::render_scene ( ) {
+
+	if ( !scene_wanted )
+		return;
+
+	scene_wanted = false;
+	sync ( );
+
+	stage::scene_frame frame;
+
+	for ( int32_t i = 0; i < 16; i++ )
+		frame.matrix [ i ] = scene_matrix [ i ];
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		frame.eye [ i ] = scene_eye [ i ];
+		frame.light [ i ] = scene_light [ i ];
+
+	}
+
+	frame.width = scene_width;
+	frame.height = scene_height;
+
+	if ( assets_has_particles ) {
+
+		assets_stage.render ( assets_particles, assets_player, assets_camera, frame, ink ( tone::SUNKEN ) );
+
+		return;
+
+	}
+
+	if ( !assets_has_model )
+		return;
+
+	if ( gpu->scene_claim ( this ) ) {
+
+		assets_model_uploaded = -1;
+		assets_textures_uploaded = -1;
+		assets_skin_uploaded = -1;
+		assets_overlay_uploaded = -1;
+
+	}
+
+	gpu->scene_show_mesh ( true );
+	gpu->particle_upload ( nullptr, 0, nullptr, 0 );
+
+	if ( assets_model_uploaded != assets_model_revision ) {
+
+		staple::list < float > packed;
+
+		packed.reserve ( static_cast < size_t > ( assets_model.vertices.count ( ) ) * 8 );
+
+		for ( const formats::model_vertex& vertex : assets_model.vertices ) {
+
+			for ( int32_t i = 0; i < 3; i++ )
+				packed.push ( vertex.position [ i ] );
+
+			for ( int32_t i = 0; i < 3; i++ )
+				packed.push ( vertex.normal [ i ] );
+
+			packed.push ( vertex.uv [ 0 ] );
+			packed.push ( vertex.uv [ 1 ] );
+
+		}
+
+		gpu->scene_mesh ( packed.data ( ), assets_model.vertices.count ( ), assets_model.indices.data ( ), assets_model.indices.count ( ) );
+		assets_model_uploaded = assets_model_revision;
+		assets_anim_frame = assets_anim >= 0 ? -2 : assets_anim_frame;
+
+	}
+
+	assets_step_animation ( );
+
+	staple::list < int32_t > parts;
+
+	assets_model_parts ( parts );
+
+	if ( assets_textures_uploaded != assets_textures_revision ) {
+
+		for ( int32_t slot = 0; slot < link::scene_material_slots - 1; slot++ ) {
+
+			int32_t base_slot = slot * link::scene_map_count;
+			const model_texture* item = slot < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( slot ) ] : nullptr;
+
+			if ( item && !item->pixels.empty ( ) )
+				gpu->scene_texture ( base_slot, item->pixels.data ( ), item->width, item->height, item->format );
+			else
+				gpu->scene_texture ( base_slot, nullptr, 0, 0, 0 );
+
+			for ( int32_t m = 0; m < 3; m++ ) {
+
+				const model_map* map = item ? &item->maps [ m ] : nullptr;
+
+				if ( map && !map->pixels.empty ( ) )
+					gpu->scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
+				else
+					gpu->scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
+
+			}
+
+			gpu->scene_material_flags ( slot, item ? item->flags : 0 );
+
+		}
+
+		assets_textures_uploaded = assets_textures_revision;
+
+	}
+
+	if ( assets_skin_uploaded != assets_skin_revision ) {
+
+		int32_t skin_slot = ( link::scene_material_slots - 1 ) * link::scene_map_count;
+
+		if ( !assets_skin_pixels.empty ( ) )
+			gpu->scene_texture ( skin_slot, assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, assets_skin_info.format );
+		else
+			gpu->scene_texture ( skin_slot, nullptr, 0, 0, 0 );
+
+		const model_texture* source = nullptr;
+
+		for ( const model_texture& item : assets_model_textures )
+			if ( !source && !assets_paint_folder.empty ( ) && staple::contains_folded ( item.material.get ( ), assets_paint_folder.get ( ) ) )
+				source = &item;
+
+		for ( int32_t m = 0; m < 3; m++ ) {
+
+			if ( source && !source->maps [ m ].pixels.empty ( ) )
+				gpu->scene_texture ( skin_slot + 1 + m, source->maps [ m ].pixels.data ( ), source->maps [ m ].width, source->maps [ m ].height, source->maps [ m ].format );
+			else
+				gpu->scene_texture ( skin_slot + 1 + m, nullptr, 0, 0, 0 );
+
+		}
+
+		gpu->scene_material_flags ( link::scene_material_slots - 1, source ? source->flags : 0 );
+		assets_skin_uploaded = assets_skin_revision;
+
+	}
+
+	if ( assets_overlay_uploaded != assets_overlay_revision ) {
+
+		staple::list < float > lines;
+
+		assets_build_overlay ( lines );
+		gpu->scene_lines ( lines.data ( ), lines.count ( ) / 8 );
+		assets_overlay_uploaded = assets_overlay_revision;
+
+	}
+
+	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
+
+}
+
+link::tool* browser::create ( uint32_t version ) {
+
+	return version == link::api_version ? new browser ( ) : nullptr;
+
+}

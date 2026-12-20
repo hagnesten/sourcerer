@@ -1,0 +1,492 @@
+#include "browser/tools/model/model.h"
+#include "staple/strings/strings.h"
+#include "staple/math/math.h"
+
+int32_t browser::browser::assets_find_entry ( const wchar_t* path ) {
+
+	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ ) {
+
+		if ( !staple::compare_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), path ) )
+			return i;
+
+	}
+
+	return -1;
+
+}
+
+void browser::browser::assets_capture_entry ( const wchar_t* path, const wchar_t* entry ) {
+
+	staple::copy_text ( path, assets_path.text, 256 );
+	assets_path.length = staple::text_length ( assets_path.text );
+	assets_open ( path );
+	assets_select ( assets_find_entry ( entry ) );
+
+}
+
+void browser::browser::assets_capture_skin ( const wchar_t* name ) {
+
+	for ( int32_t i = 0; i < assets_skins.count ( ); i++ ) {
+
+		if ( staple::contains_folded ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( i ) ] ) ].path.get ( ), name ) ) {
+
+			assets_pick_skin ( i );
+
+			return;
+
+		}
+
+	}
+
+}
+
+void browser::browser::assets_frame_model ( ) {
+
+	stage::frame_model ( assets_model, assets_view_aspect, assets_camera );
+
+}
+
+bool browser::browser::assets_read_material ( const wchar_t* material, model_texture& out ) {
+
+	return stage::read_material ( *this, material, out );
+
+}
+
+bool browser::browser::assets_read_map ( const wchar_t* texture, model_map& out ) {
+
+	out = model_map ( );
+
+	if ( !texture || !*texture )
+		return false;
+
+	int32_t texture_entry = assets_find_entry ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
+	formats::vtex_layout layout;
+	staple::text problem;
+	staple::list < uint8_t > bytes;
+
+	if ( texture_entry < 0 || !formats::extract_asset ( assets_archive, texture_entry, bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+		return false;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > assets_model_texture_limit )
+		mip++;
+
+	int32_t format = layout.info.format;
+	int32_t gpu_format = format == formats::vtex_dxt1 ? 1 : ( format == formats::vtex_dxt5 ? 3 : ( format == formats::vtex_ati1n ? 4 : ( format == formats::vtex_ati2n ? 5 : ( format == formats::vtex_bc6h ? 6 : ( format == formats::vtex_bc7 ? 7 : ( format == formats::vtex_rgba8888 ? 8 : ( format == formats::vtex_bgra8888 ? 9 : 0 ) ) ) ) ) ) );
+
+	out.width = formats::vtex_level_width ( layout, mip );
+	out.height = formats::vtex_level_height ( layout, mip );
+
+	if ( gpu_format && layout.faces == 1 && layout.depth == 1 && !layout.ycocg && formats::vtex_mip_bytes_at ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, out.pixels, problem ) ) {
+
+		out.format = gpu_format;
+		out.hemi = layout.hemi_normal;
+
+		return true;
+
+	}
+
+	formats::texture_image image;
+
+	if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
+		return false;
+
+	formats::texture_display ( image, formats::channel_red | formats::channel_green | formats::channel_blue | formats::channel_alpha, 0.0f, out.pixels );
+	out.width = image.width;
+	out.height = image.height;
+	out.format = 9;
+
+	return true;
+
+}
+
+int32_t browser::browser::assets_material_slot ( const wchar_t* material ) {
+
+	for ( int32_t i = 0; i < assets_model_textures.count ( ); i++ ) {
+
+		if ( !staple::compare_folded ( assets_model_textures [ static_cast < size_t > ( i ) ].material.get ( ), material ) )
+			return i;
+
+	}
+
+	if ( assets_model_textures.count ( ) >= assets_model_slot_limit )
+		return -1;
+
+	model_texture& made = assets_model_textures.emplace ( );
+
+	assets_read_material ( material, made );
+	assets_textures_revision++;
+
+	return assets_model_textures.count ( ) - 1;
+
+}
+
+const wchar_t* browser::browser::assets_part_material ( const formats::model_part& part ) const {
+
+	const wchar_t* material = part.material.get ( );
+
+	if ( assets_material_group <= 0 || assets_material_group >= assets_model.material_groups.count ( ) || assets_model.material_groups.empty ( ) )
+		return material;
+
+	const formats::material_group& base_group = assets_model.material_groups [ 0 ];
+	const formats::material_group& chosen = assets_model.material_groups [ static_cast < size_t > ( assets_material_group ) ];
+
+	for ( int32_t k = 0; k < base_group.materials.count ( ) && k < chosen.materials.count ( ); k++ ) {
+
+		if ( !staple::compare_folded ( base_group.materials [ static_cast < size_t > ( k ) ].get ( ), material ) )
+			return chosen.materials [ static_cast < size_t > ( k ) ].get ( );
+
+	}
+
+	return material;
+
+}
+
+void browser::browser::assets_parse_body_groups ( ) {
+
+	assets_body_names.clear ( );
+	assets_group_body.clear ( );
+	assets_group_choice.clear ( );
+
+	for ( const staple::text& group : assets_model.mesh_groups ) {
+
+		const wchar_t* name = group.get ( );
+		int32_t at = staple::find_folded ( name, L"_@" );
+		int32_t choice_at = staple::find_folded ( name, L"#&" );
+		staple::writer body;
+		int32_t body_index = -1;
+
+		for ( int32_t i = 0; name [ i ] && ( at < 0 || i < at ); i++ )
+			body.add ( name [ i ] );
+
+		for ( int32_t i = 0; i < assets_body_names.count ( ); i++ ) {
+
+			if ( at >= 0 && staple::same_text ( assets_body_names [ static_cast < size_t > ( i ) ].get ( ), body.text ( ) ) )
+				body_index = i;
+
+		}
+
+		if ( body_index < 0 ) {
+
+			assets_body_names.push ( staple::text ( at >= 0 ? body.text ( ) : name ) );
+			body_index = assets_body_names.count ( ) - 1;
+
+		}
+
+		assets_group_body.push ( at >= 0 ? body_index : -1 - body_index );
+		assets_group_choice.push ( staple::text ( choice_at >= 0 ? name + choice_at + 2 : name ) );
+
+	}
+
+}
+
+void browser::browser::assets_build_overlay ( staple::list < float >& lines ) {
+
+	lines.clear ( );
+
+	if ( !assets_show_bones )
+		return;
+
+	optics::color tint = ink ( tone::ACCENT );
+	bool posed = assets_pose_world.count ( ) == assets_model.bones.count ( ) * 16;
+
+	for ( int32_t b = 0; b < assets_model.bones.count ( ); b++ ) {
+
+		const formats::model_bone& bone = assets_model.bones [ static_cast < size_t > ( b ) ];
+
+		if ( bone.parent < 0 || bone.parent >= assets_model.bones.count ( ) )
+			continue;
+
+		const float* from = posed ? assets_pose_world.data ( ) + static_cast < size_t > ( bone.parent ) * 16 : assets_model.bones [ static_cast < size_t > ( bone.parent ) ].world;
+		const float* to = posed ? assets_pose_world.data ( ) + static_cast < size_t > ( b ) * 16 : bone.world;
+		const float* points [ 2 ] = { from + 12, to + 12 };
+
+		for ( const float* point : points ) {
+
+			lines.push ( point [ 0 ] );
+			lines.push ( point [ 1 ] );
+			lines.push ( point [ 2 ] );
+			lines.push ( tint.r );
+			lines.push ( tint.g );
+			lines.push ( tint.b );
+			lines.push ( 0.0f );
+			lines.push ( 0.0f );
+
+		}
+
+	}
+
+}
+
+void browser::browser::assets_model_parts ( staple::list < int32_t >& triples ) {
+
+	triples.clear ( );
+
+	uint32_t lod_bit = 1u << staple::clamp ( assets_model_lod, 0, 31 );
+	bool painted = assets_skin >= 0 && !assets_skin_pixels.empty ( ) && !assets_paint_folder.empty ( );
+
+	for ( const formats::model_part& part : assets_model.parts ) {
+
+		if ( !( part.lod_mask & lod_bit ) || !( part.group_mask & assets_model_groups ) || !part.index_count )
+			continue;
+
+		const wchar_t* material = assets_part_material ( part );
+		int32_t slot = painted && staple::contains_folded ( material, assets_paint_folder.get ( ) ) ? assets_paint_slot : assets_material_slot ( material );
+
+		triples.push ( static_cast < int32_t > ( part.first_index ) );
+		triples.push ( static_cast < int32_t > ( part.index_count ) );
+		triples.push ( slot );
+
+	}
+
+}
+
+bool browser::browser::assets_load_texture ( const wchar_t* material ) {
+
+	model_texture loaded;
+	bool ok = assets_read_material ( material, loaded );
+
+	assets_skin_pixels = staple::move ( loaded.pixels );
+	assets_skin_info = formats::vtex_info ( );
+	assets_skin_info.width = loaded.width;
+	assets_skin_info.height = loaded.height;
+	assets_skin_info.format = loaded.format;
+	assets_skin_revision++;
+
+	return ok && !assets_skin_pixels.empty ( );
+
+}
+
+void browser::browser::assets_pick_skin ( int32_t skin ) {
+
+	assets_skin = skin >= 0 && skin < assets_skins.count ( ) ? skin : -1;
+
+	if ( assets_skin < 0 ) {
+
+		assets_skin_pixels.clear ( );
+		assets_skin_revision++;
+
+		return;
+
+	}
+
+	const formats::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ];
+
+	if ( formats::entry_missing ( assets_archive, entry ) )
+		assets_note.set ( L"This skin's files are in a VPK part that is not downloaded." );
+	else if ( !assets_load_texture ( entry.path.get ( ) ) )
+		assets_note.set ( L"This skin's pattern texture is in a VPK part that is not downloaded." );
+
+}
+
+void browser::browser::assets_step_animation ( ) {
+
+	double now = clock;
+	double elapsed = assets_anim_clock > 0.0 ? now - assets_anim_clock : 0.0;
+
+	assets_anim_clock = now;
+
+	if ( assets_anim < 0 || assets_anim >= assets_anims.clips.count ( ) || !assets_model.skinned ) {
+
+		if ( assets_anim_frame != -1 ) {
+
+			assets_anim_frame = -1;
+			assets_pose_world.clear ( );
+			assets_model_uploaded = -1;
+			assets_overlay_revision++;
+
+		}
+
+		return;
+
+	}
+
+	const formats::anim_clip& clip = assets_anims.clips [ static_cast < size_t > ( assets_anim ) ];
+
+	if ( assets_anim_playing ) {
+
+		assets_anim_time += elapsed * static_cast < double > ( assets_anim_speed );
+		redraw ( 2 );
+
+	}
+
+	int32_t frame = static_cast < int32_t > ( assets_anim_time * static_cast < double > ( clip.fps ) );
+
+	frame = clip.frames > 0 ? ( ( frame % clip.frames ) + clip.frames ) % clip.frames : 0;
+
+	if ( frame == assets_anim_frame )
+		return;
+
+	staple::list < formats::bone_pose > pose;
+	staple::list < float > packed;
+
+	formats::sample_clip ( assets_anims, clip, frame, assets_model, pose );
+	formats::pose_matrices ( assets_model, pose, assets_pose_world );
+	formats::skin_vertices ( assets_model, assets_pose_world, packed );
+	gpu->scene_update_vertices ( packed.data ( ), assets_model.vertices.count ( ) );
+	assets_anim_frame = frame;
+
+	if ( assets_show_bones )
+		assets_overlay_revision++;
+
+}
+
+void browser::browser::assets_load_catalog ( ) {
+
+	if ( assets_catalog_tried )
+		return;
+
+	assets_catalog_tried = true;
+
+	int32_t items = assets_find_entry ( L"scripts/items/items_game.txt" );
+	int32_t english = assets_find_entry ( L"resource/csgo_english.txt" );
+	staple::list < uint8_t > items_bytes;
+	staple::list < uint8_t > english_bytes;
+
+	if ( items < 0 || !formats::extract_asset ( assets_archive, items, items_bytes ) )
+		return;
+
+	if ( english >= 0 )
+		formats::extract_asset ( assets_archive, english, english_bytes );
+
+	formats::load_catalog ( items_bytes.data ( ), static_cast < uint64_t > ( items_bytes.count ( ) ), english_bytes.data ( ), static_cast < uint64_t > ( english_bytes.count ( ) ), assets_catalog );
+
+}
+
+void browser::browser::assets_collect_skins ( int32_t index ) {
+
+	assets_load_catalog ( );
+
+	if ( !assets_catalog.ready )
+		return;
+
+	const wchar_t* weapon = formats::catalog_weapon_for_model ( assets_catalog, assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ) );
+	staple::list < int32_t > kits;
+
+	if ( !weapon )
+		return;
+
+	formats::catalog_kits_for_weapon ( assets_catalog, weapon, kits );
+
+	staple::list < int32_t > composites;
+
+	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ )
+		if ( staple::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L".vcompmat_c" ) )
+			composites.push ( i );
+
+	for ( int32_t pass = 7; pass >= 0; pass-- ) {
+
+		for ( int32_t kit : kits ) {
+
+			const formats::paint_kit& item = assets_catalog.kits [ static_cast < size_t > ( kit ) ];
+
+			if ( formats::rarity_rank ( item.rarity.get ( ) ) != pass )
+				continue;
+
+			int32_t entry = assets_find_entry ( staple::writer ( ).add ( L"materials/models/weapons/customization/paints/vmats/" ).add ( item.name.get ( ) ).add ( L".vmat_c" ).text ( ) );
+			staple::writer leaf;
+
+			leaf.add ( L"/" ).add ( item.name.get ( ) ).add ( L".vcompmat_c" );
+
+			for ( int32_t k = 0; entry < 0 && k < composites.count ( ); k++ )
+				if ( staple::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( composites [ static_cast < size_t > ( k ) ] ) ].path.get ( ), leaf.text ( ) ) )
+					entry = composites [ static_cast < size_t > ( k ) ];
+
+			if ( entry < 0 )
+				continue;
+
+			assets_skins.push ( entry );
+			assets_skin_names.push ( item.display );
+			assets_skin_rarity.push ( item.rarity );
+
+		}
+
+	}
+
+}
+
+void browser::browser::assets_load_model ( int32_t index ) {
+
+	assets_has_model = formats::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
+	assets_model_revision++;
+	assets_skins.clear ( );
+	assets_skin_names.clear ( );
+	assets_skin_rarity.clear ( );
+	assets_skin = -1;
+	assets_model_textures.clear ( );
+	assets_textures_revision++;
+	assets_model_lod = 0;
+	assets_model_groups = assets_model.default_groups;
+	assets_material_group = 0;
+	assets_paint_folder.set ( L"" );
+	assets_overlay_revision++;
+	assets_parse_body_groups ( );
+	assets_anims = formats::anim_set ( );
+	assets_anim = -1;
+	assets_anim_time = 0.0;
+	assets_anim_frame = -1;
+	assets_pose_world.clear ( );
+
+	if ( !assets_has_model )
+		return;
+
+	formats::load_animations ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_anims );
+
+	assets_vertices = assets_model.vertices.count ( );
+	assets_faces = assets_model.indices.count ( ) / 3;
+	assets_frame_model ( );
+	assets_frame_pending = true;
+
+	const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( );
+	int32_t start = staple::find_folded ( path, L"weapons/models/" );
+	staple::writer suffix;
+
+	if ( start >= 0 ) {
+
+		staple::writer folder;
+
+		folder.add ( L"weapons/models/" );
+		suffix.add ( L"_" );
+
+		for ( const wchar_t* at = path + start + 15; *at && *at != L'/'; at++ ) {
+
+			suffix.add ( *at );
+			folder.add ( *at );
+
+		}
+
+		folder.add ( L"/" );
+		assets_paint_folder.set ( folder.text ( ) );
+		suffix.add ( L".vmat_c" );
+		assets_collect_skins ( index );
+
+		bool fallback = assets_skins.empty ( );
+
+		for ( int32_t i = 0; fallback && i < assets_archive.entries.count ( ) && assets_skins.count ( ) < assets_skin_limit; i++ ) {
+
+			const wchar_t* candidate = assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( );
+
+			if ( !staple::contains_folded ( candidate, L"customization/paints/vmats/" ) || !staple::ends_with_folded ( candidate, suffix.text ( ) ) )
+				continue;
+
+			staple::writer label;
+			const wchar_t* leaf = candidate;
+
+			for ( const wchar_t* at = candidate; *at; at++ )
+				leaf = *at == L'/' ? at + 1 : leaf;
+
+			for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
+				label.add ( *at );
+
+			assets_skins.push ( i );
+			assets_skin_names.push ( staple::text ( label.text ( ) ) );
+			assets_skin_rarity.push ( staple::text ( L"" ) );
+
+		}
+
+	}
+
+	assets_pick_skin ( -1 );
+
+}
