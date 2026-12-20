@@ -174,7 +174,7 @@ void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, co
 					int32_t wx = ( ( x % width ) + width ) % width;
 					int32_t wy = ( ( y % height ) + height ) % height;
 					uint8_t* to = assets_skin_pixels.data ( ) + ( static_cast < size_t > ( wy ) * static_cast < size_t > ( width ) + static_cast < size_t > ( wx ) ) * 4;
-					float alpha = color [ 3 ] / 255.0f;
+					float alpha = staple::min ( color [ 3 ] / sticker_alpha_reach, 1.0f );
 
 					for ( int32_t c = 0; c < 3; c++ )
 						to [ c ] = static_cast < uint8_t > ( color [ c ] * alpha + static_cast < float > ( to [ c ] ) * ( 1.0f - alpha ) + 0.5f );

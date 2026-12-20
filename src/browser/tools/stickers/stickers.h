@@ -16,6 +16,8 @@ namespace browser {
 
 	constexpr float sticker_edge_slack = 0.01f;
 
+	constexpr float sticker_alpha_reach = 48.0f;
+
 	struct sticker_image {
 
 		staple::list < uint8_t > pixels;

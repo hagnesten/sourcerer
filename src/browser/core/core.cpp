@@ -524,6 +524,52 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		optics::encode_png ( image.data ( ), side, side, png );
 		files::write ( target, reinterpret_cast < const char* > ( png.data ( ) ), png.count ( ) );
 
+	} else if ( staple::same_text ( word, L"stickerpng" ) ) {
+
+		wchar_t name [ 200 ];
+		wchar_t target [ 400 ];
+		staple::writer path;
+		staple::writer color;
+		staple::list < uint8_t > bytes;
+		staple::list < uint8_t > png;
+		sticker_image image;
+		staple::writer report;
+		staple::list < char > text;
+		int32_t histogram [ 4 ] = { };
+
+		line.next ( name, 200 );
+		line.next ( target, 400 );
+		assets_load_catalog ( );
+
+		for ( const formats::sticker_kit& kit : assets_catalog.stickers )
+			if ( staple::same_text ( kit.name.get ( ), name ) )
+				sticker_material_path ( kit.material.get ( ), path );
+
+		if ( staple::find_folded ( name, L"/" ) >= 0 )
+			color.add ( name );
+		else if ( !path.size ( ) || !assets_read_any ( path.text ( ), bytes ) || !sticker_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), color ) )
+			color.clear ( );
+
+		if ( color.size ( ) && assets_texture_bgra ( color.text ( ), sticker_texture_limit, image.pixels, image.width, image.height ) ) {
+
+			for ( int32_t i = 3; i < image.pixels.count ( ); i += 4 )
+				histogram [ image.pixels [ static_cast < size_t > ( i ) ] / 64 ]++;
+
+			optics::encode_png ( image.pixels.data ( ), image.width, image.height, png );
+			files::write ( target, reinterpret_cast < const char* > ( png.data ( ) ), png.count ( ) );
+
+		}
+
+		report.add ( L"alpha 0-63 " ).number ( histogram [ 0 ] ).add ( L" 64-127 " ).number ( histogram [ 1 ] ).add ( L" 128-191 " ).number ( histogram [ 2 ] ).add ( L" 192-255 " ).number ( histogram [ 3 ] );
+
+		for ( int32_t i = 0; i < report.size ( ); i++ )
+			text.push ( static_cast < char > ( report.text ( ) [ i ] ) );
+
+		staple::writer report_path;
+
+		report_path.add ( target ).add ( L".txt" );
+		files::write ( report_path.text ( ), text.data ( ), text.count ( ) );
+
 	} else if ( staple::same_text ( word, L"skinpng" ) ) {
 
 		wchar_t target [ 400 ];
