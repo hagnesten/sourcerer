@@ -22,6 +22,8 @@ namespace machine {
 
 	void report_crashes ( const wchar_t* path );
 
+	bool start_program ( const wchar_t* program, const wchar_t* argument );
+
 #if defined ( _WIN32 )
 	extern const wchar_t* crash_file;
 
