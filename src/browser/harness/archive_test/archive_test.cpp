@@ -235,6 +235,14 @@ int32_t harness::archive_self_test ( const wchar_t* path, staple::writer& notes,
 	formats::content_search ( sounds, L"Weapon_AK47.SingleDistant", hits );
 	verify ( hits [ static_cast < size_t > ( weapons_file ) ] >= 0, L"searching inside files finds an event name in game_sounds_weapons.vsndevts_c" );
 
+	int32_t shot = find_test_entry ( archive, L"sounds/weapons/ak47/ak47_01.vsnd_c" );
+	bool shot_used = false;
+
+	for ( int32_t k = shot >= 0 ? sounds.users_from [ static_cast < size_t > ( shot ) ] : 0; shot >= 0 && k < sounds.users_from [ static_cast < size_t > ( shot ) + 1 ]; k++ )
+		shot_used = shot_used || sounds.users [ static_cast < size_t > ( k ) ] == weapons_file;
+
+	verify ( shot_used, L"ak47_01.vsnd lists game_sounds_weapons.vsndevts_c under used by through its event paths" );
+
 	formats::release_archive ( archive );
 
 	return failed;

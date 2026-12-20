@@ -268,6 +268,20 @@ void browser::browser::assets_show_match ( ) {
 
 }
 
+int32_t browser::browser::assets_uses_count ( ) const {
+
+	if ( !assets_index_ready ( ) )
+		return assets_resource.references.count ( );
+
+	int32_t count = formats::content_count ( assets_index.uses_from, assets_pick );
+
+	for ( const formats::resource_reference& reference : assets_resource.references )
+		count += formats::content_find_reference ( assets_archive, assets_index, reference.name.get ( ) ) < 0 ? 1 : 0;
+
+	return count;
+
+}
+
 int32_t browser::browser::assets_users_count ( int32_t entry ) const {
 
 	return assets_index_ready ( ) ? formats::content_count ( assets_index.users_from, entry ) : -1;

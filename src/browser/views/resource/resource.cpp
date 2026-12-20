@@ -238,7 +238,33 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 	float row_h = metric::list_row;
 	math::rect list = body;
 	bool ready = assets_index_ready ( );
-	int32_t refs = assets_resource.references.count ( );
+	staple::list < const wchar_t* > names;
+	staple::list < int32_t > targets;
+
+	if ( ready && assets_pick >= 0 && assets_pick + 1 < assets_index.uses_from.count ( ) ) {
+
+		for ( int32_t k = assets_index.uses_from [ static_cast < size_t > ( assets_pick ) ]; k < assets_index.uses_from [ static_cast < size_t > ( assets_pick ) + 1 ]; k++ ) {
+
+			int32_t used = assets_index.uses [ static_cast < size_t > ( k ) ];
+
+			names.push ( assets_archive.entries [ static_cast < size_t > ( used ) ].path.get ( ) );
+			targets.push ( used );
+
+		}
+
+	}
+
+	for ( const formats::resource_reference& reference : assets_resource.references ) {
+
+		if ( ready && formats::content_find_reference ( assets_archive, assets_index, reference.name.get ( ) ) >= 0 )
+			continue;
+
+		names.push ( reference.name.get ( ) );
+		targets.push ( ready ? -2 : -1 );
+
+	}
+
+	int32_t refs = names.count ( );
 	int32_t users_at = ready && assets_pick >= 0 && assets_pick + 1 < assets_index.users_from.count ( ) ? assets_index.users_from [ static_cast < size_t > ( assets_pick ) ] : 0;
 	int32_t users = ready ? staple::max ( assets_users_count ( assets_pick ), 0 ) : 0;
 	int32_t uses_rows = staple::max ( refs, 1 );
@@ -255,7 +281,18 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 
 	if ( picked >= 1 && picked - 1 < refs ) {
 
-		assets_open_reference ( assets_resource.references [ static_cast < size_t > ( picked - 1 ) ].name.get ( ) );
+		int32_t target = targets [ static_cast < size_t > ( picked - 1 ) ];
+
+		if ( target >= 0 ) {
+
+			assets_reveal ( target );
+			assets_select ( target );
+			assets_inspect = 3;
+
+		} else if ( target == -1 )
+			assets_open_reference ( names [ static_cast < size_t > ( picked - 1 ) ] );
+		else
+			assets_note.set ( L"That file is not in this archive." );
 
 		return;
 
@@ -315,8 +352,8 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 		if ( line.contains ( mouse ) && list.contains ( mouse ) )
 			c.fill ( line, 0.0f, ink ( tone::HOVER ) );
 
-		const wchar_t* name = in_uses ? assets_resource.references [ static_cast < size_t > ( slot ) ].name.get ( ) : assets_archive.entries [ static_cast < size_t > ( assets_index.users [ static_cast < size_t > ( users_at + slot ) ] ) ].path.get ( );
-		bool present = !in_uses || !ready || formats::content_find_reference ( assets_archive, assets_index, name ) >= 0;
+		const wchar_t* name = in_uses ? names [ static_cast < size_t > ( slot ) ] : assets_archive.entries [ static_cast < size_t > ( assets_index.users [ static_cast < size_t > ( users_at + slot ) ] ) ].path.get ( );
+		bool present = !in_uses || targets [ static_cast < size_t > ( slot ) ] != -2;
 
 		c.icon ( in_uses ? icons::LINK : icons::BACK, math::vec2 ( list.x + 20.0f, cy ), 11.0f, ink ( tone::INK_FAINT ) );
 		c.text ( name, optics::font::MONO, math::vec2 ( list.x + 34.0f, cy ), ink ( present ? tone::FUNCTION : tone::INK_FAINT ), optics::align::LEFT, list.w - 46.0f );

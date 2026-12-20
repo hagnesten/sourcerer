@@ -262,6 +262,8 @@ namespace browser {
 
 		void assets_show_match ( );
 
+		int32_t assets_uses_count ( ) const;
+
 		int32_t assets_users_count ( int32_t entry ) const;
 
 		bool assets_load_source_view ( int32_t index );

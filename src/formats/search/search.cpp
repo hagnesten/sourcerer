@@ -231,6 +231,47 @@ void formats::content_kv3_lines ( const kv3_document& document, int32_t node, co
 
 }
 
+void formats::content_kv3_paths ( const asset_archive& archive, const content_index& index, const kv3_document& document, int32_t entry, staple::list < int32_t >& refs ) {
+
+	for ( int32_t node = 0; node < document.nodes.count ( ); node++ ) {
+
+		if ( document.nodes [ static_cast < size_t > ( node ) ].kind != kv3_kind::STRING )
+			continue;
+
+		const wchar_t* value = kv3_string ( document, node, nullptr );
+		int32_t length = staple::text_length ( value );
+		bool folder = false;
+		bool dot = false;
+
+		if ( length < 5 || length > content_path_limit )
+			continue;
+
+		wchar_t path [ content_path_limit + 4 ];
+
+		for ( int32_t i = 0; i <= length; i++ ) {
+
+			path [ i ] = value [ i ] == L'\\' ? L'/' : value [ i ];
+			folder = folder || path [ i ] == L'/';
+			dot = path [ i ] == L'.' ? true : ( path [ i ] == L'/' ? false : dot );
+
+		}
+
+		if ( !folder || !dot )
+			continue;
+
+		int32_t found = content_find_reference ( archive, index, path );
+		bool known = found < 0 || found == entry;
+
+		for ( int32_t have : refs )
+			known = known || have == found;
+
+		if ( !known )
+			refs.push ( found );
+
+	}
+
+}
+
 bool formats::content_other_language ( const wchar_t* path ) {
 
 	for ( const wchar_t* language : content_languages )
@@ -319,8 +360,12 @@ void formats::content_scan ( const asset_archive& archive, const content_index& 
 
 		kv3_document document;
 
-		if ( find_resource_block ( data, size, "DATA", offset, length ) && length > 0 && parse_kv3 ( data + offset, length, document ) && !document.nodes.empty ( ) )
+		if ( find_resource_block ( data, size, "DATA", offset, length ) && length > 0 && parse_kv3 ( data + offset, length, document ) && !document.nodes.empty ( ) ) {
+
 			content_kv3_lines ( document, 0, L"", 0, lines );
+			content_kv3_paths ( archive, index, document, entry, refs );
+
+		}
 
 		return;
 

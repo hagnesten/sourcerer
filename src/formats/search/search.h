@@ -13,6 +13,8 @@ namespace formats {
 
 	constexpr int32_t content_kv3_depth = 24;
 
+	constexpr int32_t content_path_limit = 300;
+
 	constexpr uint64_t content_text_limit = 32ull * 1024 * 1024;
 
 	constexpr int32_t content_language_count = 28;
@@ -78,6 +80,8 @@ namespace formats {
 	void content_text_lines ( const wchar_t* text, int32_t length, content_lines& lines );
 
 	void content_kv3_lines ( const kv3_document& document, int32_t node, const wchar_t* context, int32_t depth, content_lines& lines );
+
+	void content_kv3_paths ( const asset_archive& archive, const content_index& index, const kv3_document& document, int32_t entry, staple::list < int32_t >& refs );
 
 	bool content_other_language ( const wchar_t* path );
 

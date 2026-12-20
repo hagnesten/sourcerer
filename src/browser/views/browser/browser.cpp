@@ -366,7 +366,14 @@ void browser::browser::draw_assets ( math::rect area ) {
 			wchar_t preview [ formats::content_line_limit * 2 + 4 ];
 			const char* found = formats::content_string ( assets_index, row.line );
 			int32_t made = staple::wide_from_utf8 ( found, staple::text_length ( found ), preview, formats::content_line_limit * 2 );
-			float label_w = c.text ( row.label.get ( ), optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, math::floor ( ( x_path + w_path - name_x ) * assets_match_share ) );
+			float label_room = math::floor ( ( x_path + w_path - name_x ) * assets_match_share );
+			const wchar_t* label = row.label.get ( );
+
+			if ( c.measure ( label, optics::font::UI ) > label_room )
+				for ( const wchar_t* at = row.label.get ( ); *at; at++ )
+					label = *at == L'/' ? at + 1 : label;
+
+			float label_w = c.text ( label, optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, label_room );
 
 			preview [ made > 0 ? made : 0 ] = 0;
 			c.text ( preview, optics::font::MONO, math::vec2 ( name_x + label_w + 16.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, x_path + w_path - name_x - label_w - 16.0f );
@@ -391,7 +398,7 @@ void browser::browser::draw_assets ( math::rect area ) {
 		if ( assets_archive.entries.empty ( ) )
 			empty.add ( L"Type the path of an archive and press Open." );
 		else if ( assets_contents && assets_filter.length && !assets_index_ready ( ) )
-			empty.add ( L"Indexing the contents of every file, " ).number ( assets_index_percent ( ) ).add ( L"% done. Matches show up when it finishes." );
+			empty.add ( L"Indexing file contents, " ).number ( assets_index_percent ( ) ).add ( L"% done." );
 		else
 			empty.add ( assets_contents && assets_filter.length ? L"No file contains that text." : L"Nothing matches the filter." );
 
@@ -457,7 +464,7 @@ void browser::browser::draw_assets_preview ( math::rect area ) {
 		int32_t users = assets_users_count ( assets_pick );
 		staple::writer links;
 
-		links.add ( L"Uses " ).number ( assets_resource.references.count ( ) ).add ( L", used by " );
+		links.add ( L"Uses " ).number ( assets_uses_count ( ) ).add ( L", used by " );
 
 		if ( users >= 0 )
 			links.number ( users );
