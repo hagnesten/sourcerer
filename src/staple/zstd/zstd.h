@@ -70,7 +70,13 @@ namespace staple {
 
 	extern const uint8_t zstd_ml_bits [ 53 ];
 
+	constexpr uint32_t zstd_frame_magic = 0xFD2FB528u;
+
+	constexpr uint32_t zstd_skippable_magic = 0x184D2A50u;
+
 	bool zstd_decompress ( const uint8_t* data, uint64_t size, list < uint8_t >& out, uint64_t limit );
+
+	bool zstd_frame ( const uint8_t* data, uint64_t size, uint64_t& at, list < uint8_t >& out, uint64_t limit );
 
 	bool fse_build ( const int16_t* counts, int32_t symbols, int32_t log, fse_table& out );
 

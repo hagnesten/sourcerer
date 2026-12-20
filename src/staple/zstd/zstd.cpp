@@ -1,6 +1,6 @@
 #include "staple/zstd/zstd.h"
 
-const int16_t staple::zstd_ll_default [ 36 ] = { 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1, -1, -1, -1, -1 };
+const int16_t staple::zstd_ll_default [ 36 ] = { 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1, -1, -1, -1, -1 };
 
 const int16_t staple::zstd_ml_default [ 53 ] = { 1, 4, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1 };
 
@@ -764,11 +764,46 @@ bool staple::zstd_decompress ( const uint8_t* data, uint64_t size, list < uint8_
 
 	out.clear ( );
 
-	if ( size < 6 || data [ 0 ] != 0x28 || data [ 1 ] != 0xB5 || data [ 2 ] != 0x2F || data [ 3 ] != 0xFD )
+	uint64_t at = 0;
+	bool any = false;
+
+	while ( at + 8 <= size ) {
+
+		uint32_t magic = data [ at ] | ( static_cast < uint32_t > ( data [ at + 1 ] ) << 8 ) | ( static_cast < uint32_t > ( data [ at + 2 ] ) << 16 ) | ( static_cast < uint32_t > ( data [ at + 3 ] ) << 24 );
+
+		if ( ( magic & 0xFFFFFFF0u ) == zstd_skippable_magic ) {
+
+			uint64_t skip = data [ at + 4 ] | ( static_cast < uint64_t > ( data [ at + 5 ] ) << 8 ) | ( static_cast < uint64_t > ( data [ at + 6 ] ) << 16 ) | ( static_cast < uint64_t > ( data [ at + 7 ] ) << 24 );
+
+			at += 8 + skip;
+
+			continue;
+
+		}
+
+		if ( magic != zstd_frame_magic || !zstd_frame ( data, size, at, out, limit ) )
+			return any && magic != zstd_frame_magic;
+
+		any = true;
+
+		if ( out.count ( ) >= static_cast < int32_t > ( limit ) )
+			break;
+
+	}
+
+	return any;
+
+}
+
+bool staple::zstd_frame ( const uint8_t* data, uint64_t size, uint64_t& at, list < uint8_t >& out, uint64_t limit ) {
+
+	if ( at + 6 > size )
 		return false;
 
-	uint32_t descriptor = data [ 4 ];
-	uint64_t at = 5;
+	uint32_t descriptor = data [ at + 4 ];
+	bool checksum = ( descriptor & 4 ) != 0;
+
+	at += 5;
 	bool single = ( descriptor & 0x20 ) != 0;
 	uint32_t fcs_flag = descriptor >> 6;
 	uint32_t dict_flag = descriptor & 3;
@@ -837,6 +872,9 @@ bool staple::zstd_decompress ( const uint8_t* data, uint64_t size, list < uint8_
 			return false;
 
 	}
+
+	if ( checksum )
+		at += 4;
 
 	return true;
 
