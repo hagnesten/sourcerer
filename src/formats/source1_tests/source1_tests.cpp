@@ -363,6 +363,65 @@ void formats::source1_synthetic_tests ( source1_tally& tally ) {
 
 	tally.check ( lzma_ok, L"Source LZMA lump headers unpack" );
 
+	bool vpk_ok = true;
+
+	for ( int32_t version = 1; version <= 2; version++ ) {
+
+		staple::list < uint8_t > tree;
+		staple::list < uint8_t > vpk;
+		const char* names [ 3 ] = { "txt", "scripts", "inline" };
+		asset_archive opened;
+		staple::list < uint8_t > content;
+
+		for ( const char* name : names ) {
+
+			for ( const char* c = name; *c; c++ )
+				tree.push ( static_cast < uint8_t > ( *c ) );
+
+			tree.push ( 0 );
+
+		}
+
+		put32 ( tree, 0x12345678 );
+		put16 ( tree, 3 );
+		put16 ( tree, static_cast < uint32_t > ( vpk_inline_archive ) );
+		put32 ( tree, 0 );
+		put32 ( tree, 4 );
+		put16 ( tree, 0xFFFF );
+		tree.push ( 'p' );
+		tree.push ( 'r' );
+		tree.push ( 'e' );
+		tree.push ( 0 );
+		tree.push ( 0 );
+		tree.push ( 0 );
+		put32 ( vpk, vpk_signature );
+		put32 ( vpk, static_cast < uint32_t > ( version ) );
+		put32 ( vpk, static_cast < uint32_t > ( tree.count ( ) ) );
+
+		if ( version == 2 ) {
+
+			put32 ( vpk, 4 );
+			put32 ( vpk, 0 );
+			put32 ( vpk, 0 );
+			put32 ( vpk, 0 );
+
+		}
+
+		for ( uint8_t b : tree )
+			vpk.push ( b );
+
+		vpk.push ( 'l' );
+		vpk.push ( 'o' );
+		vpk.push ( 'a' );
+		vpk.push ( 'd' );
+
+		vpk_ok = vpk_ok && open_archive ( vpk.data ( ), static_cast < uint64_t > ( vpk.count ( ) ), L"test_dir.vpk", opened ) && opened.entries.count ( ) == 1 && staple::same_text ( opened.entries [ 0 ].path.get ( ), L"scripts/inline.txt" );
+		vpk_ok = vpk_ok && extract_asset ( opened, 0, content ) && content.count ( ) == 7 && content [ 0 ] == 'p' && content [ 2 ] == 'e' && content [ 3 ] == 'l' && content [ 6 ] == 'd';
+
+	}
+
+	tally.check ( vpk_ok, L"VPK v1 and v2 directories read preload bytes and data stored in the _dir file" );
+
 	map_prop prop;
 
 	prop.angles [ 1 ] = 90.0f;
