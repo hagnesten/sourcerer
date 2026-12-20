@@ -532,12 +532,30 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 			mapped += value >= 0 ? 1 : 0;
 
 		assets_hold_collect ( );
-		report.add ( L"ready " ).number ( assets_hold_ready ( ) ? 1 : 0 ).add ( L" active " ).number ( assets_hold_active ? 1 : 0 ).add ( L" clip " ).number ( assets_hold_clip_entry ).add ( L" move " ).number ( assets_hold_move ).add ( L" weapon " ).number ( assets_hold_weapon ).add ( L" bone " ).number ( assets_hold_bone ).add ( L" hand " ).number ( assets_hold_hand ).add ( L" mapped " ).number ( mapped ).add ( L" of " ).number ( assets_hold_map.count ( ) ).add ( L" parts " ).number ( assets_hold_clip.parts.count ( ) ).add ( L" weapons " ).number ( assets_hold_weapons.count ( ) ).add ( L" clips " ).number ( assets_hold_clips.count ( ) ).add ( L" pose " ).number ( assets_pose_world.count ( ) / 16 ).add ( L" bones " ).number ( assets_model.bones.count ( ) ).add ( L" verts " ).number ( assets_model.vertices.count ( ) );
+		report.add ( L"ready " ).number ( assets_hold_ready ( ) ? 1 : 0 ).add ( L" active " ).number ( assets_hold_active ? 1 : 0 ).add ( L" clip " ).number ( assets_hold_clip_entry ).add ( L" move " ).number ( assets_hold_move ).add ( L" weapon " ).number ( assets_hold_weapon ).add ( L" bone " ).number ( assets_hold_bone ).add ( L" hand " ).number ( assets_hold_hand ).add ( L" mapped " ).number ( mapped ).add ( L" of " ).number ( assets_hold_map.count ( ) ).add ( L" parts " ).number ( assets_hold_clip.parts.count ( ) ).add ( L" weapons " ).number ( assets_hold_weapons.count ( ) ).add ( L" clips " ).number ( assets_hold_clips.count ( ) ).add ( L" pose " ).number ( assets_pose_world.count ( ) / 16 ).add ( L" bones " ).number ( assets_model.bones.count ( ) ).add ( L" verts " ).number ( assets_model.vertices.count ( ) ).add ( L" rootbone " ).number ( assets_hold_root ).add ( L" travel " ).number ( assets_hold_travel ? 1 : 0 ).add ( L" velocity " ).fixed ( assets_hold_velocity [ 0 ], 1 ).add ( L"," ).fixed ( assets_hold_velocity [ 1 ], 1 );
+
+		if ( !assets_hold_clip.parts.empty ( ) && !assets_hold_clip.parts [ 0 ].root.empty ( ) ) {
+
+			const formats::nm_part& body = assets_hold_clip.parts [ 0 ];
+
+			report.add ( L" root frames " ).number ( body.root.count ( ) ).add ( L" first " ).fixed ( body.root [ 0 ].position [ 0 ], 2 ).add ( L"," ).fixed ( body.root [ 0 ].position [ 1 ], 2 ).add ( L" last " ).fixed ( body.root [ body.root.count ( ) - 1 ].position [ 0 ], 2 ).add ( L"," ).fixed ( body.root [ body.root.count ( ) - 1 ].position [ 1 ], 2 );
+
+		}
 
 		for ( int32_t i = 0; i < report.size ( ); i++ )
 			text.push ( static_cast < char > ( report.text ( ) [ i ] ) );
 
 		files::write ( target, text.data ( ), text.count ( ) );
+
+	} else if ( staple::same_text ( word, L"relaxed" ) ) {
+
+		assets_hold_relaxed = !assets_hold_relaxed;
+		assets_hold_load_upper ( );
+
+	} else if ( staple::same_text ( word, L"travel" ) ) {
+
+		assets_hold_travel = !assets_hold_travel;
+		assets_hold_frame = -1;
 
 	} else if ( staple::same_text ( word, L"stance" ) )
 		assets_hold_pick_move ( static_cast < int32_t > ( line.number ( ) ) );

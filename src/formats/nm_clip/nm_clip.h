@@ -42,6 +42,7 @@ namespace formats {
 		staple::list < uint16_t > data;
 		staple::list < int32_t > offsets;
 		staple::list < nm_track > tracks;
+		staple::list < nm_pose > root;
 
 	};
 

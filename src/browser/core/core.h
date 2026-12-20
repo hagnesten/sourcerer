@@ -602,6 +602,10 @@ namespace browser {
 
 		void assets_hold_pick_move ( int32_t move );
 
+		int32_t assets_hold_find ( int32_t move );
+
+		void assets_hold_load_upper ( );
+
 		void assets_hold_set_weapon ( int32_t entry );
 
 		void assets_hold_attach_weapon ( );
@@ -616,6 +620,12 @@ namespace browser {
 
 		bool assets_hold_active = false;
 		bool assets_hold_playing = true;
+		bool assets_hold_travel = false;
+		bool assets_hold_relaxed = false;
+		formats::nm_clip assets_hold_upper;
+		staple::list < bool > assets_hold_upper_mask;
+		float assets_hold_velocity [ 2 ] = { };
+		int32_t assets_hold_root = -1;
 		double assets_hold_time = 0.0;
 		int32_t assets_hold_frame = -1;
 		float assets_hold_amount = -1.0f;

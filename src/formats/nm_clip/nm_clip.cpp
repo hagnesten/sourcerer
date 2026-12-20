@@ -87,6 +87,10 @@ void formats::nm_read_part ( const kv3_document& document, int32_t node, int32_t
 
 	}
 
+	int32_t motion = kv3_child ( document, kv3_child ( document, node, L"m_rootMotion" ), L"m_transforms" );
+	for ( int32_t k = 0; k < kv3_count ( document, motion ); k++ )
+		nm_read_pose ( document, kv3_element ( document, motion, k ), part.root.emplace ( ) );
+
 	int32_t secondary = formats::kv3_child ( document, node, L"m_secondaryAnimations" );
 
 	for ( int32_t k = 0; k < formats::kv3_count ( document, secondary ); k++ )

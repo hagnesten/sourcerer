@@ -62,11 +62,17 @@ namespace browser {
 
 	constexpr int32_t hold_bare_rule = 34;
 
-	constexpr int32_t hold_move_count = 7;
+	constexpr double hold_travel_span = 256.0;
 
-	constexpr const wchar_t* hold_move_names [ hold_move_count ] = { L"Menu", L"Idle", L"Walk", L"Run", L"Crouch", L"Crouch walk", L"Jump" };
+	constexpr float hold_travel_least = 10.0f;
 
-	constexpr const wchar_t* hold_move_stems [ hold_move_count ] = { L"", L"idle_", L"walk_n_", L"run_n_", L"idle_crouch_", L"crouch_n_", L"jump_stand_" };
+	constexpr const wchar_t* hold_upper_from = L"spine_0";
+
+	constexpr int32_t hold_move_count = 10;
+
+	constexpr const wchar_t* hold_move_names [ hold_move_count ] = { L"Menu", L"Idle", L"Walk", L"Run", L"Crouch", L"Crouch walk", L"Jump", L"Draw", L"Reload", L"Shoot" };
+
+	constexpr const wchar_t* hold_move_stems [ hold_move_count ] = { L"", L"idle_", L"walk_n_", L"run_n_", L"idle_crouch_", L"crouch_n_", L"jump_stand_", L"draw_", L"reload_", L"shoot_" };
 
 	constexpr int32_t hold_match_limit = 8;
 
@@ -75,5 +81,9 @@ namespace browser {
 	void hold_pose_matrix ( const formats::nm_pose& pose, float* out );
 
 	void hold_multiply ( const float* a, const float* b, float* out );
+
+	void hold_bone_position ( const formats::nm_skeleton& skeleton, const staple::list < formats::nm_pose >& pose, int32_t bone, float* out );
+
+	void hold_measure_travel ( const formats::nm_skeleton& skeleton, const formats::nm_part& body, float* velocity );
 
 }

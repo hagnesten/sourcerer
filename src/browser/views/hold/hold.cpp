@@ -114,6 +114,28 @@ void browser::browser::draw_hold_panel ( float left, float right, float& y ) {
 		if ( gauge_chip ( make_id ( "hold_play" ), math::rect ( left, y, w, chip_h ), label, false, true ) )
 			assets_hold_playing = !assets_hold_playing;
 
+		float travel_w = chip_width ( L"Move along" );
+
+		if ( gauge_chip ( make_id ( "hold_travel" ), math::rect ( left + w + 2.0f, y, travel_w, chip_h ), L"Move along", assets_hold_travel, true ) ) {
+
+			assets_hold_travel = !assets_hold_travel;
+			assets_hold_frame = -1;
+
+		}
+
+		w += travel_w + 2.0f;
+
+		float relaxed_w = chip_width ( L"Relaxed" );
+
+		if ( gauge_chip ( make_id ( "hold_relaxed" ), math::rect ( left + w, y, relaxed_w, chip_h ), L"Relaxed", assets_hold_relaxed, true ) ) {
+
+			assets_hold_relaxed = !assets_hold_relaxed;
+			assets_hold_load_upper ( );
+
+		}
+
+		w += relaxed_w + 2.0f;
+
 		if ( assets_hold_clip_entry >= 0 && assets_hold_clip_entry < assets_archive.entries.count ( ) ) {
 
 			const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( assets_hold_clip_entry ) ].path.get ( );
