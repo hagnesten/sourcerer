@@ -22,7 +22,7 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 	c.fill ( foot, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( foot.x, foot.y, foot.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	if ( assets_tex_vtex && assets_vtex.info.mips > 1 ) {
+	if ( assets_tex_mips ( ) > 1 ) {
 
 		x += assets_tool_button * 0.5f;
 
@@ -37,10 +37,10 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 
 		staple::writer label;
 
-		label.add ( L"Mip " ).number ( assets_tex_mip ).add ( L"  " ).number ( formats::vtex_level_width ( assets_vtex, assets_tex_mip ) ).add ( L" \x00D7 " ).number ( formats::vtex_level_height ( assets_vtex, assets_tex_mip ) );
+		label.add ( L"Mip " ).number ( assets_tex_mip ).add ( L"  " ).number ( assets_tex_level_width ( assets_tex_mip ) ).add ( L" \x00D7 " ).number ( assets_tex_level_height ( assets_tex_mip ) );
 		x += c.text ( label.text ( ), optics::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + assets_tool_button * 0.5f;
 
-		if ( icon_button ( make_id ( "texture_mip_down" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_RIGHT, 10.0f, L"Smaller mip level" ) && assets_tex_mip + 1 < assets_vtex.info.mips ) {
+		if ( icon_button ( make_id ( "texture_mip_down" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_RIGHT, 10.0f, L"Smaller mip level" ) && assets_tex_mip + 1 < assets_tex_mips ( ) ) {
 
 			assets_tex_mip++;
 			changed = true;
@@ -51,13 +51,15 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 
 	}
 
-	int32_t surfaces = assets_tex_vtex ? formats::vtex_level_depth ( assets_vtex, assets_tex_mip ) * assets_vtex.faces : 1;
+	int32_t surfaces = assets_tex_surfaces ( );
+	bool face_steps = assets_tex_vtf ? assets_vtf.faces > 1 && assets_vtf.frames == 1 : assets_vtex.faces > 1;
+	bool frame_steps = assets_tex_vtf && assets_vtf.frames > 1;
 
 	if ( surfaces > 1 ) {
 
 		x += assets_tool_button * 0.5f;
 
-		if ( icon_button ( make_id ( "texture_surface_back" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_LEFT, 10.0f, assets_vtex.faces > 1 ? L"Previous face" : L"Previous slice" ) && assets_tex_surface > 0 ) {
+		if ( icon_button ( make_id ( "texture_surface_back" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_LEFT, 10.0f, frame_steps ? L"Previous frame" : ( face_steps ? L"Previous face" : L"Previous slice" ) ) && assets_tex_surface > 0 ) {
 
 			assets_tex_surface--;
 			changed = true;
@@ -68,14 +70,10 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 
 		staple::writer label;
 
-		if ( assets_vtex.faces == 6 && surfaces == 6 )
-			label.add ( L"Face " ).add ( texture_face_names [ assets_tex_surface % 6 ] );
-		else
-			label.add ( assets_vtex.flags & formats::vtex_flag_volume ? L"Depth " : L"Slice " ).number ( assets_tex_surface + 1 ).add ( L" of " ).number ( surfaces );
-
+		assets_tex_surface_label ( label );
 		x += c.text ( label.text ( ), optics::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + assets_tool_button * 0.5f;
 
-		if ( icon_button ( make_id ( "texture_surface_next" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_RIGHT, 10.0f, assets_vtex.faces > 1 ? L"Next face" : L"Next slice" ) && assets_tex_surface + 1 < surfaces ) {
+		if ( icon_button ( make_id ( "texture_surface_next" ), math::vec2 ( x, cy ), assets_tool_button, icons::CHEVRON_RIGHT, 10.0f, frame_steps ? L"Next frame" : ( face_steps ? L"Next face" : L"Next slice" ) ) && assets_tex_surface + 1 < surfaces ) {
 
 			assets_tex_surface++;
 			changed = true;
@@ -88,7 +86,7 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 
 	if ( changed && assets_tex_vtex ) {
 
-		assets_tex_surface = staple::min ( assets_tex_surface, staple::max ( formats::vtex_level_depth ( assets_vtex, assets_tex_mip ) * assets_vtex.faces - 1, 0 ) );
+		assets_tex_surface = staple::min ( assets_tex_surface, staple::max ( assets_tex_surfaces ( ) - 1, 0 ) );
 		assets_decode_texture ( );
 
 	}
@@ -170,27 +168,7 @@ void browser::browser::draw_texture_view ( math::rect body ) {
 
 	staple::writer info;
 
-	if ( assets_tex_vtex ) {
-
-		info.add ( formats::texture_format_name ( assets_vtex.info.format ) ).add ( L", " ).number ( assets_vtex.info.width ).add ( L" \x00D7 " ).number ( assets_vtex.info.height ).add ( L", " ).number ( assets_vtex.info.mips ).add ( assets_vtex.info.mips == 1 ? L" mip" : L" mips" );
-
-		if ( assets_vtex.flags & formats::vtex_flag_cube )
-			info.add ( L", cube map" );
-
-		if ( assets_vtex.depth > 1 )
-			info.add ( assets_vtex.flags & formats::vtex_flag_volume ? L", volume " : L", array " ).number ( assets_vtex.depth );
-
-		if ( assets_vtex.ycocg )
-			info.add ( L", YCoCg" );
-
-		if ( assets_vtex.hemi_normal )
-			info.add ( L", hemi-octahedral normal" );
-
-		if ( assets_vtex.crop_width )
-			info.add ( L", used area " ).number ( assets_vtex.crop_width ).add ( L" \x00D7 " ).number ( assets_vtex.crop_height );
-
-	} else if ( assets_tex_image.width )
-		info.number ( assets_tex_image.width ).add ( L" \x00D7 " ).number ( assets_tex_image.height );
+	assets_tex_describe ( info );
 
 	if ( !assets_tex_image.width || assets_tex_bgra.empty ( ) ) {
 

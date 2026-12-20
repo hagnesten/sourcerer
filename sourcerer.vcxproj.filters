@@ -223,6 +223,9 @@
     <Filter Include="src\formats\vpk">
       <UniqueIdentifier>{0E4B8645-1B0A-4D9D-AD1E-FCB11252BA23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\vtf">
+      <UniqueIdentifier>{3C7A1E52-8D4B-4F1A-9B6E-2A5D7C9E1F30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\writers">
       <UniqueIdentifier>{75F1A5CF-0977-4D35-B4BE-989E54A946DE}</UniqueIdentifier>
     </Filter>
@@ -633,6 +636,9 @@
     <ClCompile Include="src\formats\vpk\vpk.cpp">
       <Filter>src\formats\vpk</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\vtf\vtf.cpp">
+      <Filter>src\formats\vtf</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\writers\writers.cpp">
       <Filter>src\formats\writers</Filter>
     </ClCompile>
@@ -979,6 +985,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\vpk\vpk.h">
       <Filter>src\formats\vpk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vtf\vtf.h">
+      <Filter>src\formats\vtf</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\writers\writers.h">
       <Filter>src\formats\writers</Filter>

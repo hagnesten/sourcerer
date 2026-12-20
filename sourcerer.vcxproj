@@ -95,6 +95,7 @@
     <ClCompile Include="src\formats\vmat\vmat.cpp" />
     <ClCompile Include="src\formats\vmdl\vmdl.cpp" />
     <ClCompile Include="src\formats\vpk\vpk.cpp" />
+    <ClCompile Include="src\formats\vtf\vtf.cpp" />
     <ClCompile Include="src\formats\writers\writers.cpp" />
     <ClCompile Include="src\frame\bridge\bridge.cpp" />
     <ClCompile Include="src\frame\capture\capture.cpp" />
@@ -212,6 +213,7 @@
     <ClInclude Include="src\formats\vmat\vmat.h" />
     <ClInclude Include="src\formats\vmdl\vmdl.h" />
     <ClInclude Include="src\formats\vpk\vpk.h" />
+    <ClInclude Include="src\formats\vtf\vtf.h" />
     <ClInclude Include="src\formats\writers\writers.h" />
     <ClInclude Include="src\frame\bridge\bridge.h" />
     <ClInclude Include="src\frame\capture\capture.h" />

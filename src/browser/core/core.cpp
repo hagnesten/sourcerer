@@ -165,7 +165,14 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		int64_t index = 0;
 
 		line.next ( path, 400 );
-		line.next ( pick, 400 );
+
+		while ( line.cursor && ( *line.cursor == L' ' || *line.cursor == L'\t' ) )
+			line.cursor++;
+
+		staple::copy_text ( line.cursor ? line.cursor : L"", pick, 400 );
+
+		for ( int32_t end = staple::text_length ( pick ); end > 0 && ( pick [ end - 1 ] == L' ' || pick [ end - 1 ] == L'\r' ); end-- )
+			pick [ end - 1 ] = 0;
 
 		const wchar_t* named = owner ? owner->argument ( L"--particle-archive" ) : nullptr;
 

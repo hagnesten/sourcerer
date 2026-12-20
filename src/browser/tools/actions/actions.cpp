@@ -412,7 +412,7 @@ void browser::browser::assets_select ( int32_t index ) {
 	if ( assets_inspect == 0 || !assets_is_resource )
 		assets_inspect = 0;
 
-	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) || formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtf" ) ) {
 
 		assets_load_texture_view ( );
 

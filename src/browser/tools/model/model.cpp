@@ -59,6 +59,9 @@ bool browser::browser::assets_read_map ( const wchar_t* texture, model_map& out 
 	if ( !texture || !*texture )
 		return false;
 
+	if ( staple::ends_with_folded ( texture, L".vtf" ) )
+		return assets_read_vtf_map ( texture, out );
+
 	int32_t texture_entry = assets_find_entry ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
 	formats::vtex_layout layout;
 	staple::text problem;
@@ -90,6 +93,57 @@ bool browser::browser::assets_read_map ( const wchar_t* texture, model_map& out 
 	formats::texture_image image;
 
 	if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
+		return false;
+
+	formats::texture_display ( image, formats::channel_red | formats::channel_green | formats::channel_blue | formats::channel_alpha, 0.0f, out.pixels );
+	out.width = image.width;
+	out.height = image.height;
+	out.format = 9;
+
+	return true;
+
+}
+
+bool browser::browser::assets_read_vtf_map ( const wchar_t* texture, model_map& out ) {
+
+	int32_t entry = assets_find_entry ( texture );
+	staple::list < uint8_t > bytes;
+	formats::vtf_layout layout;
+
+	if ( entry < 0 || !formats::extract_asset ( assets_archive, entry, bytes ) || !formats::read_vtf_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+		return false;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.mips && formats::vtf_level_width ( layout, mip ) > assets_model_texture_limit )
+		mip++;
+
+	int32_t width = formats::vtf_level_width ( layout, mip );
+	int32_t height = formats::vtf_level_height ( layout, mip );
+	int32_t gpu_format = layout.format == formats::vtf_dxt1 || layout.format == formats::vtf_dxt1_onebitalpha ? 1 : ( layout.format == formats::vtf_dxt5 ? 3 : 0 );
+	const uint8_t* surface = nullptr;
+	uint64_t length = 0;
+
+	out.width = width;
+	out.height = height;
+
+	if ( gpu_format && !( width & 3 ) && !( height & 3 ) && formats::vtf_surface_bytes ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, surface, length ) ) {
+
+		out.pixels.resize_raw ( static_cast < size_t > ( length ) );
+
+		for ( uint64_t i = 0; i < length; i++ )
+			out.pixels [ static_cast < size_t > ( i ) ] = surface [ i ];
+
+		out.format = gpu_format;
+
+		return true;
+
+	}
+
+	formats::texture_image image;
+	staple::text problem;
+
+	if ( !formats::decode_vtf_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
 		return false;
 
 	formats::texture_display ( image, formats::channel_red | formats::channel_green | formats::channel_blue | formats::channel_alpha, 0.0f, out.pixels );
