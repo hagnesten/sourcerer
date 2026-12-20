@@ -125,8 +125,18 @@ bool formats::load_buffer ( const uint8_t* data, uint64_t size, const kv3_docume
 
 	if ( indices ) {
 
-		if ( meshopt )
-			return decode_indices ( bytes, length, count, index_values );
+		if ( meshopt ) {
+
+			if ( !decode_indices ( bytes, length, count, index_values ) )
+				return false;
+
+			if ( stride == 2 )
+				for ( uint32_t& value : index_values )
+					value &= 0xFFFFu;
+
+			return true;
+
+		}
 
 		if ( static_cast < uint64_t > ( count ) * static_cast < uint64_t > ( stride ) > length )
 			return false;
