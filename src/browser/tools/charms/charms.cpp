@@ -183,7 +183,7 @@ bool browser::browser::assets_charm_place ( math::rect view, math::vec2 at ) {
 
 			float score = miss + along * charm_near_bias;
 
-			if ( along <= 0.0f || miss / along > charm_pick_reach || score >= best )
+			if ( along <= 0.0f || score >= best )
 				continue;
 
 			best = score;

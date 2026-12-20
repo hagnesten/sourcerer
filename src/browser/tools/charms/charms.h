@@ -20,8 +20,6 @@ namespace browser {
 
 	constexpr int32_t charm_strip_samples = 24;
 
-	constexpr float charm_pick_reach = 0.08f;
-
 	constexpr float charm_near_bias = 0.05f;
 
 	void charm_attachment_matrix ( const formats::model_attachment& attachment, const float* bone_world, float* out );
