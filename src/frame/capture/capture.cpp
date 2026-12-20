@@ -121,6 +121,21 @@ void frame::capture_line ( capture_run& run, const wchar_t* line ) {
 		run.app->key_up ( code );
 		capture_frames ( run, 1 );
 
+	} else if ( staple::same_text ( word, L"chord" ) ) {
+
+		wchar_t held [ 32 ] = { };
+
+		parts.next ( held, 32 );
+
+		uint32_t code = static_cast < uint32_t > ( parts.number ( ) );
+
+		run.app->modifiers ( staple::contains_folded ( held, L"shift" ), staple::contains_folded ( held, L"ctrl" ), staple::contains_folded ( held, L"alt" ) );
+		run.app->key_down ( code );
+		capture_frames ( run, 1 );
+		run.app->key_up ( code );
+		run.app->modifiers ( false, false, false );
+		capture_frames ( run, 1 );
+
 	} else if ( staple::same_text ( word, L"wheel" ) ) {
 
 		run.app->wheel ( static_cast < float > ( parts.number ( ) ) );

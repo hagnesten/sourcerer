@@ -39,7 +39,7 @@ namespace frame {
 
 	void sync_size ( );
 
-	void pick_file ( );
+	void pick_file ( wish kind );
 
 	void update_cursor ( );
 

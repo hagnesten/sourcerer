@@ -72,6 +72,8 @@ namespace link {
 		FULLSCREEN,
 		WINDOWED,
 		OPEN_FILE,
+		PICK_FILE,
+		PICK_FOLDER,
 
 	};
 
@@ -381,6 +383,10 @@ namespace link {
 		virtual void lost_device ( ) { }
 
 		virtual bool key ( uint32_t ) { return false; }
+
+		virtual bool typed ( wchar_t ) { return false; }
+
+		virtual void path_chosen ( const wchar_t* ) { }
 
 		virtual double wake ( double ) const { return -1.0; }
 

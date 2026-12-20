@@ -291,10 +291,26 @@ void frame::studio::file_picked ( const wchar_t* path ) {
 
 }
 
+void frame::studio::path_picked ( const wchar_t* path ) {
+
+	if ( viewer && path && path [ 0 ] )
+		viewer->path_chosen ( path );
+
+	pending = staple::max ( pending, 3 );
+
+}
+
 void frame::studio::ask_file ( const wchar_t* filter ) {
 
 	file_filter.set ( filter ? filter : L"" );
 	wanted = wish::OPEN_FILE;
+
+}
+
+void frame::studio::ask_pick ( wish kind, const wchar_t* filter ) {
+
+	file_filter.set ( filter ? filter : L"" );
+	wanted = kind;
 
 }
 
@@ -460,6 +476,11 @@ void frame::studio::handle_keys ( ) {
 			}
 
 		}
+
+	} else if ( viewer ) {
+
+		for ( wchar_t value : typed )
+			viewer->typed ( value );
 
 	}
 

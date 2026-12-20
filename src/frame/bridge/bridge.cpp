@@ -167,6 +167,10 @@ void frame::bridge::ask ( link::request kind, const wchar_t* filter ) {
 		owner.wanted = wish::WINDOWED;
 	else if ( kind == link::request::OPEN_FILE )
 		owner.ask_file ( filter );
+	else if ( kind == link::request::PICK_FILE )
+		owner.ask_pick ( wish::PICK_FILE, filter );
+	else if ( kind == link::request::PICK_FOLDER )
+		owner.ask_pick ( wish::PICK_FOLDER, filter );
 
 }
 
