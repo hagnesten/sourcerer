@@ -237,6 +237,14 @@ void browser::browser::assets_show_match ( ) {
 	if ( assets_is_events ) {
 
 		set_field_text ( assets_event_filter, query );
+		assets_events_refilter ( );
+
+		int32_t exact = formats::find_sound_event ( assets_events, query );
+
+		if ( exact >= 0 )
+			assets_event_pick ( exact );
+		else if ( !assets_event_rows.empty ( ) )
+			assets_event_pick ( assets_event_rows [ 0 ] );
 
 		return;
 

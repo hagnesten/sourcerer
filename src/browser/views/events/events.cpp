@@ -366,13 +366,15 @@ void browser::browser::draw_events_view ( math::rect body ) {
 	int64_t frames = formats::sound_frames ( assets_pcm );
 	double rate = static_cast < double > ( staple::max ( assets_pcm.rate, 1 ) );
 
-	sound_time_text ( info, static_cast < double > ( position ) / rate );
-	info.add ( L" / " );
-	sound_time_text ( info, static_cast < double > ( frames ) / rate );
-
-	if ( assets_has_pcm ) {
+	if ( !assets_has_pcm )
+		info.add ( L"Nothing played yet" );
+	else {
 
 		int32_t mixed = 0;
+
+		sound_time_text ( info, static_cast < double > ( position ) / rate );
+		info.add ( L" / " );
+		sound_time_text ( info, static_cast < double > ( frames ) / rate );
 
 		for ( const event_voice& voice : assets_event_voices )
 			mixed += voice.sound >= 0 ? 1 : 0;

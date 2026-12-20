@@ -268,9 +268,11 @@ void browser::browser::draw_assets ( math::rect area ) {
 			if ( target != assets_previewed )
 				assets_select ( target );
 
-		} else if ( row.entry != assets_previewed ) {
+		} else {
 
-			assets_select ( row.entry );
+			if ( row.entry != assets_previewed )
+				assets_select ( row.entry );
+
 			assets_show_match ( );
 
 		}
@@ -366,7 +368,8 @@ void browser::browser::draw_assets ( math::rect area ) {
 			wchar_t preview [ formats::content_line_limit * 2 + 4 ];
 			const char* found = formats::content_string ( assets_index, row.line );
 			int32_t made = staple::wide_from_utf8 ( found, staple::text_length ( found ), preview, formats::content_line_limit * 2 );
-			float label_room = math::floor ( ( x_path + w_path - name_x ) * assets_match_share );
+			float row_room = x_size - gap - name_x;
+			float label_room = math::floor ( row_room * assets_match_share );
 			const wchar_t* label = row.label.get ( );
 
 			if ( c.measure ( label, optics::font::UI ) > label_room )
@@ -376,16 +379,16 @@ void browser::browser::draw_assets ( math::rect area ) {
 			float label_w = c.text ( label, optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, label_room );
 
 			preview [ made > 0 ? made : 0 ] = 0;
-			c.text ( preview, optics::font::MONO, math::vec2 ( name_x + label_w + 16.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, x_path + w_path - name_x - label_w - 16.0f );
+			c.text ( preview, optics::font::MONO, math::vec2 ( name_x + label_w + 16.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, row_room - label_w - 16.0f );
 
 		} else
 			c.text ( row.label.get ( ), optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, x_path + w_path - name_x );
 
-		if ( missing )
+		if ( missing && row.line < 0 )
 			c.text ( L"part missing", optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::WARNING ) );
-		else if ( status == 2 )
+		else if ( status == 2 && row.line < 0 )
 			c.text ( L"bad CRC", optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::DANGER ) );
-		else
+		else if ( row.line < 0 )
 			c.text ( formats::kind_name ( entry.kind ), optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::INK_FAINT ) );
 		c.text ( staple::writer ( ).bytes ( entry.size ).text ( ), optics::font::SMALL, math::vec2 ( x_size + w_size, cy ), ink ( tone::INK_SOFT ), optics::align::RIGHT );
 
