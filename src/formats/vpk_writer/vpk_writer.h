@@ -17,6 +17,10 @@ namespace formats {
 
 	constexpr uint32_t vpk_v1_header = 12;
 
+	constexpr int32_t vpk_walk_depth = 32;
+
+	constexpr int32_t vpk_walk_limit = 500000;
+
 	struct vpk_input {
 
 		staple::text path;
@@ -85,5 +89,7 @@ namespace formats {
 	bool write_bytes_file ( const wchar_t* path, const uint8_t* data, uint64_t size );
 
 	bool write_vpk ( const staple::list < vpk_input >& files, const wchar_t* base, const vpk_options& options, vpk_report& out );
+
+	void vpk_walk_folder ( const wchar_t* root, const wchar_t* relative, int32_t depth, staple::list < vpk_input >& out );
 
 }

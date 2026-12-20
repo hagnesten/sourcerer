@@ -394,8 +394,11 @@ bool formats::write_vpk ( const staple::list < vpk_input >& files, const wchar_t
 
 		}
 
+		staple::list < vpk_placed > placed;
+
+		vpk_plan_inputs ( files, placed );
 		out.main_path.set ( path.text ( ) );
-		out.files = files.count ( );
+		out.files = placed.count ( );
 		out.bytes = static_cast < uint64_t > ( single.count ( ) );
 
 		return true;
@@ -493,5 +496,49 @@ bool formats::write_vpk ( const staple::list < vpk_input >& files, const wchar_t
 	out.bytes += static_cast < uint64_t > ( directory.count ( ) );
 
 	return true;
+
+}
+
+void formats::vpk_walk_folder ( const wchar_t* root, const wchar_t* relative, int32_t depth, staple::list < vpk_input >& out ) {
+
+	staple::list < machine::folder_entry > found;
+	staple::writer here;
+
+	here.add ( root );
+
+	if ( relative [ 0 ] )
+		here.add ( L"\\" ).add ( relative );
+
+	if ( depth > vpk_walk_depth || !machine::list_folder ( here.text ( ), found ) )
+		return;
+
+	for ( const machine::folder_entry& item : found ) {
+
+		if ( out.count ( ) >= vpk_walk_limit )
+			return;
+
+		staple::writer inner;
+		staple::writer full;
+
+		if ( relative [ 0 ] )
+			inner.add ( relative ).add ( L"\\" );
+
+		inner.add ( item.name.get ( ) );
+
+		if ( item.folder ) {
+
+			vpk_walk_folder ( root, inner.text ( ), depth + 1, out );
+
+			continue;
+
+		}
+
+		vpk_input& made = out.emplace ( );
+
+		full.add ( root ).add ( L"\\" ).add ( inner.text ( ) );
+		made.source.set ( full.text ( ) );
+		made.path.set ( inner.text ( ) );
+
+	}
 
 }
