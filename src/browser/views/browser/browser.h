@@ -4,7 +4,7 @@
 
 namespace browser {
 
-	constexpr float assets_list_share = 0.52f;
+	constexpr float assets_list_share = 0.4f;
 
 	constexpr int32_t assets_text_limit = 16384;
 

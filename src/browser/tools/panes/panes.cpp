@@ -37,6 +37,7 @@ void browser::browser::assets_layout_setup ( ) {
 
 		layout::read ( assets_dock, text.data ( ) );
 		assets_dock.loaded = true;
+		assets_preview_follows = false;
 
 	}
 

@@ -670,6 +670,7 @@ namespace browser {
 		uint32_t assets_skin_field_revision = 0;
 		optics::orbit_camera assets_camera;
 		optics::orbit_camera assets_framed_camera;
+		bool assets_preview_follows = true;
 		link::scene_view assets_render_mode = link::scene_view::LIT;
 		bool assets_fly = false;
 		bool assets_shadows = true;

@@ -228,7 +228,10 @@ void browser::browser::draw_assets ( math::rect area ) {
 
 	assets_layout_setup ( );
 
-	if ( !assets_dock.loaded ) {
+	if ( assets_dock.dragging >= 0 )
+		assets_preview_follows = false;
+
+	if ( assets_preview_follows ) {
 
 		assets_dock.panes [ assets_preview_pane ].size = body.w - math::floor ( body.w * assets_list_share );
 		assets_dock.loaded = true;
