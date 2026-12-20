@@ -58,6 +58,32 @@ void browser::browser::draw_charms_panel ( float left, float right, float& y ) {
 
 		y += row_h + 2.0f;
 
+		float chip_h = metric::field - 4.0f;
+		float x = left;
+		const wchar_t* place_label = assets_charm_placing ? L"Click the gun" : L"Place";
+		float place_w = chip_width ( place_label );
+
+		if ( gauge_chip ( make_id ( "charm_place" ), math::rect ( x, y, place_w, chip_h ), place_label, assets_charm_placing, true ) )
+			assets_charm_placing = !assets_charm_placing;
+
+		x += place_w + 2.0f;
+
+		if ( assets_charm_custom ) {
+
+			float reset_w = chip_width ( L"Default spot" );
+
+			if ( gauge_chip ( make_id ( "charm_reset" ), math::rect ( x, y, reset_w, chip_h ), L"Default spot", false, true ) ) {
+
+				assets_charm_custom = false;
+				assets_charm_placing = false;
+				assets_attach_charm ( );
+
+			}
+
+		}
+
+		y += chip_h + 6.0f;
+
 	}
 
 	text_field ( make_id ( "charm_find" ), assets_charm_field, math::rect ( left, y, right - left, metric::field ), L"Find a charm", icons::FILTER, optics::font::UI );

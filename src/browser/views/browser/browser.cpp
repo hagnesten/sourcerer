@@ -949,6 +949,15 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 
 	scroll_region ( orbit_id, view );
 
+	if ( view_clicked && !assets_view_moved && assets_charm_placing && !assets_is_map ) {
+
+		if ( assets_charm_place ( view, mouse ) )
+			assets_charm_placing = false;
+
+		redraw ( 2 );
+
+	}
+
 	if ( view_clicked && !assets_view_moved && assets_is_map ) {
 
 		assets_map_picked = assets_map_pick ( view, mouse );

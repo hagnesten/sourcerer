@@ -320,6 +320,38 @@ void formats::sample_clip ( const anim_set& set, const anim_clip& clip, int32_t 
 
 }
 
+void formats::blend_poses ( const staple::list < bone_pose >& from, const staple::list < bone_pose >& to, float amount, staple::list < bone_pose >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i < from.count ( ) && i < to.count ( ); i++ ) {
+
+		const bone_pose& a = from [ static_cast < size_t > ( i ) ];
+		const bone_pose& b = to [ static_cast < size_t > ( i ) ];
+		bone_pose& made = out.emplace ( );
+		float dot = a.rotation [ 0 ] * b.rotation [ 0 ] + a.rotation [ 1 ] * b.rotation [ 1 ] + a.rotation [ 2 ] * b.rotation [ 2 ] + a.rotation [ 3 ] * b.rotation [ 3 ];
+		float sign = dot < 0.0f ? -1.0f : 1.0f;
+		float length = 0.0f;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			made.position [ k ] = a.position [ k ] + ( b.position [ k ] - a.position [ k ] ) * amount;
+
+		for ( int32_t k = 0; k < 4; k++ ) {
+
+			made.rotation [ k ] = a.rotation [ k ] + ( b.rotation [ k ] * sign - a.rotation [ k ] ) * amount;
+			length += made.rotation [ k ] * made.rotation [ k ];
+
+		}
+
+		length = length > 0.0f ? 1.0f / math::sqrt ( length ) : 1.0f;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			made.rotation [ k ] *= length;
+
+	}
+
+}
+
 void formats::pose_matrices ( const model_mesh& model, const staple::list < bone_pose >& pose, staple::list < float >& world ) {
 
 	world.resize_raw ( static_cast < size_t > ( model.bones.count ( ) ) * 16 );

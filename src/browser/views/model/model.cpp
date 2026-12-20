@@ -110,6 +110,7 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 		draw_finish_panel ( left, right, y );
 		draw_stickers_panel ( left, right, y );
 		draw_charms_panel ( left, right, y );
+		draw_hold_panel ( left, right, y );
 		draw_showroom_panel ( left, right, y );
 
 		heading ( L"Saved views" );
@@ -248,8 +249,14 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 		const wchar_t* bind_label = L"Bind pose";
 		float w = chip_width ( bind_label );
 
-		if ( gauge_chip ( make_id ( "model_anim_bind" ), math::rect ( x, y, w, chip_h ), bind_label, assets_anim < 0, true ) )
+		if ( gauge_chip ( make_id ( "model_anim_bind" ), math::rect ( x, y, w, chip_h ), bind_label, assets_anim < 0 && !assets_hold_active, true ) ) {
+
 			assets_anim = -1;
+
+			if ( assets_hold_active )
+				assets_hold_stop ( );
+
+		}
 
 		x += w + 2.0f;
 
@@ -261,6 +268,9 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 			chip_row ( x, w );
 
 			if ( gauge_chip ( make_id ( "model_anim", i ), math::rect ( x, y, w, chip_h ), label [ 0 ] ? label : L"clip", assets_anim == i, true ) && assets_anim != i ) {
+
+				if ( assets_hold_active )
+					assets_hold_stop ( );
 
 				assets_anim = i;
 				assets_anim_time = 0.0;

@@ -568,6 +568,15 @@
     <Filter Include="src\browser\views\charms">
       <UniqueIdentifier>{F4805DCD-5F96-458B-A4B9-A51A5A78CFEF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\nm_clip">
+      <UniqueIdentifier>{172C3BEF-4182-4E23-94AB-B642277B7288}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\hold">
+      <UniqueIdentifier>{9388D3D5-C180-4516-8330-2EFF4C5DC24E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\hold">
+      <UniqueIdentifier>{C5BE44E8-5853-4C79-86D4-4F72B125E9D2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -1037,6 +1046,15 @@
     </ClCompile>
     <ClCompile Include="src\browser\views\charms\charms.cpp">
       <Filter>src\browser\views\charms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\nm_clip\nm_clip.cpp">
+      <Filter>src\formats\nm_clip</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\hold\hold.cpp">
+      <Filter>src\browser\tools\hold</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\hold\hold.cpp">
+      <Filter>src\browser\views\hold</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1552,6 +1570,15 @@
     </ClInclude>
     <ClInclude Include="src\browser\views\charms\charms.h">
       <Filter>src\browser\views\charms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\nm_clip\nm_clip.h">
+      <Filter>src\formats\nm_clip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\hold\hold.h">
+      <Filter>src\browser\tools\hold</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\hold\hold.h">
+      <Filter>src\browser\views\hold</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -384,6 +384,14 @@ void browser::browser::assets_step_animation ( ) {
 
 	assets_anim_clock = now;
 
+	if ( assets_hold_active ) {
+
+		assets_hold_step ( elapsed );
+
+		return;
+
+	}
+
 	if ( assets_anim < 0 || assets_anim >= assets_anims.clips.count ( ) || !assets_model.skinned ) {
 
 		if ( assets_anim_frame != -1 ) {
@@ -392,8 +400,49 @@ void browser::browser::assets_step_animation ( ) {
 			assets_pose_world.clear ( );
 			assets_model_uploaded = -1;
 			assets_overlay_revision++;
+			assets_charm_tracked = false;
+
+			return;
 
 		}
+
+		if ( assets_charm_vertex_start < 0 || assets_charm_shape.empty ( ) || assets_is_map )
+			return;
+
+		if ( assets_skinned_packed.count ( ) != assets_model.vertices.count ( ) * 8 || assets_charm_packed_revision != assets_model_revision ) {
+
+			assets_skinned_packed.resize ( static_cast < size_t > ( assets_model.vertices.count ( ) ) * 8 );
+
+			for ( int32_t v = 0; v < assets_model.vertices.count ( ); v++ ) {
+
+				const formats::model_vertex& vertex = assets_model.vertices [ static_cast < size_t > ( v ) ];
+				float* out = assets_skinned_packed.data ( ) + static_cast < size_t > ( v ) * 8;
+
+				for ( int32_t k = 0; k < 3; k++ ) {
+
+					out [ k ] = vertex.position [ k ];
+					out [ 3 + k ] = vertex.normal [ k ];
+
+				}
+
+				out [ 6 ] = vertex.uv [ 0 ];
+				out [ 7 ] = vertex.uv [ 1 ];
+
+			}
+
+			assets_charm_packed_revision = assets_model_revision;
+
+		}
+
+		bool turned = assets_camera.yaw != assets_charm_yaw_seen;
+
+		if ( !turned && !assets_charm_moving )
+			return;
+
+		assets_charm_yaw_seen = assets_camera.yaw;
+		assets_charm_swing ( assets_skinned_packed, elapsed );
+		gpu->scene_update_vertices ( assets_skinned_packed.data ( ), assets_model.vertices.count ( ) );
+		redraw ( 2 );
 
 		return;
 
@@ -408,20 +457,52 @@ void browser::browser::assets_step_animation ( ) {
 
 	}
 
-	int32_t frame = static_cast < int32_t > ( assets_anim_time * static_cast < double > ( clip.fps ) );
+	double position = assets_anim_time * static_cast < double > ( clip.fps );
+	double whole = static_cast < double > ( static_cast < int64_t > ( position >= 0.0 ? position : position - 1.0 ) );
+	int32_t frame = static_cast < int32_t > ( whole );
+	float amount = static_cast < float > ( position - whole );
+	bool swinging = assets_charm_vertex_start >= 0 && !assets_charm_shape.empty ( );
 
 	frame = clip.frames > 0 ? ( ( frame % clip.frames ) + clip.frames ) % clip.frames : 0;
 
-	if ( frame == assets_anim_frame )
+	int32_t next = clip.frames > 0 ? ( frame + 1 ) % clip.frames : 0;
+	bool moved = frame != assets_anim_frame || amount != assets_anim_amount;
+
+	if ( !moved && !( swinging && assets_charm_moving ) )
 		return;
 
-	staple::list < formats::bone_pose > pose;
-	staple::list < float > packed;
+	if ( moved ) {
 
-	formats::sample_clip ( assets_anims, clip, frame, assets_model, pose );
-	formats::pose_matrices ( assets_model, pose, assets_pose_world );
-	formats::skin_vertices ( assets_model, assets_pose_world, packed );
-	gpu->scene_update_vertices ( packed.data ( ), assets_model.vertices.count ( ) );
+		staple::list < formats::bone_pose > from;
+		staple::list < formats::bone_pose > to;
+		staple::list < formats::bone_pose > pose;
+
+		formats::sample_clip ( assets_anims, clip, frame, assets_model, from );
+
+		if ( amount > 0.0f && next != frame ) {
+
+			formats::sample_clip ( assets_anims, clip, next, assets_model, to );
+			formats::blend_poses ( from, to, amount, pose );
+
+		} else
+			pose = staple::move ( from );
+
+		formats::pose_matrices ( assets_model, pose, assets_pose_world );
+		formats::skin_vertices ( assets_model, assets_pose_world, assets_skinned_packed );
+		assets_anim_amount = amount;
+
+	}
+
+	if ( swinging ) {
+
+		assets_charm_swing ( assets_skinned_packed, elapsed );
+
+		if ( assets_charm_moving )
+			redraw ( 2 );
+
+	}
+
+	gpu->scene_update_vertices ( assets_skinned_packed.data ( ), assets_model.vertices.count ( ) );
 	assets_anim_frame = frame;
 
 	if ( assets_show_bones )
@@ -532,6 +613,14 @@ void browser::browser::assets_load_model ( int32_t index ) {
 	assets_charm_part_start = -1;
 	assets_charm_index_start = -1;
 	assets_charm_vertex_start = -1;
+	assets_charm_custom = false;
+	assets_charm_placing = false;
+	assets_charm_shape.clear ( );
+	assets_hold_bone = -1;
+	assets_hold_part_start = -1;
+	assets_hold_index_start = -1;
+	assets_hold_vertex_start = -1;
+	assets_hold_frame = -1;
 	assets_has_model = formats::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
 	assets_model_revision++;
 	assets_skins.clear ( );
@@ -620,5 +709,10 @@ void browser::browser::assets_load_model ( int32_t index ) {
 
 	if ( assets_charm_choice >= 0 )
 		assets_attach_charm ( );
+
+	if ( assets_hold_active && assets_hold_ready ( ) )
+		assets_hold_set_weapon ( assets_hold_weapon );
+	else
+		assets_hold_active = false;
 
 }

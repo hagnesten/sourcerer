@@ -65,6 +65,8 @@ namespace formats {
 
 	void sample_clip ( const anim_set& set, const anim_clip& clip, int32_t frame, const model_mesh& model, staple::list < bone_pose >& pose );
 
+	void blend_poses ( const staple::list < bone_pose >& from, const staple::list < bone_pose >& to, float amount, staple::list < bone_pose >& out );
+
 	void pose_matrices ( const model_mesh& model, const staple::list < bone_pose >& pose, staple::list < float >& world );
 
 	void skin_vertices ( const model_mesh& model, const staple::list < float >& world, staple::list < float >& packed );

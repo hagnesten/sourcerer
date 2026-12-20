@@ -12,6 +12,9 @@
 #include "optics/png/png.h"
 #include "browser/tools/pack/pack.h"
 #include "formats/map_world/map_world.h"
+#include "formats/kv3_compile/kv3_compile.h"
+#include "formats/nm_clip/nm_clip.h"
+#include "formats/vmdl/vmdl.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/clock/clock.h"
@@ -400,6 +403,161 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		}
 
 		files::write ( target, bytes.data ( ), bytes.count ( ) );
+
+	} else if ( staple::same_text ( word, L"datatext" ) ) {
+
+		wchar_t entry [ 400 ];
+		wchar_t target [ 400 ];
+		staple::list < uint8_t > bytes;
+		staple::list < char > text;
+
+		line.next ( entry, 400 );
+		line.next ( target, 400 );
+
+		if ( assets_read_any ( entry, bytes ) && formats::resource_data_text ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), text ) )
+			files::write ( target, text.data ( ), text.count ( ) );
+
+	} else if ( staple::same_text ( word, L"holdreport" ) ) {
+
+		wchar_t entry [ 400 ];
+		wchar_t target [ 400 ];
+		staple::list < uint8_t > bytes;
+		formats::nm_clip clip;
+		formats::nm_skeleton skeleton;
+		staple::writer report;
+		staple::list < char > text;
+
+		line.next ( entry, 400 );
+		line.next ( target, 400 );
+
+		bool clipped = assets_read_any ( entry, bytes ) && formats::read_nm_clip ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), clip );
+
+		report.add ( L"clip " ).number ( clipped ? 1 : 0 ).add ( L" parts " ).number ( clip.parts.count ( ) ).add ( L"\r\n" );
+
+		for ( int32_t p = 0; clipped && p < clip.parts.count ( ); p++ ) {
+
+			const formats::nm_part& part = clip.parts [ static_cast < size_t > ( p ) ];
+			staple::writer path;
+			staple::list < formats::nm_pose > pose;
+
+			path.add ( part.skeleton.get ( ) );
+
+			if ( !staple::ends_with_folded ( path.text ( ), L"_c" ) )
+				path.add ( L"_c" );
+
+			bytes.clear ( );
+
+			bool skeletal = assets_read_any ( path.text ( ), bytes ) && formats::read_nm_skeleton ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), skeleton );
+
+			formats::sample_nm_part ( part, 0, pose );
+			report.add ( L"part " ).number ( p ).add ( L" parent " ).number ( part.parent ).add ( L" frames " ).number ( part.frames ).add ( L" tracks " ).number ( part.tracks.count ( ) ).add ( L" skeleton " ).add ( part.skeleton.get ( ) ).add ( L" bones " ).number ( skeletal ? skeleton.bones.count ( ) : -1 ).add ( L"\r\n" );
+
+			staple::list < float > world;
+
+			world.resize ( static_cast < size_t > ( pose.count ( ) ) * 16 );
+
+			for ( int32_t b = 0; skeletal && b < pose.count ( ) && b < skeleton.bones.count ( ); b++ ) {
+
+				float local [ 16 ];
+				int32_t parent = skeleton.parents [ static_cast < size_t > ( b ) ];
+				float* out = world.data ( ) + static_cast < size_t > ( b ) * 16;
+
+				formats::quaternion_matrix ( pose [ static_cast < size_t > ( b ) ].rotation, pose [ static_cast < size_t > ( b ) ].position, local );
+
+				if ( parent < 0 || parent >= b ) {
+
+					for ( int32_t k = 0; k < 16; k++ )
+						out [ k ] = local [ k ];
+
+				} else {
+
+					const float* above = world.data ( ) + static_cast < size_t > ( parent ) * 16;
+
+					for ( int32_t r = 0; r < 4; r++ )
+						for ( int32_t c = 0; c < 4; c++ ) {
+
+							float sum = 0.0f;
+
+							for ( int32_t k = 0; k < 4; k++ )
+								sum += local [ r * 4 + k ] * above [ k * 4 + c ];
+
+							out [ r * 4 + c ] = sum;
+
+						}
+
+				}
+
+				const wchar_t* name = skeleton.bones [ static_cast < size_t > ( b ) ].get ( );
+
+				if ( p > 0 || staple::contains_folded ( name, L"attach" ) || staple::same_text ( name, L"hand_R" ) || b == 0 )
+					report.add ( L"  " ).add ( name ).add ( L" local " ).fixed ( pose [ static_cast < size_t > ( b ) ].position [ 0 ], 2 ).add ( L" " ).fixed ( pose [ static_cast < size_t > ( b ) ].position [ 1 ], 2 ).add ( L" " ).fixed ( pose [ static_cast < size_t > ( b ) ].position [ 2 ], 2 ).add ( L" model " ).fixed ( out [ 12 ], 2 ).add ( L" " ).fixed ( out [ 13 ], 2 ).add ( L" " ).fixed ( out [ 14 ], 2 ).add ( L"\r\n" );
+
+				for ( int32_t i = 0; i < report.size ( ); i++ )
+					text.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+				report.clear ( );
+
+			}
+
+			for ( int32_t i = 0; i < report.size ( ); i++ )
+				text.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+			report.clear ( );
+
+		}
+
+		for ( int32_t i = 0; i < report.size ( ); i++ )
+			text.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+		files::write ( target, text.data ( ), text.count ( ) );
+
+	} else if ( staple::same_text ( word, L"wield" ) ) {
+
+		wchar_t path [ 400 ];
+
+		line.next ( path, 400 );
+		assets_hold_active = true;
+		assets_hold_set_weapon ( staple::same_text ( path, L"none" ) ? -1 : assets_find_entry ( path ) );
+
+	} else if ( staple::same_text ( word, L"holdstate" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::writer report;
+		staple::list < char > text;
+		int32_t mapped = 0;
+
+		line.next ( target, 400 );
+
+		for ( int32_t value : assets_hold_map )
+			mapped += value >= 0 ? 1 : 0;
+
+		assets_hold_collect ( );
+		report.add ( L"ready " ).number ( assets_hold_ready ( ) ? 1 : 0 ).add ( L" active " ).number ( assets_hold_active ? 1 : 0 ).add ( L" clip " ).number ( assets_hold_clip_entry ).add ( L" move " ).number ( assets_hold_move ).add ( L" weapon " ).number ( assets_hold_weapon ).add ( L" bone " ).number ( assets_hold_bone ).add ( L" hand " ).number ( assets_hold_hand ).add ( L" mapped " ).number ( mapped ).add ( L" of " ).number ( assets_hold_map.count ( ) ).add ( L" parts " ).number ( assets_hold_clip.parts.count ( ) ).add ( L" weapons " ).number ( assets_hold_weapons.count ( ) ).add ( L" clips " ).number ( assets_hold_clips.count ( ) ).add ( L" pose " ).number ( assets_pose_world.count ( ) / 16 ).add ( L" bones " ).number ( assets_model.bones.count ( ) ).add ( L" verts " ).number ( assets_model.vertices.count ( ) );
+
+		for ( int32_t i = 0; i < report.size ( ); i++ )
+			text.push ( static_cast < char > ( report.text ( ) [ i ] ) );
+
+		files::write ( target, text.data ( ), text.count ( ) );
+
+	} else if ( staple::same_text ( word, L"stance" ) )
+		assets_hold_pick_move ( static_cast < int32_t > ( line.number ( ) ) );
+	else if ( staple::same_text ( word, L"holdclip" ) ) {
+
+		wchar_t path [ 400 ];
+
+		line.next ( path, 400 );
+
+		if ( assets_hold_load_clip ( assets_find_entry ( path ) ) )
+			assets_hold_move = -1;
+
+	} else if ( staple::same_text ( word, L"play" ) ) {
+
+		assets_anim_playing = true;
+		assets_anim_speed = 1.0f;
+
+	} else if ( staple::same_text ( word, L"charmplace" ) ) {
+
+		assets_charm_placing = true;
 
 	} else if ( staple::same_text ( word, L"stickerwear" ) ) {
 
@@ -913,6 +1071,7 @@ void browser::browser::render_scene ( ) {
 		gpu->scene_mesh ( packed.data ( ), assets_model.vertices.count ( ), assets_model.indices.data ( ), assets_model.indices.count ( ) );
 		assets_model_uploaded = assets_model_revision;
 		assets_anim_frame = assets_anim >= 0 ? -2 : assets_anim_frame;
+		assets_hold_frame = -1;
 
 	}
 

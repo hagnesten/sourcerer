@@ -20,6 +20,7 @@
 #include "formats/mdl/mdl.h"
 #include "formats/items/items.h"
 #include "formats/anim/anim.h"
+#include "formats/nm_clip/nm_clip.h"
 #include "formats/vmat/vmat.h"
 #include "formats/audio/vsnd/vsnd.h"
 #include "formats/audio/events/events.h"
@@ -593,6 +594,73 @@ namespace browser {
 
 		void assets_find_charms ( );
 
+		bool assets_hold_ready ( );
+
+		void assets_hold_collect ( );
+
+		bool assets_hold_load_clip ( int32_t entry );
+
+		void assets_hold_pick_move ( int32_t move );
+
+		void assets_hold_set_weapon ( int32_t entry );
+
+		void assets_hold_attach_weapon ( );
+
+		void assets_hold_step ( double elapsed );
+
+		void assets_hold_stop ( );
+
+		void draw_hold_panel ( float left, float right, float& y );
+
+		void assets_find_hold ( );
+
+		bool assets_hold_active = false;
+		bool assets_hold_playing = true;
+		double assets_hold_time = 0.0;
+		int32_t assets_hold_frame = -1;
+		float assets_hold_amount = -1.0f;
+		int32_t assets_hold_clip_entry = -1;
+		int32_t assets_hold_move = -1;
+		int32_t assets_hold_weapon = -1;
+		int32_t assets_hold_bone = -1;
+		int32_t assets_hold_hand = -1;
+		int32_t assets_hold_vertex_start = -1;
+		int32_t assets_hold_index_start = -1;
+		int32_t assets_hold_part_start = -1;
+		formats::nm_clip assets_hold_clip;
+		formats::nm_skeleton assets_hold_skeleton;
+		formats::nm_skeleton assets_hold_weapon_skeleton;
+		staple::list < int32_t > assets_hold_map;
+		staple::list < int32_t > assets_hold_weapons;
+		staple::list < int32_t > assets_hold_clips;
+		staple::list < int32_t > assets_hold_weapon_matches;
+		staple::list < int32_t > assets_hold_clip_matches;
+		link::field assets_hold_weapon_field;
+		link::field assets_hold_clip_field;
+		uint32_t assets_hold_weapon_revision = 0xFFFFFFFFu;
+		uint32_t assets_hold_clip_revision = 0xFFFFFFFFu;
+		bool assets_hold_collected = false;
+
+		void assets_charm_swing ( staple::list < float >& packed, double elapsed );
+
+		bool assets_charm_place ( math::rect view, math::vec2 at );
+
+		formats::model_attachment assets_charm_spot;
+		bool assets_charm_custom = false;
+		bool assets_charm_placing = false;
+		int32_t assets_charm_bone = -1;
+		formats::model_attachment assets_charm_used;
+		staple::list < float > assets_charm_shape;
+		staple::list < float > assets_skinned_packed;
+		float assets_charm_angle [ 2 ] = { };
+		float assets_charm_spin [ 2 ] = { };
+		float assets_charm_last [ 3 ] = { };
+		float assets_charm_velocity [ 3 ] = { };
+		bool assets_charm_moving = false;
+		int32_t assets_charm_packed_revision = -1;
+		float assets_anim_amount = 0.0f;
+		float assets_charm_yaw_seen = 0.0f;
+		bool assets_charm_tracked = false;
 		int32_t assets_charm_choice = -1;
 		int32_t assets_charm_vertex_start = -1;
 		int32_t assets_charm_index_start = -1;
