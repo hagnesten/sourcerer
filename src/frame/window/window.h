@@ -17,6 +17,7 @@ namespace frame {
 		bool minimized = false;
 		int64_t saved_style = 0;
 		int32_t saved_rect [ 4 ] = { };
+		bool saved_zoomed = false;
 
 	};
 

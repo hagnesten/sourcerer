@@ -165,15 +165,17 @@ void frame::set_fullscreen ( bool wanted ) {
 
 	if ( wanted ) {
 
-		RECT box = { };
+		WINDOWPLACEMENT place = { };
 		MONITORINFO screen = { };
 
-		GetWindowRect ( desk.handle, &box );
-		desk.saved_style = GetWindowLongPtrW ( desk.handle, GWL_STYLE );
-		desk.saved_rect [ 0 ] = box.left;
-		desk.saved_rect [ 1 ] = box.top;
-		desk.saved_rect [ 2 ] = box.right - box.left;
-		desk.saved_rect [ 3 ] = box.bottom - box.top;
+		place.length = sizeof ( place );
+		GetWindowPlacement ( desk.handle, &place );
+		desk.saved_zoomed = IsZoomed ( desk.handle ) != 0;
+		desk.saved_style = GetWindowLongPtrW ( desk.handle, GWL_STYLE ) & ~static_cast < LONG_PTR > ( WS_MAXIMIZE | WS_MINIMIZE );
+		desk.saved_rect [ 0 ] = place.rcNormalPosition.left;
+		desk.saved_rect [ 1 ] = place.rcNormalPosition.top;
+		desk.saved_rect [ 2 ] = place.rcNormalPosition.right;
+		desk.saved_rect [ 3 ] = place.rcNormalPosition.bottom;
 		screen.cbSize = sizeof ( screen );
 		GetMonitorInfoW ( MonitorFromWindow ( desk.handle, MONITOR_DEFAULTTONEAREST ), &screen );
 		SetWindowLongPtrW ( desk.handle, GWL_STYLE, WS_POPUP | WS_VISIBLE );
@@ -181,8 +183,15 @@ void frame::set_fullscreen ( bool wanted ) {
 
 	} else {
 
+		WINDOWPLACEMENT place = { };
+
+		desk.app->fullscreen = false;
+		place.length = sizeof ( place );
+		place.showCmd = desk.saved_zoomed ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+		place.rcNormalPosition = { desk.saved_rect [ 0 ], desk.saved_rect [ 1 ], desk.saved_rect [ 2 ], desk.saved_rect [ 3 ] };
 		SetWindowLongPtrW ( desk.handle, GWL_STYLE, static_cast < LONG_PTR > ( desk.saved_style ) );
-		SetWindowPos ( desk.handle, nullptr, desk.saved_rect [ 0 ], desk.saved_rect [ 1 ], desk.saved_rect [ 2 ], desk.saved_rect [ 3 ], SWP_FRAMECHANGED | SWP_NOZORDER | SWP_SHOWWINDOW );
+		SetWindowPlacement ( desk.handle, &place );
+		SetWindowPos ( desk.handle, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW );
 
 	}
 
