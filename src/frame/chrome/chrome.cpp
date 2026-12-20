@@ -37,18 +37,35 @@ link::tone frame::note_tone ( link::note kind ) {
 void frame::studio::draw_mark ( math::vec2 center, float size ) {
 
 	float r = size * 0.5f;
-	optics::color gem = ink ( link::tone::ACCENT );
-	optics::color face = optics::mix ( gem, optics::rgb ( 0xFFFFFF ), 0.35f );
-	optics::color deep = optics::mix ( gem, optics::rgb ( 0x000000 ), 0.35f );
+	float girdle = center.y - r * 0.30f;
+	optics::color gem = ink ( link::tone::INK );
+	optics::color cut = ink ( link::tone::PANEL );
 	math::vec2 top ( center.x, center.y - r );
-	math::vec2 right ( center.x + r * 0.78f, center.y - r * 0.18f );
+	math::vec2 right ( center.x + r * 0.86f, girdle );
 	math::vec2 bottom ( center.x, center.y + r );
-	math::vec2 left ( center.x - r * 0.78f, center.y - r * 0.18f );
-	math::vec2 middle ( center.x, center.y - r * 0.18f );
+	math::vec2 left ( center.x - r * 0.86f, girdle );
+	math::vec2 inner_left ( center.x - r * 0.30f, girdle );
+	math::vec2 inner_right ( center.x + r * 0.30f, girdle );
 
 	canvas.polygon ( top, right, bottom, left, 0.5f, gem );
-	canvas.polygon ( top, right, middle, math::vec2 ( center.x, center.y - r * 0.55f ), 0.0f, face );
-	canvas.polygon ( middle, right, bottom, middle, 0.0f, deep );
+	draw_cut ( left, right, cut );
+	draw_cut ( inner_left, bottom, cut );
+	draw_cut ( inner_right, bottom, cut );
+
+}
+
+void frame::studio::draw_cut ( math::vec2 from, math::vec2 to, optics::color tint ) {
+
+	math::vec2 along ( to.x - from.x, to.y - from.y );
+	float length = math::sqrt ( along.x * along.x + along.y * along.y );
+
+	if ( length < 0.01f )
+		return;
+
+	float half = 0.55f;
+	math::vec2 side ( -along.y / length * half, along.x / length * half );
+
+	canvas.polygon ( math::vec2 ( from.x + side.x, from.y + side.y ), math::vec2 ( to.x + side.x, to.y + side.y ), math::vec2 ( to.x - side.x, to.y - side.y ), math::vec2 ( from.x - side.x, from.y - side.y ), 0.0f, tint );
 
 }
 
@@ -58,7 +75,7 @@ void frame::studio::draw_header ( ) {
 
 	canvas.fill ( area, 0.0f, ink ( link::tone::PANEL ) );
 	canvas.fill ( math::rect ( area.x, area.bottom ( ) - 1.0f, area.w, 1.0f ), 0.0f, ink ( link::tone::LINE ) );
-	draw_mark ( math::vec2 ( 22.0f, area.center ( ).y ), 18.0f );
+	draw_mark ( math::vec2 ( 22.0f, area.center ( ).y ), 20.0f );
 
 	float x = 42.0f;
 	const wchar_t* title = archive_name.empty ( ) ? L"No archive open" : archive_name.get ( );

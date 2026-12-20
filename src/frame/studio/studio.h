@@ -180,6 +180,8 @@ namespace frame {
 
 		void draw_mark ( math::vec2 center, float size );
 
+		void draw_cut ( math::vec2 from, math::vec2 to, optics::color tint );
+
 		void draw_log ( math::rect area );
 
 		void draw_tip ( );
