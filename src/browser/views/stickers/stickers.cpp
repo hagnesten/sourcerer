@@ -1,6 +1,7 @@
 #include "browser/views/stickers/stickers.h"
 #include "browser/tools/stickers/stickers.h"
 #include "browser/views/browser/browser.h"
+#include "browser/views/finish/finish.h"
 #include "frame/style/icons/icons.h"
 #include "staple/strings/strings.h"
 
@@ -101,6 +102,46 @@ void browser::browser::draw_stickers_panel ( float left, float right, float& y )
 		}
 
 		y += row_h + 2.0f;
+
+		if ( assets_sticker_wear.count ( ) != assets_sticker_slots.count ( ) )
+			assets_sticker_wear.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), 0.0f );
+
+		float& wear = assets_sticker_wear [ static_cast < size_t > ( slot ) ];
+		staple::writer title;
+
+		title.add ( L"Scraped " ).number ( static_cast < int64_t > ( wear * 100.0f + 0.5f ) ).add ( L"%" );
+		c.text ( title.text ( ), optics::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), optics::align::LEFT, right - left );
+		y += row_h;
+
+		math::rect track ( left + finish_knob_radius, y + row_h * 0.5f - finish_track_height * 0.5f, right - left - finish_knob_radius * 2.0f, finish_track_height );
+		math::rect grab ( left, y, right - left, row_h );
+		uint64_t track_id = make_id ( "sticker_wear" );
+		widget& knob = state ( track_id );
+
+		interact ( track_id, grab, knob );
+
+		if ( active_id ( ) == track_id && mouse_down && track.w > 1.0f ) {
+
+			float wanted = staple::clamp ( ( mouse.x - track.x ) / track.w, 0.0f, 1.0f );
+
+			if ( wanted != wear ) {
+
+				wear = wanted;
+				assets_sticker_dirty = true;
+
+			}
+
+		}
+
+		if ( knob.hover > 0.5f || active_id ( ) == track_id )
+			cursor ( link::pointer::SIZE_WE );
+
+		float knob_x = track.x + track.w * wear;
+
+		c.fill ( track, finish_track_height * 0.5f, ink ( tone::SUNKEN ) );
+		c.fill ( math::rect ( track.x, track.y, knob_x - track.x, track.h ), finish_track_height * 0.5f, ink ( tone::ACCENT ) );
+		c.circle ( math::vec2 ( knob_x, track.center ( ).y ), finish_knob_radius, ink ( knob.hover > 0.5f || active_id ( ) == track_id ? tone::INK : tone::INK_SOFT ) );
+		y += row_h + 4.0f;
 
 	}
 

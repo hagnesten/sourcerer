@@ -401,6 +401,25 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		files::write ( target, bytes.data ( ), bytes.count ( ) );
 
+	} else if ( staple::same_text ( word, L"stickerwear" ) ) {
+
+		int32_t wanted = static_cast < int32_t > ( line.number ( ) );
+		float wear = static_cast < float > ( line.number ( ) );
+
+		if ( assets_sticker_wear.count ( ) != assets_sticker_slots.count ( ) )
+			assets_sticker_wear.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), 0.0f );
+
+		for ( int32_t s = 0, shown = 0; s < assets_sticker_slots.count ( ); s++ ) {
+
+			if ( !assets_sticker_shown ( s ) || shown++ != wanted )
+				continue;
+
+			assets_sticker_wear [ static_cast < size_t > ( s ) ] = staple::clamp ( wear, 0.0f, 1.0f );
+
+		}
+
+		assets_apply_stickers ( );
+
 	} else if ( staple::same_text ( word, L"charm" ) ) {
 
 		wchar_t name [ 200 ];

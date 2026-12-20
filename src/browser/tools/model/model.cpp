@@ -614,6 +614,7 @@ void browser::browser::assets_load_model ( int32_t index ) {
 	assets_weapon_folder = assets_paint_folder;
 	stage::read_markup ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_sticker_slots, assets_charm_anchors, assets_markup_problem );
 	assets_sticker_choice.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), -1 );
+	assets_sticker_wear.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), 0.0f );
 	assets_sticker_slot = 0;
 	assets_pick_skin ( -1 );
 

@@ -933,6 +933,15 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 
 	}
 
+	if ( assets_sticker_dirty && ( !mouse_down || clock - assets_sticker_clock > finish_drag_interval ) ) {
+
+		assets_sticker_dirty = false;
+		assets_sticker_clock = clock;
+		assets_apply_stickers ( );
+		redraw ( 2 );
+
+	}
+
 	uint64_t orbit_id = make_id ( "assets_model_orbit" );
 	widget& orbit = state ( orbit_id );
 

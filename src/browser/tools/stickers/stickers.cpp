@@ -89,7 +89,7 @@ bool browser::sticker_lookup ( const sticker_frame& frame, float u, float v, flo
 
 }
 
-void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image ) {
+void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image, float wear ) {
 
 	const staple::list < float >& projection = assets_model.uv_sets [ 0 ];
 	int32_t width = assets_skin_info.width;
@@ -174,7 +174,7 @@ void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, co
 					int32_t wx = ( ( x % width ) + width ) % width;
 					int32_t wy = ( ( y % height ) + height ) % height;
 					uint8_t* to = assets_skin_pixels.data ( ) + ( static_cast < size_t > ( wy ) * static_cast < size_t > ( width ) + static_cast < size_t > ( wx ) ) * 4;
-					float alpha = staple::min ( color [ 3 ] / sticker_alpha_reach, 1.0f );
+					float alpha = staple::clamp ( ( color [ 3 ] - wear * 255.0f ) / sticker_alpha_reach, 0.0f, 1.0f );
 
 					for ( int32_t c = 0; c < 3; c++ )
 						to [ c ] = static_cast < uint8_t > ( color [ c ] * alpha + static_cast < float > ( to [ c ] ) * ( 1.0f - alpha ) + 0.5f );
@@ -321,7 +321,7 @@ void browser::browser::assets_apply_stickers ( ) {
 		if ( !assets_read_any ( path.text ( ), bytes ) || !sticker_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), color ) || !assets_texture_bgra ( color.text ( ), sticker_texture_limit, image.pixels, image.width, image.height ) )
 			continue;
 
-		assets_bake_sticker ( assets_sticker_slots [ static_cast < size_t > ( s ) ], image );
+		assets_bake_sticker ( assets_sticker_slots [ static_cast < size_t > ( s ) ], image, s < assets_sticker_wear.count ( ) ? assets_sticker_wear [ static_cast < size_t > ( s ) ] : 0.0f );
 
 	}
 
