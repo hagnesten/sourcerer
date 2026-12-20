@@ -3,6 +3,7 @@
 #include "frame/toolkit/kit.h"
 #include "browser/common/stage/stage.h"
 #include "browser/common/model_scene/model_scene.h"
+#include "browser/common/markup/markup.h"
 #include "browser/common/layout/layout.h"
 #include "browser/common/services/services.h"
 #include "frame/status/status.h"
@@ -41,6 +42,8 @@ namespace browser {
 	using stage::particle_player;
 
 	namespace metric = frame::metric;
+
+	struct sticker_image;
 
 	class browser : public link::kit, public link::tool, public services::archive_access {
 
@@ -476,6 +479,29 @@ namespace browser {
 		float assets_finish_high = 1.0f;
 		link::field assets_seed_field;
 		uint32_t assets_seed_revision = 0;
+		const wchar_t* assets_sticker_target ( );
+
+		bool assets_sticker_shown ( int32_t slot );
+
+		bool assets_stickers_used ( );
+
+		void assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image );
+
+		void assets_apply_stickers ( );
+
+		void draw_stickers_panel ( float left, float right, float& y );
+
+		void assets_find_stickers ( );
+
+		staple::list < stage::sticker_slot > assets_sticker_slots;
+		staple::list < stage::charm_anchor > assets_charm_anchors;
+		staple::list < int32_t > assets_sticker_choice;
+		staple::list < int32_t > assets_sticker_matches;
+		int32_t assets_sticker_slot = 0;
+		link::field assets_sticker_field;
+		uint32_t assets_sticker_field_revision = 0xFFFFFFFFu;
+		staple::text assets_weapon_folder;
+		staple::text assets_markup_problem;
 		bool assets_stage_on = false;
 		bool assets_shot_clear = true;
 		bool assets_shot_wanted = false;

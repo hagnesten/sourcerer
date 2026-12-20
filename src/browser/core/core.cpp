@@ -7,6 +7,9 @@
 #include "machine/keys/keys.h"
 #include "staple/files/files.h"
 #include "browser/tools/showroom/showroom.h"
+#include "browser/tools/stickers/stickers.h"
+#include "formats/vmat/vmat.h"
+#include "optics/png/png.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/clock/clock.h"
@@ -256,7 +259,12 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 			assets_camera.center [ k ] = static_cast < float > ( line.number ( ) );
 
 	}
-	else if ( staple::same_text ( word, L"fly" ) ) {
+	else if ( staple::same_text ( word, L"turn" ) ) {
+
+		assets_camera.yaw += static_cast < float > ( line.number ( ) );
+		assets_camera.pitch += static_cast < float > ( line.number ( ) );
+
+	} else if ( staple::same_text ( word, L"fly" ) ) {
 
 		assets_fly = !assets_fly;
 		assets_fly_clock = 0.0;
@@ -281,7 +289,210 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		assets_particle_panel = !assets_particle_panel;
 	else if ( staple::same_text ( word, L"vpk" ) )
 		assets_command ( rest );
-	else if ( staple::same_text ( word, L"mapreport" ) ) {
+	else if ( staple::same_text ( word, L"markup" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::writer report;
+		staple::list < char > bytes;
+
+		line.next ( target, 400 );
+		assets_load_catalog ( );
+
+		bool parsed = stage::read_markup ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_sticker_slots, assets_charm_anchors, assets_markup_problem );
+
+		if ( assets_sticker_choice.count ( ) != assets_sticker_slots.count ( ) )
+			assets_sticker_choice.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), -1 );
+
+		const wchar_t* aimed = assets_sticker_target ( );
+		auto flush = [ & ] ( ) {
+
+			for ( int32_t i = 0; i < report.size ( ); i++ )
+				bytes.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+			report.clear ( );
+
+		};
+
+		report.add ( L"parsed " ).number ( parsed ? 1 : 0 ).add ( L" problem " ).add ( assets_markup_problem.get ( ) ).add ( L" slots " ).number ( assets_sticker_slots.count ( ) ).add ( L" anchors " ).number ( assets_charm_anchors.count ( ) ).add ( L" stickers " ).number ( assets_catalog.stickers.count ( ) ).add ( L" charms " ).number ( assets_catalog.charms.count ( ) ).add ( L"\r\n" );
+		flush ( );
+		report.add ( L"target " ).add ( aimed ? aimed : L"none" ).add ( L" paint " ).add ( assets_paint_folder.get ( ) ).add ( L" pixels " ).number ( assets_skin_info.width ).add ( L"x" ).number ( assets_skin_info.height ).add ( L" used " ).number ( assets_stickers_used ( ) ? 1 : 0 ).add ( L" uv1 " ).number ( assets_model.uv_sets [ 0 ].count ( ) / 2 ).add ( L"\r\n" );
+		flush ( );
+
+		for ( int32_t g = 0; g < assets_model.mesh_groups.count ( ); g++ ) {
+
+			report.add ( L"group " ).number ( g ).add ( L" " ).add ( assets_model.mesh_groups [ static_cast < size_t > ( g ) ].get ( ) ).add ( ( assets_model_groups >> g ) & 1ull ? L" on" : L" off" ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		for ( int32_t s = 0; s < assets_sticker_slots.count ( ); s++ ) {
+
+			const stage::sticker_slot& slot = assets_sticker_slots [ static_cast < size_t > ( s ) ];
+
+			report.add ( L"mark " ).number ( s ).add ( L" " ).add ( slot.mesh.get ( ) ).add ( L" " ).fixed ( slot.offset [ 0 ], 3 ).add ( L" " ).fixed ( slot.offset [ 1 ], 3 ).add ( L" scale " ).fixed ( slot.scale, 2 ).add ( L" rotation " ).fixed ( slot.rotation, 1 ).add ( L" " ).add ( slot.special.get ( ) ).add ( assets_sticker_shown ( s ) ? L" shown" : L" hidden" ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		for ( int32_t s = 0; s < assets_sticker_choice.count ( ); s++ ) {
+
+			int32_t choice = assets_sticker_choice [ static_cast < size_t > ( s ) ];
+			staple::writer path;
+			staple::list < uint8_t > read;
+
+			if ( choice < 0 || choice >= assets_catalog.stickers.count ( ) )
+				continue;
+
+			sticker_material_path ( assets_catalog.stickers [ static_cast < size_t > ( choice ) ].material.get ( ), path );
+			bool found = assets_read_any ( path.text ( ), read );
+			staple::writer color;
+			bool textured = found && sticker_texture ( read.data ( ), static_cast < uint64_t > ( read.count ( ) ), color );
+			staple::list < uint8_t > pixels;
+			int32_t width = 0;
+			int32_t height = 0;
+			bool decoded = textured && assets_texture_bgra ( color.text ( ), sticker_texture_limit, pixels, width, height );
+
+			report.add ( L"slot " ).number ( s ).add ( L" " ).add ( path.text ( ) ).add ( L" read " ).number ( found ? 1 : 0 ).add ( L" color " ).add ( color.text ( ) ).add ( L" decoded " ).number ( decoded ? 1 : 0 ).add ( L" " ).number ( width ).add ( L"x" ).number ( height ).add ( L"\r\n" );
+			flush ( );
+
+		}
+
+		files::write ( target, bytes.data ( ), bytes.count ( ) );
+
+	} else if ( staple::same_text ( word, L"uvplot" ) ) {
+
+		wchar_t target [ 400 ];
+		int32_t set = static_cast < int32_t > ( line.number ( ) );
+		float low_u = static_cast < float > ( line.number ( ) );
+		float low_v = static_cast < float > ( line.number ( ) );
+		float span = static_cast < float > ( line.number ( ) );
+		int32_t side = 1024;
+		staple::list < uint8_t > image;
+		staple::list < uint8_t > png;
+
+		line.next ( target, 400 );
+		image.fill ( static_cast < size_t > ( side * side * 4 ), 40 );
+
+		const staple::list < float >& values = assets_model.uv_sets [ staple::clamp ( set, 0, 2 ) ];
+
+		for ( int32_t v = 0; v < assets_model.vertices.count ( ) && static_cast < size_t > ( v ) * 2 + 1 < static_cast < size_t > ( values.count ( ) ); v++ ) {
+
+			float u = ( values [ static_cast < size_t > ( v ) * 2 ] - low_u ) / span;
+			float w = ( values [ static_cast < size_t > ( v ) * 2 + 1 ] - low_v ) / span;
+			int32_t x = static_cast < int32_t > ( u * static_cast < float > ( side ) );
+			int32_t y = static_cast < int32_t > ( w * static_cast < float > ( side ) );
+
+			if ( x < 0 || y < 0 || x >= side || y >= side )
+				continue;
+
+			uint8_t shade [ 4 ] = { 200, 200, 200, 255 };
+			const formats::model_vertex& vertex = assets_model.vertices [ static_cast < size_t > ( v ) ];
+
+			if ( assets_skin_info.format == 9 && !assets_skin_pixels.empty ( ) ) {
+
+				int32_t tx = staple::clamp ( static_cast < int32_t > ( ( vertex.uv [ 0 ] - math::floor ( vertex.uv [ 0 ] ) ) * static_cast < float > ( assets_skin_info.width ) ), 0, assets_skin_info.width - 1 );
+				int32_t ty = staple::clamp ( static_cast < int32_t > ( ( vertex.uv [ 1 ] - math::floor ( vertex.uv [ 1 ] ) ) * static_cast < float > ( assets_skin_info.height ) ), 0, assets_skin_info.height - 1 );
+
+				for ( int32_t c = 0; c < 3; c++ )
+					shade [ c ] = assets_skin_pixels [ ( static_cast < size_t > ( ty ) * static_cast < size_t > ( assets_skin_info.width ) + static_cast < size_t > ( tx ) ) * 4 + static_cast < size_t > ( c ) ];
+
+			}
+
+			for ( int32_t c = 0; c < 4; c++ )
+				image [ ( static_cast < size_t > ( y ) * static_cast < size_t > ( side ) + static_cast < size_t > ( x ) ) * 4 + static_cast < size_t > ( c ) ] = shade [ c ];
+
+		}
+
+		for ( const stage::sticker_slot& slot : assets_sticker_slots ) {
+
+			int32_t x = static_cast < int32_t > ( ( slot.offset [ 0 ] + sticker_space_origin - low_u ) / span * static_cast < float > ( side ) );
+			int32_t y = static_cast < int32_t > ( ( slot.offset [ 1 ] + sticker_space_origin - low_v ) / span * static_cast < float > ( side ) );
+
+			for ( int32_t d = -6; d <= 6; d++ ) {
+
+				int32_t points [ 2 ] [ 2 ] = { { x + d, y }, { x, y + d } };
+
+				for ( auto& point : points )
+					if ( point [ 0 ] >= 0 && point [ 1 ] >= 0 && point [ 0 ] < side && point [ 1 ] < side ) {
+
+						uint8_t* to = image.data ( ) + ( static_cast < size_t > ( point [ 1 ] ) * static_cast < size_t > ( side ) + static_cast < size_t > ( point [ 0 ] ) ) * 4;
+
+						to [ 0 ] = 0;
+						to [ 1 ] = 0;
+						to [ 2 ] = 255;
+						to [ 3 ] = 255;
+
+					}
+
+			}
+
+		}
+
+		optics::encode_png ( image.data ( ), side, side, png );
+		files::write ( target, reinterpret_cast < const char* > ( png.data ( ) ), png.count ( ) );
+
+	} else if ( staple::same_text ( word, L"skinpng" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::list < uint8_t > png;
+
+		line.next ( target, 400 );
+
+		if ( !assets_skin_pixels.empty ( ) && assets_skin_info.format == 9 ) {
+
+			staple::list < uint8_t > opaque;
+
+			opaque.resize_raw ( assets_skin_pixels.count ( ) );
+
+			for ( int32_t i = 0; i < assets_skin_pixels.count ( ); i++ )
+				opaque [ static_cast < size_t > ( i ) ] = ( i & 3 ) == 3 ? 255 : assets_skin_pixels [ static_cast < size_t > ( i ) ];
+
+			optics::encode_png ( opaque.data ( ), assets_skin_info.width, assets_skin_info.height, png );
+			files::write ( target, reinterpret_cast < const char* > ( png.data ( ) ), png.count ( ) );
+
+		}
+
+	} else if ( staple::same_text ( word, L"sticker" ) ) {
+
+		wchar_t slot_text [ 16 ];
+		wchar_t name [ 200 ];
+		int64_t slot = 0;
+
+		line.next ( slot_text, 16 );
+		line.next ( name, 200 );
+		assets_load_catalog ( );
+
+		int64_t wanted = slot;
+
+		if ( staple::parse_integer ( slot_text, wanted ) ) {
+
+			slot = -1;
+
+			for ( int32_t s = 0, shown = 0; s < assets_sticker_slots.count ( ) && slot < 0; s++ )
+				if ( assets_sticker_shown ( s ) && shown++ == wanted )
+					slot = s;
+
+		}
+
+		if ( slot >= 0 && slot < assets_sticker_choice.count ( ) ) {
+
+			for ( int32_t k = 0; k < assets_catalog.stickers.count ( ); k++ ) {
+
+				if ( staple::same_text ( assets_catalog.stickers [ static_cast < size_t > ( k ) ].name.get ( ), name ) ) {
+
+					assets_sticker_choice [ static_cast < size_t > ( slot ) ] = k;
+
+					break;
+
+				}
+
+			}
+
+			assets_apply_stickers ( );
+
+		}
+
+	} else if ( staple::same_text ( word, L"mapreport" ) ) {
 
 		wchar_t target [ 400 ];
 		staple::writer report;

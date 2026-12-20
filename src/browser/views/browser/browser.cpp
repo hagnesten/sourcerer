@@ -902,6 +902,7 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 		assets_finish_dirty = false;
 		assets_finish_clock = clock;
 		assets_compose_skin ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ].path.get ( ) );
+		assets_apply_stickers ( );
 		redraw ( 2 );
 
 	}

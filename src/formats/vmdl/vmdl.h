@@ -78,6 +78,8 @@ namespace formats {
 		uint64_t default_groups = ~0ull;
 		int32_t lod_count = 1;
 		bool skinned = false;
+		bool keep_uv_sets = false;
+		staple::list < float > uv_sets [ 3 ];
 		float low [ 3 ] = { };
 		float high [ 3 ] = { };
 
@@ -98,6 +100,7 @@ namespace formats {
 		staple::list < uint32_t > values;
 		vertex_field position;
 		vertex_field texcoord;
+		vertex_field extra_texcoords [ 3 ];
 		vertex_field blend_indices;
 		vertex_field blend_weights;
 		bool loaded = false;

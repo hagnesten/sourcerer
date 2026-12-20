@@ -167,6 +167,9 @@ bool formats::load_buffer ( const uint8_t* data, uint64_t size, const kv3_docume
 
 void formats::set_vertex_field ( mesh_buffer& buffer, const wchar_t* semantic, int64_t index, const vertex_field& field ) {
 
+	if ( index >= 1 && index <= 3 && !staple::compare_folded ( semantic, L"TEXCOORD" ) )
+		buffer.extra_texcoords [ index - 1 ] = field;
+
 	if ( index != 0 )
 		return;
 
@@ -530,6 +533,18 @@ bool formats::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3
 
 		out.vertices.resize ( start + static_cast < size_t > ( count ) );
 
+		for ( int32_t set = 0; out.keep_uv_sets && set < 3; set++ ) {
+
+			const vertex_field& extra = source_buffer.extra_texcoords [ set ];
+			staple::list < float >& values = out.uv_sets [ set ];
+
+			values.resize ( ( start + static_cast < size_t > ( count ) ) * 2 );
+
+			for ( int32_t v = 0; extra.offset >= 0 && v < count; v++ )
+				read_field ( bytes.data ( ) + static_cast < size_t > ( v ) * stride, extra, 2, values.data ( ) + ( start + static_cast < size_t > ( v ) ) * 2 );
+
+		}
+
 		for ( int32_t v = 0; v < count; v++ ) {
 
 			const uint8_t* vertex = bytes.data ( ) + static_cast < size_t > ( v ) * stride;
@@ -675,8 +690,10 @@ bool formats::load_vmdl ( const uint8_t* data, uint64_t size, model_mesh& out, s
 	uint64_t length = 0;
 	kv3_document control;
 	kv3_document model;
+	bool keep_uv_sets = out.keep_uv_sets;
 
 	out = model_mesh ( );
+	out.keep_uv_sets = keep_uv_sets;
 
 	if ( find_resource_block ( data, size, "DATA", offset, length ) )
 		parse_kv3 ( data + offset, length, model );

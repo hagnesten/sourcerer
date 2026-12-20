@@ -16,9 +16,27 @@ namespace formats {
 
 	};
 
+	struct sticker_kit {
+
+		staple::text name;
+		staple::text display;
+		staple::text material;
+
+	};
+
+	struct charm_kit {
+
+		staple::text name;
+		staple::text display;
+		staple::text model;
+
+	};
+
 	struct item_catalog {
 
 		staple::list < paint_kit > kits;
+		staple::list < sticker_kit > stickers;
+		staple::list < charm_kit > charms;
 		staple::list < staple::text > pair_weapons;
 		staple::list < int32_t > pair_kits;
 		staple::list < staple::text > model_paths;

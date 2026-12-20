@@ -293,7 +293,7 @@ void browser::browser::assets_model_parts ( staple::list < int32_t >& triples ) 
 	triples.clear ( );
 
 	uint32_t lod_bit = 1u << staple::clamp ( assets_model_lod, 0, 31 );
-	bool painted = assets_skin >= 0 && !assets_skin_pixels.empty ( ) && !assets_paint_folder.empty ( );
+	bool painted = ( assets_skin >= 0 || assets_stickers_used ( ) ) && !assets_skin_pixels.empty ( ) && !assets_paint_folder.empty ( );
 
 	for ( const formats::model_part& part : assets_model.parts ) {
 
@@ -338,10 +338,14 @@ void browser::browser::assets_pick_skin ( int32_t skin ) {
 
 		assets_skin_pixels.clear ( );
 		assets_skin_revision++;
+		assets_apply_stickers ( );
 
 		return;
 
 	}
+
+	if ( !assets_weapon_folder.empty ( ) )
+		assets_paint_folder = assets_weapon_folder;
 
 	const formats::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ];
 	const wchar_t* leaf = entry.path.get ( );
@@ -366,6 +370,7 @@ void browser::browser::assets_pick_skin ( int32_t skin ) {
 
 	assets_finish_dirty = false;
 	assets_finish_clock = clock;
+	assets_apply_stickers ( );
 
 }
 
@@ -520,6 +525,7 @@ void browser::browser::assets_load_model ( int32_t index ) {
 
 	}
 
+	assets_model.keep_uv_sets = true;
 	assets_has_model = formats::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
 	assets_model_revision++;
 	assets_skins.clear ( );
@@ -599,6 +605,10 @@ void browser::browser::assets_load_model ( int32_t index ) {
 
 	}
 
+	assets_weapon_folder = assets_paint_folder;
+	stage::read_markup ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_sticker_slots, assets_charm_anchors, assets_markup_problem );
+	assets_sticker_choice.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), -1 );
+	assets_sticker_slot = 0;
 	assets_pick_skin ( -1 );
 
 }

@@ -173,6 +173,9 @@
     <ClCompile Include="src\browser\tools\finish\finish.cpp" />
     <ClCompile Include="src\browser\views\finish\finish.cpp" />
     <ClCompile Include="src\browser\tools\source_map\source_map.cpp" />
+    <ClCompile Include="src\browser\common\markup\markup.cpp" />
+    <ClCompile Include="src\browser\tools\stickers\stickers.cpp" />
+    <ClCompile Include="src\browser\views\stickers\stickers.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\browser\common\effect_load\effect_load.h" />
@@ -331,6 +334,9 @@
     <ClInclude Include="src\browser\tools\finish\finish.h" />
     <ClInclude Include="src\browser\views\finish\finish.h" />
     <ClInclude Include="src\browser\tools\source_map\source_map.h" />
+    <ClInclude Include="src\browser\common\markup\markup.h" />
+    <ClInclude Include="src\browser\tools\stickers\stickers.h" />
+    <ClInclude Include="src\browser\views\stickers\stickers.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\optics\shaders\ui_vs.hlsl">

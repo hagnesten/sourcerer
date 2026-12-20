@@ -523,6 +523,15 @@
     <Filter Include="src\browser\tools\source_map">
       <UniqueIdentifier>{FAEBE4A1-1FB7-467F-B8E2-AC5B53CB9EB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\common\markup">
+      <UniqueIdentifier>{83F7839B-7EE3-43C6-AAB0-FDAF7701EC69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\stickers">
+      <UniqueIdentifier>{3859E850-6902-4E44-92A4-C5AE65678DDC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\stickers">
+      <UniqueIdentifier>{9C040CAC-8D60-4687-B20D-1CCA1A0175EC}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -947,6 +956,15 @@
     </ClCompile>
     <ClCompile Include="src\browser\tools\source_map\source_map.cpp">
       <Filter>src\browser\tools\source_map</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\common\markup\markup.cpp">
+      <Filter>src\browser\common\markup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\stickers\stickers.cpp">
+      <Filter>src\browser\tools\stickers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\stickers\stickers.cpp">
+      <Filter>src\browser\views\stickers</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1417,6 +1435,15 @@
     </ClInclude>
     <ClInclude Include="src\browser\tools\source_map\source_map.h">
       <Filter>src\browser\tools\source_map</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\common\markup\markup.h">
+      <Filter>src\browser\common\markup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\stickers\stickers.h">
+      <Filter>src\browser\tools\stickers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\stickers\stickers.h">
+      <Filter>src\browser\views\stickers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -81,6 +81,43 @@ bool formats::load_catalog ( const uint8_t* items, uint64_t items_size, const ui
 		const wchar_t* name = game.nodes [ static_cast < size_t > ( section ) ].key.get ( );
 		bool kit_section = !staple::compare_folded ( name, L"paint_kits" );
 		bool rarity_section = !staple::compare_folded ( name, L"paint_kits_rarity" );
+		bool sticker_section = !staple::compare_folded ( name, L"sticker_kits" );
+		bool charm_section = !staple::compare_folded ( name, L"keychain_definitions" );
+
+		for ( int32_t child = sticker_section || charm_section ? game.nodes [ static_cast < size_t > ( section ) ].first : -1; child >= 0; child = game.nodes [ static_cast < size_t > ( child ) ].next ) {
+
+			const wchar_t* token = kv_value ( game, child, sticker_section ? L"item_name" : L"loc_name" );
+			const wchar_t* shown = catalog_token ( out, token [ 0 ] == L'#' ? token + 1 : token );
+
+			if ( sticker_section ) {
+
+				const wchar_t* material = kv_value ( game, child, L"sticker_material" );
+
+				if ( !material [ 0 ] )
+					continue;
+
+				sticker_kit& made = out.stickers.emplace ( );
+
+				made.name.set ( kv_value ( game, child, L"name" ) );
+				made.material.set ( material );
+				made.display.set ( shown && shown [ 0 ] ? shown : made.name.get ( ) );
+
+			} else {
+
+				const wchar_t* model = kv_value ( game, child, L"pedestal_display_model" );
+
+				if ( !model [ 0 ] )
+					continue;
+
+				charm_kit& made = out.charms.emplace ( );
+
+				made.name.set ( kv_value ( game, child, L"name" ) );
+				made.model.set ( model );
+				made.display.set ( shown && shown [ 0 ] ? shown : made.name.get ( ) );
+
+			}
+
+		}
 
 		for ( int32_t child = kit_section || rarity_section ? game.nodes [ static_cast < size_t > ( section ) ].first : -1; child >= 0; child = game.nodes [ static_cast < size_t > ( child ) ].next ) {
 
