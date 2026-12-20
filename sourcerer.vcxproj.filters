@@ -37,6 +37,9 @@
     <Filter Include="src\browser\harness">
       <UniqueIdentifier>{811E8275-06AC-444D-9996-2C90E63CFD40}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\harness\archive_test">
+      <UniqueIdentifier>{E4B8D2F6-0A93-4C71-8E5B-2F6D1A9C3E07}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\browser\harness\assets_test">
       <UniqueIdentifier>{7383AA34-B515-4F55-81F7-865937B326F7}</UniqueIdentifier>
     </Filter>
@@ -63,6 +66,9 @@
     </Filter>
     <Filter Include="src\browser\tools\particles">
       <UniqueIdentifier>{C68C956D-D62A-4606-9B2E-3DAFAA477DC9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\search">
+      <UniqueIdentifier>{1B7E5A3C-9D24-4F80-B6C1-7A3E9F2D5B48}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\browser\tools\sound">
       <UniqueIdentifier>{D13205C7-A09E-4112-B109-414A8A9A5D67}</UniqueIdentifier>
@@ -213,6 +219,9 @@
     </Filter>
     <Filter Include="src\formats\resource_writer">
       <UniqueIdentifier>{8C0329A5-EC58-4364-8956-A14BC06E85DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\search">
+      <UniqueIdentifier>{9F3C6E81-2B5D-4A07-C8E4-5D1B7F0A6C92}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\formats\source2">
       <UniqueIdentifier>{0704A376-6BBE-4C28-A682-5F4EDF0E5262}</UniqueIdentifier>
@@ -474,6 +483,9 @@
     <ClCompile Include="src\browser\core\core.cpp">
       <Filter>src\browser\core</Filter>
     </ClCompile>
+    <ClCompile Include="src\browser\harness\archive_test\archive_test.cpp">
+      <Filter>src\browser\harness\archive_test</Filter>
+    </ClCompile>
     <ClCompile Include="src\browser\harness\assets_test\assets_test.cpp">
       <Filter>src\browser\harness\assets_test</Filter>
     </ClCompile>
@@ -497,6 +509,9 @@
     </ClCompile>
     <ClCompile Include="src\browser\tools\particles\particles.cpp">
       <Filter>src\browser\tools\particles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\search\search.cpp">
+      <Filter>src\browser\tools\search</Filter>
     </ClCompile>
     <ClCompile Include="src\browser\tools\sound\sound.cpp">
       <Filter>src\browser\tools\sound</Filter>
@@ -635,6 +650,9 @@
     </ClCompile>
     <ClCompile Include="src\formats\resource_writer\resource_writer.cpp">
       <Filter>src\formats\resource_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\search\search.cpp">
+      <Filter>src\formats\search</Filter>
     </ClCompile>
     <ClCompile Include="src\formats\source2\source2.cpp">
       <Filter>src\formats\source2</Filter>
@@ -833,6 +851,9 @@
     <ClInclude Include="src\browser\core\core.h">
       <Filter>src\browser\core</Filter>
     </ClInclude>
+    <ClInclude Include="src\browser\harness\archive_test\archive_test.h">
+      <Filter>src\browser\harness\archive_test</Filter>
+    </ClInclude>
     <ClInclude Include="src\browser\harness\assets_test\assets_test.h">
       <Filter>src\browser\harness\assets_test</Filter>
     </ClInclude>
@@ -856,6 +877,9 @@
     </ClInclude>
     <ClInclude Include="src\browser\tools\particles\particles.h">
       <Filter>src\browser\tools\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\search\search.h">
+      <Filter>src\browser\tools\search</Filter>
     </ClInclude>
     <ClInclude Include="src\browser\tools\sound\sound.h">
       <Filter>src\browser\tools\sound</Filter>
@@ -994,6 +1018,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\resource_writer\resource_writer.h">
       <Filter>src\formats\resource_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\search\search.h">
+      <Filter>src\formats\search</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\source2\source2.h">
       <Filter>src\formats\source2</Filter>

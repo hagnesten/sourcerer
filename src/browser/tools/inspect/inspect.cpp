@@ -13,9 +13,6 @@ void browser::browser::assets_load_resource ( ) {
 	assets_kv3_flat.clear ( );
 	assets_kv3_lines.clear ( );
 	assets_inspect_scroll = scroller ( );
-	assets_users.clear ( );
-	assets_users_at = -1;
-	assets_users_for = -1;
 
 	if ( !assets_is_resource )
 		return;
@@ -41,6 +38,7 @@ void browser::browser::assets_load_resource ( ) {
 void browser::browser::assets_pick_block ( int32_t block ) {
 
 	assets_block = block >= 0 && block < assets_resource.blocks.count ( ) ? block : -1;
+	assets_kv3_mark = -1;
 	assets_kv3_ready = false;
 	assets_kv3 = formats::kv3_document ( );
 	assets_inspect_scroll = scroller ( );
@@ -187,51 +185,5 @@ void browser::browser::assets_open_reference ( const wchar_t* name ) {
 	assets_reveal ( found );
 	assets_select ( found );
 	assets_inspect = keep == 3 ? 3 : assets_inspect;
-
-}
-
-void browser::browser::assets_users_step ( ) {
-
-	if ( assets_users_at < 0 || assets_users_for < 0 || assets_users_for >= assets_archive.entries.count ( ) )
-		return;
-
-	staple::writer wanted;
-	const wchar_t* own = assets_archive.entries [ static_cast < size_t > ( assets_users_for ) ].path.get ( );
-	int32_t own_length = staple::text_length ( own ) - ( formats::ends_with_folded ( own, L"_c" ) ? 2 : 0 );
-
-	for ( int32_t i = 0; i < own_length; i++ )
-		wanted.add ( own [ i ] );
-
-	int32_t stop = staple::min ( assets_users_at + assets_users_batch, assets_archive.entries.count ( ) );
-
-	for ( int32_t i = assets_users_at; i < stop; i++ ) {
-
-		const formats::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( i ) ];
-
-		if ( i == assets_users_for || !formats::ends_with_folded ( entry.path.get ( ), L"_c" ) )
-			continue;
-
-		staple::list < uint8_t > bytes;
-		formats::resource_info info;
-
-		if ( !formats::extract_asset ( assets_archive, i, bytes ) || !formats::read_resource ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) )
-			continue;
-
-		for ( const formats::resource_reference& reference : info.references ) {
-
-			if ( !staple::compare_folded ( reference.name.get ( ), wanted.text ( ) ) ) {
-
-				assets_users.push ( i );
-
-				break;
-
-			}
-
-		}
-
-	}
-
-	assets_users_at = stop >= assets_archive.entries.count ( ) ? -1 : stop;
-	redraw ( 2 );
 
 }

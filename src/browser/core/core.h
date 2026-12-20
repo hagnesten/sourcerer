@@ -19,6 +19,8 @@
 #include "formats/audio/vsnd/vsnd.h"
 #include "formats/audio/events/events.h"
 #include "formats/audio/mix/mix.h"
+#include "formats/search/search.h"
+#include "machine/threads/threads.h"
 #include "formats/panorama/panorama.h"
 #include "formats/particle_sim/particle_sim.h"
 #include "machine/audio/audio.h"
@@ -59,6 +61,35 @@ namespace browser {
 			staple::text label;
 			staple::text folder;
 			bool open = false;
+			int32_t line = -1;
+
+		};
+
+		struct content_job;
+
+		struct content_worker {
+
+			content_job* job = nullptr;
+			staple::list < int32_t > seen;
+
+		};
+
+		struct content_job {
+
+			const formats::asset_archive* archive = nullptr;
+			formats::content_index* index = nullptr;
+			const wchar_t* within = nullptr;
+			machine::lock lock;
+			staple::list < formats::content_part > parts;
+			staple::list < content_worker > workers;
+			void* master = nullptr;
+			volatile int32_t cancel = 0;
+			volatile int32_t done = 0;
+			volatile int32_t next = 0;
+			volatile int32_t ready = 0;
+			int32_t total = 0;
+			double started = 0.0;
+			double seconds = 0.0;
 
 		};
 
@@ -217,6 +248,22 @@ namespace browser {
 
 		void draw_events_view ( math::rect body );
 
+		void assets_index_start ( );
+
+		void assets_index_stop ( );
+
+		bool assets_index_ready ( ) const;
+
+		bool assets_indexing ( ) const;
+
+		int32_t assets_index_percent ( ) const;
+
+		void assets_index_poll ( );
+
+		void assets_show_match ( );
+
+		int32_t assets_users_count ( int32_t entry ) const;
+
 		bool assets_load_source_view ( int32_t index );
 
 		bool assets_load_particles ( int32_t index );
@@ -250,8 +297,6 @@ namespace browser {
 		void assets_reveal ( int32_t index );
 
 		void assets_open_reference ( const wchar_t* name );
-
-		void assets_users_step ( );
 
 		void show_assets ( );
 
@@ -454,6 +499,14 @@ namespace browser {
 		int32_t assets_events_export_at = -1;
 		int32_t assets_events_export_files = 0;
 		staple::text assets_event_wanted;
+		formats::content_index assets_index;
+		content_job assets_index_job;
+		bool assets_index_seen = false;
+		bool assets_contents = false;
+		staple::list < int32_t > assets_content_hits;
+		int32_t assets_source_goto = -1;
+		int32_t assets_source_mark = -1;
+		int32_t assets_kv3_mark = -1;
 		bool assets_has_particles = false;
 		formats::particle_scene assets_particles;
 	
@@ -492,9 +545,6 @@ namespace browser {
 		staple::list < wchar_t > assets_kv3_flat;
 		staple::list < int32_t > assets_kv3_lines;
 		link::scroller assets_inspect_scroll;
-		staple::list < int32_t > assets_users;
-		int32_t assets_users_at = -1;
-		int32_t assets_users_for = -1;
 		bool assets_frame_pending = false;
 		bool scene_wanted = false;
 		float scene_matrix [ 16 ] = { };

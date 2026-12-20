@@ -1,9 +1,13 @@
 #include "browser/core/core.h"
 #include "browser/harness/assets_test/assets_test.h"
+#include "browser/tools/search/search.h"
+#include "browser/harness/archive_test/archive_test.h"
+#include "machine/files/files.h"
 #include "formats/tests/tests.h"
 #include "machine/keys/keys.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
+#include "staple/clock/clock.h"
 #include "staple/utility/utility.h"
 
 const link::about browser::plugin_about = { L"vpk", L"VPK Browser", L"Browse game archives (Source VPK, Unreal pak and IoStore, Unity bundles): models with materials and animations, textures, sounds, particles, Panorama and KeyValues3, with glTF and file export.", L"1.0", L"Sourcerer", icons::PACKAGE };
@@ -30,6 +34,7 @@ void browser::browser::attach ( link::host& owner_host ) {
 void browser::browser::detach ( ) {
 
 	assets_sound_stop ( );
+	assets_index_stop ( );
 
 	if ( assets_fullscreen )
 		ask ( link::request::WINDOWED );
@@ -133,7 +138,15 @@ bool browser::browser::key ( uint32_t code ) {
 
 double browser::browser::wake ( double now ) const {
 
-	return owner && ( owner->shown ( *this ) || assets_alone ) ? assets_note.remaining ( now ) : -1.0;
+	if ( !owner || ( !owner->shown ( *this ) && !assets_alone ) )
+		return -1.0;
+
+	double note = assets_note.remaining ( now );
+
+	if ( assets_indexing ( ) || ( assets_index_ready ( ) && !assets_index_seen ) )
+		return note >= 0.0 && note < content_wake ? note : content_wake;
+
+	return note;
 
 }
 
@@ -193,6 +206,19 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	} else if ( staple::same_text ( word, L"eventmix" ) )
 		assets_event_mix ( );
+	else if ( staple::same_text ( word, L"contents" ) ) {
+
+		assets_contents = !assets_contents;
+		assets_refilter ( );
+
+	} else if ( staple::same_text ( word, L"waitindex" ) ) {
+
+		while ( assets_indexing ( ) )
+			staple::pause ( 50 );
+
+		assets_index_poll ( );
+
+	}
 	else if ( staple::same_text ( word, L"panel" ) )
 		assets_model_panel = !assets_model_panel;
 	else if ( staple::same_text ( word, L"view" ) )
@@ -245,7 +271,35 @@ int32_t browser::browser::self_test ( wchar_t* report, int32_t room ) {
 
 #ifdef SOURCERER_HARNESS
 
-	return formats::assets_self_test ( report, room );
+	int32_t failed = formats::assets_self_test ( report, room );
+	const wchar_t* named = owner ? owner->argument ( L"--test-archive" ) : nullptr;
+	const wchar_t* path = named ? named : harness::cs2_archive;
+	staple::writer notes;
+	int32_t passed = 0;
+	int32_t length = staple::text_length ( report );
+
+	if ( machine::exists ( path ) ) {
+
+		int32_t more = harness::archive_self_test ( path, notes, passed );
+
+		notes.add ( L"archive: " ).number ( passed ).add ( L" passed, " ).number ( more ).add ( L" failed" );
+		failed += more;
+
+	} else
+		notes.add ( L"archive: skipped, the CS2 archive is not on this machine" );
+
+	for ( int32_t i = 0; i < notes.size ( ) && length + 2 < room; i++ ) {
+
+		if ( !i )
+			report [ length++ ] = L'\n';
+
+		report [ length++ ] = notes.text ( ) [ i ];
+
+	}
+
+	report [ length ] = 0;
+
+	return failed;
 
 #else
 
@@ -262,7 +316,7 @@ bool browser::browser::harness ( ) {
 
 #ifdef SOURCERER_HARNESS
 
-	return owner && harness::assets_mode ( *owner );
+	return owner && ( harness::content_mode ( *owner ) || harness::assets_mode ( *owner ) );
 
 #else
 

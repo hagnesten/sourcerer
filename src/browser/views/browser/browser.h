@@ -16,6 +16,8 @@ namespace browser {
 
 	constexpr float assets_tool_button = 24.0f;
 
+	constexpr float assets_match_share = 0.5f;
+
 	constexpr float model_zoom_step = 0.22f;
 
 	constexpr float model_drag_speed = 0.005f;

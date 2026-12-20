@@ -196,6 +196,30 @@ bool formats::extract_asset ( const asset_archive& archive, int32_t index, stapl
 
 }
 
+const uint8_t* formats::stored_view ( const asset_archive& archive, int32_t index, uint64_t& size ) {
+
+	size = 0;
+
+	if ( archive.format != archive_format::VPK || index < 0 || index >= archive.entries.count ( ) )
+		return nullptr;
+
+	const asset_entry& entry = archive.entries [ static_cast < size_t > ( index ) ];
+
+	if ( !entry.preload.empty ( ) || !entry.packed )
+		return nullptr;
+
+	uint64_t room = 0;
+	const uint8_t* source = entry.part < 0 ? main_bytes ( archive, room ) : part_bytes ( archive, entry.part, room );
+
+	if ( !source || entry.offset + entry.packed > room )
+		return nullptr;
+
+	size = entry.packed;
+
+	return source + entry.offset;
+
+}
+
 int32_t formats::compare_segment ( const wchar_t* a, int32_t a_length, const wchar_t* b, int32_t b_length ) {
 
 	int32_t shared = a_length < b_length ? a_length : b_length;
