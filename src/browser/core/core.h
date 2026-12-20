@@ -259,6 +259,8 @@ namespace browser {
 
 		void assets_load_studio_model ( int32_t index );
 
+		void assets_load_bsp_preview ( int32_t index );
+
 		void assets_resolve_studio ( formats::model_mesh& mesh, const formats::studio_info& info );
 
 		bool assets_load_texture ( const wchar_t* material );

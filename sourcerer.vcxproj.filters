@@ -43,6 +43,9 @@
     <Filter Include="src\browser\tools">
       <UniqueIdentifier>{0AACA097-4BF6-483A-8ED0-76ED1F4D13F1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\bsp_preview">
+      <UniqueIdentifier>{B3C58E17-7D2A-4F96-A4B1-0E8C6D2F7A39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\browser\tools\actions">
       <UniqueIdentifier>{6571F4C2-FE6D-4FF7-9FB8-5B6E1C5ABCEB}</UniqueIdentifier>
     </Filter>
@@ -136,6 +139,9 @@
     <Filter Include="src\formats\bc6h">
       <UniqueIdentifier>{17F57C23-1E12-4622-A7A2-DAE6AACD984E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\bsp">
+      <UniqueIdentifier>{6E2B8D45-1A9F-4C73-B0E6-5D3A7F1C8B24}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\bcn">
       <UniqueIdentifier>{1B7E5E12-92D8-499E-896C-21D9B8245B0B}</UniqueIdentifier>
     </Filter>
@@ -175,6 +181,9 @@
     <Filter Include="src\formats\kv3_writer">
       <UniqueIdentifier>{8982937C-9613-4ABD-92A1-F9D751C15F3C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\map_scene">
+      <UniqueIdentifier>{1F6A9C3E-4B72-4E8D-A5C0-7D2B8E6F4A19}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\mdl">
       <UniqueIdentifier>{5B8E2C47-9F1D-4A63-B7E0-3C6D8A1F9E25}</UniqueIdentifier>
     </Filter>
@@ -208,6 +217,9 @@
     <Filter Include="src\formats\resource_writer">
       <UniqueIdentifier>{8C0329A5-EC58-4364-8956-A14BC06E85DF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\source1_tests">
+      <UniqueIdentifier>{4A7E1D96-8B3C-4F52-9E0D-6C1F3A8B5D27}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\source2">
       <UniqueIdentifier>{0704A376-6BBE-4C28-A682-5F4EDF0E5262}</UniqueIdentifier>
     </Filter>
@@ -240,6 +252,9 @@
     </Filter>
     <Filter Include="src\formats\vvd">
       <UniqueIdentifier>{E7D31B6C-2A95-4F48-9C0E-5B1A7D3F8C62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\zip">
+      <UniqueIdentifier>{9D4E7A21-6C38-4B5F-8E1A-2F7C0B9D3E56}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\formats\writers">
       <UniqueIdentifier>{75F1A5CF-0977-4D35-B4BE-989E54A946DE}</UniqueIdentifier>
@@ -483,6 +498,9 @@
     <ClCompile Include="src\browser\harness\assets_test\assets_test.cpp">
       <Filter>src\browser\harness\assets_test</Filter>
     </ClCompile>
+    <ClCompile Include="src\browser\tools\bsp_preview\bsp_preview.cpp">
+      <Filter>src\browser\tools\bsp_preview</Filter>
+    </ClCompile>
     <ClCompile Include="src\browser\tools\actions\actions.cpp">
       <Filter>src\browser\tools\actions</Filter>
     </ClCompile>
@@ -564,6 +582,9 @@
     <ClCompile Include="src\formats\bc6h\bc6h.cpp">
       <Filter>src\formats\bc6h</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\bsp\bsp.cpp">
+      <Filter>src\formats\bsp</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\bcn\bcn.cpp">
       <Filter>src\formats\bcn</Filter>
     </ClCompile>
@@ -603,6 +624,9 @@
     <ClCompile Include="src\formats\kv3_writer\kv3_writer.cpp">
       <Filter>src\formats\kv3_writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\map_scene\map_scene.cpp">
+      <Filter>src\formats\map_scene</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\mdl\mdl.cpp">
       <Filter>src\formats\mdl</Filter>
     </ClCompile>
@@ -635,6 +659,9 @@
     </ClCompile>
     <ClCompile Include="src\formats\resource_writer\resource_writer.cpp">
       <Filter>src\formats\resource_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\source1_tests\source1_tests.cpp">
+      <Filter>src\formats\source1_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\formats\source2\source2.cpp">
       <Filter>src\formats\source2</Filter>
@@ -671,6 +698,9 @@
     </ClCompile>
     <ClCompile Include="src\formats\writers\writers.cpp">
       <Filter>src\formats\writers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\zip\zip.cpp">
+      <Filter>src\formats\zip</Filter>
     </ClCompile>
     <ClCompile Include="src\frame\bridge\bridge.cpp">
       <Filter>src\frame\bridge</Filter>
@@ -848,6 +878,9 @@
     <ClInclude Include="src\browser\harness\assets_test\assets_test.h">
       <Filter>src\browser\harness\assets_test</Filter>
     </ClInclude>
+    <ClInclude Include="src\browser\tools\bsp_preview\bsp_preview.h">
+      <Filter>src\browser\tools\bsp_preview</Filter>
+    </ClInclude>
     <ClInclude Include="src\browser\tools\actions\actions.h">
       <Filter>src\browser\tools\actions</Filter>
     </ClInclude>
@@ -929,6 +962,9 @@
     <ClInclude Include="src\formats\bc6h\bc6h.h">
       <Filter>src\formats\bc6h</Filter>
     </ClInclude>
+    <ClInclude Include="src\formats\bsp\bsp.h">
+      <Filter>src\formats\bsp</Filter>
+    </ClInclude>
     <ClInclude Include="src\formats\bcn\bcn.h">
       <Filter>src\formats\bcn</Filter>
     </ClInclude>
@@ -968,6 +1004,9 @@
     <ClInclude Include="src\formats\kv3_writer\kv3_writer.h">
       <Filter>src\formats\kv3_writer</Filter>
     </ClInclude>
+    <ClInclude Include="src\formats\map_scene\map_scene.h">
+      <Filter>src\formats\map_scene</Filter>
+    </ClInclude>
     <ClInclude Include="src\formats\mdl\mdl.h">
       <Filter>src\formats\mdl</Filter>
     </ClInclude>
@@ -1000,6 +1039,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\resource_writer\resource_writer.h">
       <Filter>src\formats\resource_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\source1_tests\source1_tests.h">
+      <Filter>src\formats\source1_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\source2\source2.h">
       <Filter>src\formats\source2</Filter>
@@ -1036,6 +1078,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\writers\writers.h">
       <Filter>src\formats\writers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\zip\zip.h">
+      <Filter>src\formats\zip</Filter>
     </ClInclude>
     <ClInclude Include="src\frame\bridge\bridge.h">
       <Filter>src\frame\bridge</Filter>

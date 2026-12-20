@@ -16,6 +16,8 @@ namespace formats {
 		IOSTORE,
 		UNITY_BUNDLE,
 		UNITY_SERIALIZED,
+		ZIP,
+		BSP,
 
 	};
 
@@ -38,6 +40,8 @@ namespace formats {
 		STORED,
 		ZLIB,
 		LZ4,
+		DEFLATE,
+		LZMA,
 		UNSUPPORTED,
 
 	};

@@ -207,6 +207,18 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		assets_shadows = !assets_shadows;
 	else if ( staple::same_text ( word, L"saveview" ) )
 		assets_views.push ( assets_camera );
+	else if ( staple::same_text ( word, L"camera" ) ) {
+
+		assets_camera.yaw = static_cast < float > ( line.number ( ) );
+		assets_camera.pitch = static_cast < float > ( line.number ( ) );
+		float distance = static_cast < float > ( line.number ( ) );
+
+		assets_camera.distance = distance > 0.0f ? distance : assets_camera.distance;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			assets_camera.center [ k ] = static_cast < float > ( line.number ( ) );
+
+	}
 	else if ( staple::same_text ( word, L"fly" ) ) {
 
 		assets_fly = !assets_fly;

@@ -436,6 +436,14 @@ void browser::browser::assets_select ( int32_t index ) {
 
 	}
 
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".bsp" ) ) {
+
+		assets_load_bsp_preview ( index );
+
+		return;
+
+	}
+
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vpcf_c" ) && assets_load_particles ( index ) )
 		return;
 
