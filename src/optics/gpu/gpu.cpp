@@ -1022,6 +1022,13 @@ void optics::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void optics::gpu::scene_holo ( const float* palette ) {
+
+	for ( int32_t i = 0; i < 32; i++ )
+		scene_holo_palette [ i ] = palette ? palette [ i ] : 0.0f;
+
+}
+
 void optics::gpu::scene_stage ( bool floor, const float* center, float half, color tint, bool transparent ) {
 
 	scene_floor_shown = floor && center && half > 0.0f;
@@ -1513,6 +1520,9 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 
 		for ( int32_t i = 0; i < 4; i++ )
 			constants->floor [ i ] = scene_floor_tint [ i ];
+
+		for ( int32_t i = 0; i < 32; i++ )
+			constants->holo [ i / 4 ] [ i % 4 ] = scene_holo_palette [ i ];
 
 		constants->light [ 3 ] = shadowed ? 1.0f : 0.0f;
 		constants->eye [ 3 ] = scene_floor_clear ? 0.0f : 1.0f;

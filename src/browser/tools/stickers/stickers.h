@@ -36,10 +36,13 @@ namespace browser {
 
 	constexpr float sticker_effect_span = 0.45f;
 
+	constexpr int32_t sticker_holo_steps = 8;
+
 	struct sticker_look {
 
 		staple::writer color;
 		staple::writer mask;
+		staple::writer spectrum;
 		int32_t effect = sticker_effect_none;
 
 	};

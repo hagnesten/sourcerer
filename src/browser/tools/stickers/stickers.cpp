@@ -61,9 +61,9 @@ bool browser::sticker_read_look ( const uint8_t* data, uint64_t size, sticker_lo
 			holo = on;
 		else if ( staple::same_text ( name, L"g_bMetallicSticker0" ) || staple::same_text ( name, L"g_bGlitterSticker0" ) )
 			foil = foil || on;
-		else if ( param.kind == formats::material_param_texture && !param.value.empty ( ) && ( staple::same_text ( name, L"g_tSticker0" ) || ( staple::same_text ( name, L"g_tSfxMaskSticker0" ) && !staple::contains_folded ( param.value.get ( ), L"materials/default/" ) ) ) ) {
+		else if ( param.kind == formats::material_param_texture && !param.value.empty ( ) && ( staple::same_text ( name, L"g_tSticker0" ) || ( ( staple::same_text ( name, L"g_tSfxMaskSticker0" ) || staple::same_text ( name, L"g_tHoloSpectrumSticker0" ) ) && !staple::contains_folded ( param.value.get ( ), L"materials/default/" ) ) ) ) {
 
-			staple::writer& target = staple::same_text ( name, L"g_tSticker0" ) ? out.color : out.mask;
+			staple::writer& target = staple::same_text ( name, L"g_tSticker0" ) ? out.color : ( staple::same_text ( name, L"g_tSfxMaskSticker0" ) ? out.mask : out.spectrum );
 
 			target.add ( param.value.get ( ) );
 
@@ -368,6 +368,24 @@ void browser::browser::assets_apply_stickers ( ) {
 		return;
 
 	bool fx = false;
+	bool spectral = false;
+
+	for ( int32_t k = 0; k < sticker_holo_steps; k++ ) {
+
+		float hue = static_cast < float > ( k ) / static_cast < float > ( sticker_holo_steps );
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			float shifted = hue + static_cast < float > ( 2 - c ) / 3.0f;
+
+			shifted -= math::floor ( shifted );
+			assets_holo_palette [ k * 4 + c ] = staple::clamp ( math::abs ( shifted * 6.0f - 3.0f ) - 1.0f, 0.0f, 1.0f );
+
+		}
+
+		assets_holo_palette [ k * 4 + 3 ] = 1.0f;
+
+	}
 
 	for ( int32_t s = 0; s < assets_sticker_slots.count ( ) && s < assets_sticker_choice.count ( ); s++ ) {
 
@@ -397,6 +415,25 @@ void browser::browser::assets_apply_stickers ( ) {
 		}
 
 		bool masked = look.effect != sticker_effect_none && look.mask.size ( ) && assets_texture_bgra ( look.mask.text ( ), sticker_texture_limit, mask.pixels, mask.width, mask.height );
+		sticker_image spectrum;
+
+		if ( look.effect == sticker_effect_holo && !spectral && look.spectrum.size ( ) && assets_texture_bgra ( look.spectrum.text ( ), sticker_texture_limit, spectrum.pixels, spectrum.width, spectrum.height ) && spectrum.width > 0 ) {
+
+			for ( int32_t k = 0; k < sticker_holo_steps; k++ ) {
+
+				float color [ 4 ];
+
+				sticker_sample ( spectrum, ( static_cast < float > ( k ) + 0.5f ) / static_cast < float > ( sticker_holo_steps ), 0.5f, color );
+				assets_holo_palette [ k * 4 + 0 ] = color [ 2 ] / 255.0f;
+				assets_holo_palette [ k * 4 + 1 ] = color [ 1 ] / 255.0f;
+				assets_holo_palette [ k * 4 + 2 ] = color [ 0 ] / 255.0f;
+				assets_holo_palette [ k * 4 + 3 ] = 1.0f;
+
+			}
+
+			spectral = true;
+
+		}
 
 		assets_bake_sticker ( assets_sticker_slots [ static_cast < size_t > ( s ) ], image, s < assets_sticker_wear.count ( ) ? assets_sticker_wear [ static_cast < size_t > ( s ) ] : 0.0f, masked ? &mask : nullptr, look.effect );
 

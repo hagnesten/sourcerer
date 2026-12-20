@@ -170,6 +170,8 @@ namespace optics {
 
 		void scene_stage ( bool floor, const float* center, float half, color tint, bool transparent );
 
+		void scene_holo ( const float* palette );
+
 		bool particle_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format );
 
 		bool particle_upload ( const float* vertices, int32_t count, const int32_t* batches, int32_t batch_count );
@@ -296,6 +298,7 @@ namespace optics {
 		bool scene_floor_clear = false;
 		float scene_floor [ 4 ] = { };
 		float scene_floor_tint [ 4 ] = { };
+		float scene_holo_palette [ 32 ] = { };
 		ID3D11Texture2D* particle_colors [ particle_texture_slots ] = { };
 		ID3D11ShaderResourceView* particle_views [ particle_texture_slots ] = { };
 		ID3D11Buffer* particle_buffer = nullptr;
@@ -355,6 +358,7 @@ namespace optics {
 		float options [ 4 ];
 		float shadow [ 16 ];
 		float floor [ 4 ];
+		float holo [ 8 ] [ 4 ];
 
 	};
 

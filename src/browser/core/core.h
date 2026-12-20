@@ -567,6 +567,7 @@ namespace browser {
 		void assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image, float wear, const sticker_image* mask, int32_t effect );
 
 		bool assets_sticker_fx = false;
+		float assets_holo_palette [ 32 ] = { };
 
 		staple::list < float > assets_sticker_wear;
 		bool assets_sticker_dirty = false;

@@ -302,6 +302,13 @@ void frame::bridge::scene_stage ( bool floor, const float* center, float half, o
 
 }
 
+void frame::bridge::scene_holo ( const float* palette ) {
+
+	if ( owner.gpu )
+		owner.gpu->scene_holo ( palette );
+
+}
+
 void frame::bridge::scene_shadow_bounds ( const float* center, float radius, bool enabled ) {
 
 	if ( owner.gpu )

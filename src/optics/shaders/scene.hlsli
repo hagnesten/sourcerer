@@ -6,6 +6,7 @@ cbuffer scene : register ( b0 ) {
 	float4 options;
 	row_major float4x4 shadow_projection;
 	float4 floor_tint;
+	float4 holo_palette [ 8 ];
 
 };
 
@@ -225,10 +226,11 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 
 		if ( holo ) {
 
-			float hue = frac ( dot ( n, toward ) * 2.5 + dot ( input.world, float3 ( 0.11, 0.07, 0.05 ) ) );
-			float3 rainbow = saturate ( abs ( frac ( hue + float3 ( 0.0, 2.0 / 3.0, 1.0 / 3.0 ) ) * 6.0 - 3.0 ) - 1.0 );
+			float sweep = frac ( dot ( n, toward ) * 1.5 + dot ( input.world, float3 ( 0.11, 0.07, 0.05 ) ) ) * 7.0;
+			int step = min ( ( int ) sweep, 6 );
+			float3 spectrum = lerp ( holo_palette [ step ].rgb, holo_palette [ step + 1 ].rgb, sweep - ( float ) step );
 
-			base.rgb = lerp ( base.rgb, saturate ( base.rgb * ( 0.45 + rainbow * 1.1 ) ), strength );
+			base.rgb = lerp ( base.rgb, saturate ( spectrum * ( 0.35 + dot ( base.rgb, float3 ( 0.3, 0.59, 0.11 ) ) * 1.3 ) ), strength );
 
 		}
 
