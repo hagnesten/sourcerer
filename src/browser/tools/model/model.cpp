@@ -269,11 +269,28 @@ void browser::browser::assets_pick_skin ( int32_t skin ) {
 	}
 
 	const formats::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ];
+	const wchar_t* leaf = entry.path.get ( );
+	staple::writer stem;
+
+	for ( const wchar_t* at = leaf; *at; at++ )
+		leaf = *at == L'/' ? at + 1 : leaf;
+
+	for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
+		stem.add ( *at );
+
+	int32_t kit = assets_catalog.ready ? formats::catalog_kit ( assets_catalog, stem.text ( ) ) : -1;
+
+	assets_finish_low = kit >= 0 ? assets_catalog.kits [ static_cast < size_t > ( kit ) ].wear_min : 0.0f;
+	assets_finish_high = kit >= 0 ? assets_catalog.kits [ static_cast < size_t > ( kit ) ].wear_max : 1.0f;
+	assets_finish_wear = staple::clamp ( assets_finish_wear, assets_finish_low, assets_finish_high );
 
 	if ( formats::entry_missing ( assets_archive, entry ) )
 		assets_note.set ( L"This skin's files are in a VPK part that is not downloaded." );
-	else if ( !assets_load_texture ( entry.path.get ( ) ) )
+	else if ( !assets_compose_skin ( entry.path.get ( ) ) && !assets_load_texture ( entry.path.get ( ) ) )
 		assets_note.set ( L"This skin's pattern texture is in a VPK part that is not downloaded." );
+
+	assets_finish_dirty = false;
+	assets_finish_clock = clock;
 
 }
 

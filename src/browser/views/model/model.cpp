@@ -107,6 +107,7 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 
 		y += chip_h + 14.0f;
 
+		draw_finish_panel ( left, right, y );
 		draw_showroom_panel ( left, right, y );
 
 		heading ( L"Saved views" );

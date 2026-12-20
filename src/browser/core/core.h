@@ -335,6 +335,21 @@ namespace browser {
 
 		void draw_showroom_panel ( float left, float right, float& y );
 
+		bool assets_texture_bgra ( const wchar_t* texture, int32_t cap, staple::list < uint8_t >& bgra, int32_t& width, int32_t& height );
+
+		bool assets_compose_skin ( const wchar_t* paint );
+
+		void draw_finish_panel ( float left, float right, float& y );
+
+		int32_t assets_finish_style = 0;
+		int32_t assets_finish_seed = 0;
+		float assets_finish_wear = 0.0f;
+		bool assets_finish_dirty = false;
+		double assets_finish_clock = 0.0;
+		float assets_finish_low = 0.0f;
+		float assets_finish_high = 1.0f;
+		link::field assets_seed_field;
+		uint32_t assets_seed_revision = 0;
 		bool assets_stage_on = false;
 		bool assets_shot_clear = true;
 		bool assets_shot_wanted = false;

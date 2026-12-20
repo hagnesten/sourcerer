@@ -3,6 +3,7 @@
 #include "frame/style/icons/icons.h"
 #include "browser/views/model/model.h"
 #include "browser/tools/map/map.h"
+#include "browser/tools/finish/finish.h"
 #include "staple/strings/strings.h"
 #include "staple/clock/clock.h"
 #include "machine/keys/keys.h"
@@ -794,6 +795,15 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 
 		draw_model_panel ( panel );
 		view.w -= model_panel_width;
+
+	}
+
+	if ( assets_finish_dirty && assets_skin >= 0 && assets_skin < assets_skins.count ( ) && ( !mouse_down || clock - assets_finish_clock > finish_drag_interval ) ) {
+
+		assets_finish_dirty = false;
+		assets_finish_clock = clock;
+		assets_compose_skin ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ].path.get ( ) );
+		redraw ( 2 );
 
 	}
 
