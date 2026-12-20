@@ -96,6 +96,28 @@ float frame::studio::field_width ( const link::field& value, int32_t count, opti
 
 }
 
+int32_t frame::studio::field_index ( const link::field& value, float local, optics::font role ) {
+
+	if ( local <= 0.0f )
+		return 0;
+
+	float before = 0.0f;
+
+	for ( int32_t i = 1; i <= value.length; i++ ) {
+
+		float here = field_width ( value, i, role );
+
+		if ( here >= local )
+			return local - before < here - local ? i - 1 : i;
+
+		before = here;
+
+	}
+
+	return value.length;
+
+}
+
 bool frame::studio::edit_keys ( link::field& value, uint32_t code ) {
 
 	int32_t low = staple::min ( value.caret, value.anchor );
@@ -239,37 +261,53 @@ bool frame::studio::text_field ( uint64_t id, link::field& value, math::rect are
 
 	if ( active_id == id && press_event ) {
 
+		bool again = focused_now && clock - value.press_time < field_double_click && math::abs ( mouse.x - value.press_x ) < field_drag_start + 1.0f;
+
 		if ( !focused_now )
 			focus_field ( id, value, false );
 
-		float local = mouse.x - base_at.x + value.scroll;
-		int32_t best = value.length;
+		int32_t best = field_index ( value, mouse.x - base_at.x + value.scroll, role );
 
-		for ( int32_t i = 1; i <= value.length; i++ ) {
+		if ( again ) {
 
-			float here = field_width ( value, i, role );
+			int32_t from = best;
+			int32_t to = best;
 
-			if ( here >= local ) {
+			while ( from > 0 && ( word_character ( value.text [ from - 1 ] ) || value.text [ from - 1 ] == L'.' ) )
+				from--;
 
-				float before = field_width ( value, i - 1, role );
+			while ( to < value.length && ( word_character ( value.text [ to ] ) || value.text [ to ] == L'.' ) )
+				to++;
 
-				best = local - before < here - local ? i - 1 : i;
+			if ( from == to ) {
 
-				break;
+				from = 0;
+				to = value.length;
 
 			}
 
+			value.anchor = from;
+			value.caret = to;
+			value.press_time = -10.0;
+
+		} else {
+
+			value.caret = best;
+
+			if ( !shift )
+				value.anchor = best;
+
+			value.press_time = clock;
+			value.press_x = mouse.x;
+
 		}
 
-		if ( value.length && local <= 0.0f )
-			best = 0;
-
-		value.caret = best;
-
-		if ( !shift )
-			value.anchor = best;
-
 		focused_now = true;
+		caret_time = clock;
+
+	} else if ( active_id == id && mouse_down && focused_now && value.press_time > 0.0 && math::abs ( mouse.x - value.press_x ) >= field_drag_start ) {
+
+		value.caret = field_index ( value, mouse.x - base_at.x + value.scroll, role );
 		caret_time = clock;
 
 	}
@@ -308,7 +346,9 @@ bool frame::studio::text_field ( uint64_t id, link::field& value, math::rect are
 			float a = field_width ( value, staple::min ( value.caret, value.anchor ), role );
 			float b = field_width ( value, staple::max ( value.caret, value.anchor ), role );
 
-			canvas.fill ( math::rect ( base_at.x + a - value.scroll, area.y + 4.0f, b - a, area.h - 8.0f ), 2.0f, ink ( link::tone::SELECT ) );
+			float select_h = staple::min ( math::round ( gpu ? gpu->cap_height ( role ) : 9.0f ) + 6.0f, area.h - 2.0f );
+
+			canvas.fill ( math::rect ( base_at.x + a - value.scroll, math::round ( area.center ( ).y - select_h * 0.5f ), b - a, select_h ), 0.0f, ink ( link::tone::SELECT ) );
 
 		}
 
@@ -320,10 +360,17 @@ bool frame::studio::text_field ( uint64_t id, link::field& value, math::rect are
 
 		float caret_x = field_width ( value, value.caret, role );
 		double since = clock - caret_time;
-		bool lit = since < 0.6 || static_cast < int64_t > ( ( since - 0.6 ) / 0.53 ) % 2 == 1;
+		bool lit = since < field_caret_hold || since >= field_caret_rest || static_cast < int64_t > ( ( since - field_caret_hold ) / field_caret_blink ) % 2 == 1;
+		float caret_h = staple::min ( math::round ( gpu ? gpu->cap_height ( role ) : 9.0f ) + 2.0f, area.h - 2.0f );
+
+		if ( static_cast < int32_t > ( caret_h ) % 2 == 0 )
+			caret_h += 1.0f;
 
 		if ( lit )
-			canvas.fill ( math::rect ( math::round ( base_at.x + caret_x - value.scroll ), area.y + 5.0f, 1.0f, area.h - 10.0f ), 0.0f, ink ( link::tone::ACCENT ) );
+			canvas.fill ( math::rect ( math::round ( base_at.x + caret_x - value.scroll - 0.5f ), math::round ( area.center ( ).y - caret_h * 0.5f ), 1.0f, caret_h ), 0.0f, ink ( link::tone::INK ) );
+
+		if ( since < field_caret_rest )
+			pending = staple::max ( pending, 1 );
 
 	}
 

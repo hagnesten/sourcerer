@@ -140,6 +140,8 @@ namespace link {
 		int32_t anchor = 0;
 		float scroll = 0.0f;
 		uint32_t revision = 0;
+		double press_time = -10.0;
+		float press_x = 0.0f;
 
 	};
 

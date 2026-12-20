@@ -152,6 +152,8 @@ namespace frame {
 
 		float field_width ( const link::field& value, int32_t count, optics::font role );
 
+		int32_t field_index ( const link::field& value, float local, optics::font role );
+
 		bool chip ( uint64_t id, math::rect area, const wchar_t* label, bool picked, bool enabled );
 
 		float chip_width ( const wchar_t* label );
