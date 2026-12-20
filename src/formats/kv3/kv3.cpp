@@ -509,7 +509,7 @@ bool formats::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out 
 
 	for ( uint32_t s = 0; s < string_count && !reader.side.failed; s++ ) {
 
-		staple::writer text;
+		staple::list < wchar_t > text;
 		bool ended = false;
 
 		while ( reader.side.byte_at < reader.side.byte_count ) {
@@ -524,14 +524,15 @@ bool formats::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out 
 
 			}
 
-			text.add ( static_cast < wchar_t > ( c ) );
+			text.push ( static_cast < wchar_t > ( c ) );
 
 		}
 
 		if ( !ended )
 			return false;
 
-		out.strings.push ( staple::text ( text.text ( ) ) );
+		text.push ( 0 );
+		out.strings.push ( staple::text ( text.data ( ) ) );
 
 	}
 
@@ -703,16 +704,18 @@ bool formats::parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_h
 
 	for ( uint32_t s = 0; s < string_count; s++ ) {
 
-		staple::writer text;
+		staple::list < wchar_t > text;
 
 		while ( at < total && out.first [ static_cast < size_t > ( at ) ] )
-			text.add ( static_cast < wchar_t > ( out.first [ static_cast < size_t > ( at++ ) ] ) );
+			text.push ( static_cast < wchar_t > ( out.first [ static_cast < size_t > ( at++ ) ] ) );
+
+		text.push ( 0 );
 
 		if ( at >= total )
 			return false;
 
 		at++;
-		out.strings.push ( staple::text ( text.text ( ) ) );
+		out.strings.push ( staple::text ( text.data ( ) ) );
 
 	}
 
