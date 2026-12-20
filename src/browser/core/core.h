@@ -328,6 +328,8 @@ namespace browser {
 		bool assets_map_has_sky = false;
 
 		void assets_map_read_sky ( );
+
+		void assets_map_visible ( formats::model_mesh& out );
 		math::vec2 assets_view_press;
 		bool assets_view_moved = false;
 		formats::material_info assets_material;

@@ -14,18 +14,19 @@ bool browser::browser::assets_texture_png ( const wchar_t* texture, int32_t kind
 	if ( !texture || !*texture )
 		return false;
 
-	int32_t entry = assets_find_entry ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
 	staple::list < uint8_t > bytes;
 	formats::vtex_layout layout;
 	formats::texture_image image;
 	staple::text problem;
 
-	if ( entry < 0 || !formats::extract_asset ( assets_archive, entry, bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+	if ( !assets_read_any ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		return false;
 
 	int32_t mip = 0;
 
-	while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > gltf_texture_limit )
+	int32_t cap = assets_is_map ? gltf_map_texture_limit : gltf_texture_limit;
+
+	while ( mip + 1 < layout.info.mips && ( formats::vtex_level_width ( layout, mip ) > cap || formats::vtex_level_height ( layout, mip ) > cap ) )
 		mip++;
 
 	if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
@@ -93,20 +94,49 @@ void browser::browser::assets_export_gltf ( ) {
 	for ( const wchar_t* at = path; *at; at++ )
 		leaf = *at == L'/' ? at + 1 : leaf;
 
-	for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
-		stem.add ( *at );
+	formats::model_mesh visible;
 
-	input.model = &assets_model;
+	if ( assets_is_map ) {
+
+		const wchar_t* folder_leaf = assets_open_path.get ( );
+
+		for ( const wchar_t* at = folder_leaf; *at; at++ )
+			folder_leaf = *at == L'\\' || *at == L'/' ? at + 1 : folder_leaf;
+
+		for ( const wchar_t* at = folder_leaf; *at && *at != L'.'; at++ )
+			stem.add ( *at );
+
+		stem.add ( L"_view" );
+		assets_map_visible ( visible );
+
+		if ( visible.parts.empty ( ) ) {
+
+			assets_note.set ( L"Nothing of the map is in view to export." );
+
+			return;
+
+		}
+
+	} else
+		for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
+			stem.add ( *at );
+
+	const formats::model_mesh& source = assets_is_map ? visible : assets_model;
+
+	input.model = &source;
 	input.name.set ( stem.text ( ) );
 
-	for ( int32_t p = 0; p < assets_model.parts.count ( ); p++ ) {
+	for ( int32_t p = 0; p < source.parts.count ( ); p++ ) {
 
-		const formats::model_part& part = assets_model.parts [ static_cast < size_t > ( p ) ];
+		const formats::model_part& part = source.parts [ static_cast < size_t > ( p ) ];
 
-		if ( !( part.lod_mask & lod_bit ) || !( part.group_mask & assets_model_groups ) || !part.index_count )
+		if ( !assets_is_map && ( !( part.lod_mask & lod_bit ) || !( part.group_mask & assets_model_groups ) ) )
 			continue;
 
-		const wchar_t* material = assets_part_material ( part );
+		if ( !part.index_count )
+			continue;
+
+		const wchar_t* material = assets_is_map ? part.material.get ( ) : assets_part_material ( part );
 		int32_t found = -1;
 
 		for ( int32_t m = 0; m < material_paths.count ( ) && found < 0; m++ )
@@ -135,10 +165,9 @@ void browser::browser::assets_export_gltf ( ) {
 
 		made.name.set ( short_name ? short_name : L"material" );
 
-		int32_t entry = assets_find_entry ( staple::writer ( ).add ( name ).add ( staple::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ) );
 		staple::list < uint8_t > bytes;
 
-		if ( entry < 0 || !formats::extract_asset ( assets_archive, entry, bytes ) )
+		if ( !assets_read_any ( staple::writer ( ).add ( name ).add ( staple::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) )
 			continue;
 
 		staple::text color;
@@ -219,6 +248,6 @@ void browser::browser::assets_export_gltf ( ) {
 
 	bool written = formats::build_glb ( input, glb ) && files::write ( target.text ( ), reinterpret_cast < const char* > ( glb.data ( ) ), static_cast < int32_t > ( glb.count ( ) ) );
 
-	assets_note.set ( written ? staple::writer ( ).add ( L"Saved " ).add ( target.text ( ) ).add ( L" (" ).number ( input.parts.count ( ) ).add ( L" parts, " ).number ( input.images.count ( ) ).add ( L" textures, " ).number ( input.clips.count ( ) ).add ( L" animations)" ).text ( ) : L"The glTF file could not be written. Check that the folder exists." );
+	assets_note.set ( written ? staple::writer ( ).add ( L"Saved " ).add ( target.text ( ) ).add ( assets_is_map ? L" (what is in view: " : L" (" ).number ( input.parts.count ( ) ).add ( L" parts, " ).number ( input.images.count ( ) ).add ( L" textures, " ).number ( input.clips.count ( ) ).add ( L" animations)" ).text ( ) : L"The glTF file could not be written. Check that the folder exists." );
 
 }

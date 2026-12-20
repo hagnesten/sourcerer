@@ -426,6 +426,66 @@ void browser::browser::assets_map_read_sky ( ) {
 
 }
 
+void browser::browser::assets_map_visible ( formats::model_mesh& out ) {
+
+	out = formats::model_mesh ( );
+
+	const float* m = scene_matrix;
+	staple::list < int32_t > slot;
+
+	slot.fill ( static_cast < size_t > ( assets_model.vertices.count ( ) ), -1 );
+
+	for ( const formats::model_part& part : assets_model.parts ) {
+
+		int32_t material = assets_material_slot ( part.material.get ( ) );
+		bool seen = false;
+
+		if ( material >= 0 && material < assets_model_textures.count ( ) && ( assets_model_textures [ static_cast < size_t > ( material ) ].flags & link::scene_flag_additive ) )
+			continue;
+
+		for ( uint32_t i = part.first_index; i < part.first_index + part.index_count && !seen; i++ ) {
+
+			const float* p = assets_model.vertices [ assets_model.indices [ i ] ].position;
+			float x = p [ 0 ] * m [ 0 ] + p [ 1 ] * m [ 4 ] + p [ 2 ] * m [ 8 ] + m [ 12 ];
+			float y = p [ 0 ] * m [ 1 ] + p [ 1 ] * m [ 5 ] + p [ 2 ] * m [ 9 ] + m [ 13 ];
+			float z = p [ 0 ] * m [ 2 ] + p [ 1 ] * m [ 6 ] + p [ 2 ] * m [ 10 ] + m [ 14 ];
+			float w = p [ 0 ] * m [ 3 ] + p [ 1 ] * m [ 7 ] + p [ 2 ] * m [ 11 ] + m [ 15 ];
+
+			seen = w > 0.0f && x >= -w && x <= w && y >= -w && y <= w && z >= 0.0f && z <= w;
+
+		}
+
+		if ( !seen )
+			continue;
+
+		formats::model_part& made = out.parts.emplace ( );
+
+		made = part;
+		made.first_index = static_cast < uint32_t > ( out.indices.count ( ) );
+
+		for ( uint32_t i = part.first_index; i < part.first_index + part.index_count; i++ ) {
+
+			int32_t& placed = slot [ assets_model.indices [ i ] ];
+
+			if ( placed < 0 ) {
+
+				placed = out.vertices.count ( );
+				out.vertices.push ( assets_model.vertices [ assets_model.indices [ i ] ] );
+
+			}
+
+			out.indices.push ( static_cast < uint32_t > ( placed ) );
+
+		}
+
+	}
+
+	out.name = assets_model.name;
+	out.lod_count = 1;
+	formats::model_bounds ( out, 1u, ~0ull );
+
+}
+
 int32_t browser::browser::assets_map_pick ( math::rect view, math::vec2 at ) {
 
 	if ( !assets_is_map || view.w < 2.0f || view.h < 2.0f )
