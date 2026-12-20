@@ -296,7 +296,7 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 			math::rect track ( left + assets_tool_button + 8.0f, cy - 3.0f, right - left - assets_tool_button - 8.0f, 6.0f );
 			uint64_t track_id = make_id ( "model_anim_track" );
 			widget& scrub = state ( track_id );
-			float shown = clip.frames > 1 ? static_cast < float > ( staple::max ( assets_anim_frame, 0 ) ) / static_cast < float > ( clip.frames - 1 ) : 0.0f;
+			float shown = clip.frames > 1 ? staple::min ( ( static_cast < float > ( staple::max ( assets_anim_frame, 0 ) ) + assets_anim_amount ) / static_cast < float > ( clip.frames - 1 ), 1.0f ) : 0.0f;
 
 			interact ( track_id, math::rect ( track.x, track.y - 8.0f, track.w, track.h + 16.0f ), scrub );
 
@@ -304,7 +304,7 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 
 				float t = staple::clamp ( ( mouse.x - track.x ) / staple::max ( track.w, 1.0f ), 0.0f, 1.0f );
 
-				assets_anim_time = static_cast < double > ( t * static_cast < float > ( clip.frames - 1 ) + 0.5f ) / static_cast < double > ( staple::max ( clip.fps, 1.0f ) );
+				assets_anim_time = static_cast < double > ( t * static_cast < float > ( clip.frames - 1 ) ) / static_cast < double > ( staple::max ( clip.fps, 1.0f ) );
 				assets_anim_playing = false;
 
 			}
@@ -314,7 +314,11 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 			c.circle ( math::vec2 ( track.x + track.w * shown, track.center ( ).y ), 6.0f, ink ( tone::ACCENT ) );
 			y += chip_h + 6.0f;
 
-			c.text ( staple::writer ( ).add ( L"Frame " ).number ( staple::max ( assets_anim_frame, 0 ) ).add ( L" of " ).number ( clip.frames - 1 ).add ( L", " ).fixed ( clip.fps, 0 ).add ( L" fps" ).text ( ), optics::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_FAINT ) );
+			float rate = staple::max ( clip.fps, 1.0f );
+			float length = static_cast < float > ( staple::max ( clip.frames - 1, 0 ) ) / rate;
+			float now = ( static_cast < float > ( staple::max ( assets_anim_frame, 0 ) ) + assets_anim_amount ) / rate;
+
+			c.text ( staple::writer ( ).fixed ( now, 2 ).add ( L" s of " ).fixed ( length, 2 ).add ( L" s" ).text ( ), optics::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_FAINT ) );
 			y += row_h + 4.0f;
 
 			const float speeds [ 4 ] = { 0.25f, 0.5f, 1.0f, 2.0f };
