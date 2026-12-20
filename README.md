@@ -26,8 +26,15 @@ Sourcerer is a browser for Source and Source 2 game archives, written from scrat
 
 ## Weapons
 - Finishes from `items_game.txt`: pattern, wear (limited to each finish's wear range) and pattern seed, including the masked styles that mix a palette.
-- Stickers in the weapon's sticker slots, searchable by name. They are baked into the finish through the model's sticker UV set.
-- Charms from the catalog, hung from the weapon's `keychain` attachment.
+- Stickers in the weapon's sticker slots, searchable by name. They are baked into the finish through the model's sticker UV set, with a scrape slider per sticker. Holo stickers shift color with the view; foil and glitter stickers read as metal.
+- Charms from the catalog, hung from the weapon's `keychain` attachment or clicked onto any of the gun's hook strips. They swing when the gun turns.
+
+## Agents
+- Hand an agent any weapon, with any of its finishes.
+- Poses come from the game's own clips: the main-menu idles for each weapon type (look-arounds, shrugs, gun checks) and the world moves: idle, walk, run, crouch, crouch walk and jump. Every other clip (strafes, turns, ladders, in-air) is searchable.
+- Animations blend between keyframes, so they play at the display's frame rate instead of 30 fps.
+
+![Agent holding an AK-47 with a finish](docs/images/agent.png)
 - Showroom: a stage with a floor shadow, or a transparent background. Screenshots save as PNG at 1080p, 1440p, 4K or square.
 
 ## Search
