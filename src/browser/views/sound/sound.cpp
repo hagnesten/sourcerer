@@ -127,6 +127,14 @@ void browser::browser::draw_sound_view ( math::rect body ) {
 	if ( icon_button ( make_id ( "sound_export" ), math::vec2 ( right, cy ), assets_tool_button, icons::EXPORT, 12.0f, L"Export as WAV to the export folder" ) )
 		assets_export_sound ( );
 
+	draw_sound_lanes ( view, position, playing );
+
+}
+
+void browser::browser::draw_sound_lanes ( math::rect view, int64_t& position, bool& playing ) {
+
+	link::painter& c = paint ( );
+	int64_t frames = formats::sound_frames ( assets_pcm );
 	int32_t channels = staple::max ( assets_pcm.channels, 1 );
 	math::rect lanes ( view.x + 12.0f, view.y + 12.0f, view.w - 24.0f, view.h - 24.0f );
 	float lane_h = ( lanes.h - sound_lane_gap * static_cast < float > ( channels - 1 ) ) / static_cast < float > ( channels );

@@ -49,6 +49,7 @@ void browser::browser::assets_restore_tab ( int32_t index ) {
 	assets_open_path = tab.path;
 	assets_catalog = formats::item_catalog ( );
 	assets_catalog_tried = false;
+	assets_event_foreign_loaded = false;
 	assets_order = staple::move ( tab.order );
 	assets_open_folders = staple::move ( tab.open_folders );
 	assets_status = staple::move ( tab.status );

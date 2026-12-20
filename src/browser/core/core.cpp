@@ -184,7 +184,16 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		line.next ( name, 200 );
 		assets_capture_skin ( name );
 
-	} else if ( staple::same_text ( word, L"panel" ) )
+	} else if ( staple::same_text ( word, L"event" ) ) {
+
+		wchar_t name [ 256 ];
+
+		line.next ( name, 256 );
+		assets_event_open_child ( name );
+
+	} else if ( staple::same_text ( word, L"eventmix" ) )
+		assets_event_mix ( );
+	else if ( staple::same_text ( word, L"panel" ) )
 		assets_model_panel = !assets_model_panel;
 	else if ( staple::same_text ( word, L"view" ) )
 		assets_render_mode = static_cast < link::scene_view > ( staple::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, static_cast < int32_t > ( link::scene_view::COUNT ) - 1 ) );

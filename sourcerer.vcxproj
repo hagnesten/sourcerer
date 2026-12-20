@@ -40,6 +40,7 @@
     <ClCompile Include="src\browser\core\core.cpp" />
     <ClCompile Include="src\browser\harness\assets_test\assets_test.cpp" />
     <ClCompile Include="src\browser\tools\actions\actions.cpp" />
+    <ClCompile Include="src\browser\tools\events\events.cpp" />
     <ClCompile Include="src\browser\tools\gltf\gltf.cpp" />
     <ClCompile Include="src\browser\tools\inspect\inspect.cpp" />
     <ClCompile Include="src\browser\tools\model\model.cpp" />
@@ -51,6 +52,7 @@
     <ClCompile Include="src\browser\tools\texture\texture.cpp" />
     <ClCompile Include="src\browser\tools\verify\verify.cpp" />
     <ClCompile Include="src\browser\views\browser\browser.cpp" />
+    <ClCompile Include="src\browser\views\events\events.cpp" />
     <ClCompile Include="src\browser\views\material\material.cpp" />
     <ClCompile Include="src\browser\views\model\model.cpp" />
     <ClCompile Include="src\browser\views\particles\particles.cpp" />
@@ -60,6 +62,8 @@
     <ClCompile Include="src\browser\views\texture\texture.cpp" />
     <ClCompile Include="src\decoders\images\images.cpp" />
     <ClCompile Include="src\formats\anim\anim.cpp" />
+    <ClCompile Include="src\formats\audio\events\events.cpp" />
+    <ClCompile Include="src\formats\audio\mix\mix.cpp" />
     <ClCompile Include="src\formats\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\formats\audio\spec\spec.cpp" />
     <ClCompile Include="src\formats\audio\vsnd\vsnd.cpp" />
@@ -157,6 +161,7 @@
     <ClInclude Include="src\browser\core\core.h" />
     <ClInclude Include="src\browser\harness\assets_test\assets_test.h" />
     <ClInclude Include="src\browser\tools\actions\actions.h" />
+    <ClInclude Include="src\browser\tools\events\events.h" />
     <ClInclude Include="src\browser\tools\gltf\gltf.h" />
     <ClInclude Include="src\browser\tools\inspect\inspect.h" />
     <ClInclude Include="src\browser\tools\model\model.h" />
@@ -168,6 +173,7 @@
     <ClInclude Include="src\browser\tools\texture\texture.h" />
     <ClInclude Include="src\browser\tools\verify\verify.h" />
     <ClInclude Include="src\browser\views\browser\browser.h" />
+    <ClInclude Include="src\browser\views\events\events.h" />
     <ClInclude Include="src\browser\views\material\material.h" />
     <ClInclude Include="src\browser\views\model\model.h" />
     <ClInclude Include="src\browser\views\particles\particles.h" />
@@ -177,6 +183,8 @@
     <ClInclude Include="src\browser\views\texture\texture.h" />
     <ClInclude Include="src\decoders\images\images.h" />
     <ClInclude Include="src\formats\anim\anim.h" />
+    <ClInclude Include="src\formats\audio\events\events.h" />
+    <ClInclude Include="src\formats\audio\mix\mix.h" />
     <ClInclude Include="src\formats\audio\mp3\mp3.h" />
     <ClInclude Include="src\formats\audio\spec\spec.h" />
     <ClInclude Include="src\formats\audio\vsnd\vsnd.h" />

@@ -165,6 +165,7 @@ void browser::browser::assets_adopt ( formats::asset_archive& made, const wchar_
 	assets_archive = staple::move ( made );
 	assets_catalog = formats::item_catalog ( );
 	assets_catalog_tried = false;
+	assets_event_foreign_loaded = false;
 	assets_pick = -1;
 	assets_previewed = -2;
 	assets_kind = -1;
@@ -387,6 +388,8 @@ void browser::browser::assets_select ( int32_t index ) {
 	assets_is_vsnd = false;
 	assets_has_pcm = false;
 	assets_seek_resume = false;
+	assets_is_events = false;
+	assets_events_export_at = -1;
 	assets_has_source = false;
 	assets_has_particles = false;
 	assets_tex_image = formats::texture_image ( );
@@ -438,6 +441,9 @@ void browser::browser::assets_select ( int32_t index ) {
 		return;
 
 	}
+
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vsndevts_c" ) && assets_load_events_view ( ) )
+		return;
 
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) ) {
 
