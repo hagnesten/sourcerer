@@ -164,9 +164,8 @@ bool machine::start_program ( const wchar_t* program, const wchar_t* argument ) 
 
 	if ( argument && argument [ 0 ] ) {
 
-		put ( L" \"" );
+		put ( L" " );
 		put ( argument );
-		put ( L"\"" );
 
 	}
 

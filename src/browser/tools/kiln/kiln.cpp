@@ -151,7 +151,13 @@ void browser::browser::assets_open_in_kiln ( ) {
 	}
 
 	staple::writer note;
+	staple::writer arguments;
 	const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( assets_pick ) ].path.get ( );
+
+	if ( !assets_open_path.empty ( ) && machine::exists ( assets_open_path.get ( ) ) )
+		arguments.add ( L"--archive \"" ).add ( assets_open_path.get ( ) ).add ( L"\" " );
+
+	arguments.add ( L"\"" ).add ( main_file.text ( ) ).add ( L"\"" );
 	const wchar_t* leaf = path;
 
 	for ( const wchar_t* at = path; *at; at++ )
@@ -166,7 +172,7 @@ void browser::browser::assets_open_in_kiln ( ) {
 		note.add ( L". Kiln was not found; set Kiln.exe in the field under the export folder." );
 	else if ( owner->argument ( L"--script-file" ) )
 		note.add ( L". Captures do not start Kiln." );
-	else if ( machine::start_program ( program.text ( ), main_file.text ( ) ) )
+	else if ( machine::start_program ( program.text ( ), arguments.text ( ) ) )
 		note.add ( L" and opened it in Kiln." );
 	else
 		note.add ( L". Kiln could not be started." );
