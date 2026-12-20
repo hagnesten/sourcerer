@@ -442,8 +442,18 @@ namespace browser {
 		int32_t assets_slots_sent = 0;
 		optics::color assets_map_sky;
 		bool assets_map_has_sky = false;
+		bool assets_map_focused = false;
+		float assets_map_focus [ 6 ] = { };
 
 		void assets_map_read_sky ( );
+
+		bool assets_exists_any ( const wchar_t* path );
+
+		bool assets_load_bsp_map ( int32_t index );
+
+		bool assets_studio_mesh ( const wchar_t* path, formats::model_mesh& out );
+
+		void assets_map_adopt ( formats::model_mesh& combined );
 
 		void assets_map_visible ( formats::model_mesh& out );
 

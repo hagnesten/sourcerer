@@ -65,29 +65,6 @@ void browser::finish_sample ( const finish_map& map, float u, float v, float* ou
 
 }
 
-void browser::finish_numbers ( const wchar_t* text, float* out, int32_t count ) {
-
-	int32_t read = 0;
-
-	for ( const wchar_t* at = text ? text : L""; *at && read < count; ) {
-
-		wchar_t piece [ 48 ] = { };
-		int32_t n = 0;
-		double value = 0.0;
-
-		while ( *at && !( ( *at >= L'0' && *at <= L'9' ) || *at == L'-' || *at == L'.' ) )
-			at++;
-
-		while ( *at && ( ( *at >= L'0' && *at <= L'9' ) || *at == L'-' || *at == L'.' || *at == L'e' || *at == L'E' ) && n < 47 )
-			piece [ n++ ] = *at++;
-
-		if ( n && staple::parse_real ( piece, value ) )
-			out [ read++ ] = static_cast < float > ( value );
-
-	}
-
-}
-
 bool browser::browser::assets_texture_bgra ( const wchar_t* texture, int32_t cap, staple::list < uint8_t >& bgra, int32_t& width, int32_t& height ) {
 
 	bgra.clear ( );
@@ -146,7 +123,7 @@ bool browser::browser::assets_compose_skin ( const wchar_t* paint ) {
 		const wchar_t* value = param.value.get ( );
 		float number = 0.0f;
 
-		finish_numbers ( value, &number, 1 );
+		staple::parse_reals ( value, &number, 1 );
 
 		if ( staple::same_text ( name, L"g_tPattern" ) )
 			pattern_path = value;
@@ -159,7 +136,7 @@ bool browser::browser::assets_compose_skin ( const wchar_t* paint ) {
 		else if ( staple::same_text ( name, L"g_flPatternTexCoordRotation" ) )
 			turn = number;
 		else if ( staple::same_text ( name, L"g_vPatternTexCoordOffset" ) )
-			finish_numbers ( value, offset, 4 );
+			staple::parse_reals ( value, offset, 4 );
 		else if ( staple::same_text ( name, L"F_PAINT_STYLE" ) )
 			assets_finish_style = static_cast < int32_t > ( number ) + 1;
 		else {
@@ -170,7 +147,7 @@ bool browser::browser::assets_compose_skin ( const wchar_t* paint ) {
 
 				if ( staple::same_text ( name, key ) ) {
 
-					finish_numbers ( value, colors [ k ], 4 );
+					staple::parse_reals ( value, colors [ k ], 4 );
 					colored [ k ] = true;
 
 				}

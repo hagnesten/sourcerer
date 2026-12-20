@@ -36,7 +36,28 @@ void browser::browser::assets_capture_skin ( const wchar_t* name ) {
 
 void browser::browser::assets_frame_model ( ) {
 
-	stage::frame_model ( assets_model, assets_view_aspect, assets_camera );
+	if ( !assets_is_map || !assets_map_focused ) {
+
+		stage::frame_model ( assets_model, assets_view_aspect, assets_camera );
+
+		if ( assets_is_map )
+			assets_camera.pitch = 0.75f;
+
+		return;
+
+	}
+
+	formats::model_mesh area;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		area.low [ i ] = assets_map_focus [ i ];
+		area.high [ i ] = assets_map_focus [ i + 3 ];
+
+	}
+
+	stage::frame_model ( area, assets_view_aspect, assets_camera );
+	assets_camera.pitch = 0.75f;
 
 }
 

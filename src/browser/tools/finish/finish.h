@@ -40,6 +40,4 @@ namespace browser {
 
 	void finish_sample ( const finish_map& map, float u, float v, float* out );
 
-	void finish_numbers ( const wchar_t* text, float* out, int32_t count );
-
 }

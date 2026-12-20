@@ -146,8 +146,11 @@ bool stage::read_vmt_material ( texture_source& source, const wchar_t* material,
 
 	}
 
-	if ( formats::vmt_flag ( vmt, L"$alphatest" ) )
+	if ( formats::vmt_flag ( vmt, L"$alphatest" ) || formats::vmt_flag ( vmt, L"$translucent" ) || staple::contains_folded ( vmt.shader.get ( ), L"decal" ) )
 		out.flags |= link::scene_flag_alpha_test;
+
+	if ( formats::vmt_flag ( vmt, L"$additive" ) )
+		out.flags |= link::scene_flag_additive;
 
 	model_map base;
 

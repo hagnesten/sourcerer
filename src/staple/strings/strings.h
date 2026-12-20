@@ -210,6 +210,31 @@ namespace staple {
 
 	}
 
+	inline int32_t parse_reals ( const wchar_t* text, float* out, int32_t count ) {
+
+		int32_t read = 0;
+
+		for ( const wchar_t* at = text ? text : L""; *at && read < count; ) {
+
+			wchar_t piece [ 48 ] = { };
+			int32_t n = 0;
+			double value = 0.0;
+
+			while ( *at && !( ( *at >= L'0' && *at <= L'9' ) || *at == L'-' || *at == L'.' ) )
+				at++;
+
+			while ( *at && ( ( *at >= L'0' && *at <= L'9' ) || *at == L'-' || *at == L'.' || *at == L'e' || *at == L'E' ) && n < 47 )
+				piece [ n++ ] = *at++;
+
+			if ( n && parse_real ( piece, value ) )
+				out [ read++ ] = static_cast < float > ( value );
+
+		}
+
+		return read;
+
+	}
+
 	inline bool ends_with_folded ( const wchar_t* text, const wchar_t* suffix ) {
 
 		int32_t length = text_length ( text );

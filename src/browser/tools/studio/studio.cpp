@@ -15,7 +15,7 @@ void browser::browser::assets_resolve_studio ( formats::model_mesh& mesh, const 
 
 		for ( int32_t k = 0; k < candidates.count ( ); k++ ) {
 
-			if ( assets_find_entry ( candidates [ static_cast < size_t > ( k ) ].get ( ) ) >= 0 ) {
+			if ( assets_exists_any ( candidates [ static_cast < size_t > ( k ) ].get ( ) ) ) {
 
 				chosen = k;
 

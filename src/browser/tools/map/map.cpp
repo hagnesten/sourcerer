@@ -73,14 +73,19 @@ bool browser::map_companion_path ( const wchar_t* archive_path, staple::writer& 
 
 	int32_t length = staple::text_length ( archive_path );
 	int32_t cut = -1;
+	int32_t folder_start = -1;
 	int32_t slashes = 0;
 
-	for ( int32_t i = length - 1; i >= 0 && slashes < 2; i-- ) {
+	for ( int32_t i = length - 1; i >= 0 && slashes < 3; i-- ) {
 
 		if ( archive_path [ i ] == L'\\' || archive_path [ i ] == L'/' ) {
 
 			slashes++;
-			cut = i;
+
+			if ( slashes == 2 )
+				cut = i;
+			else if ( slashes == 3 )
+				folder_start = i + 1;
 
 		}
 
@@ -89,12 +94,50 @@ bool browser::map_companion_path ( const wchar_t* archive_path, staple::writer& 
 	if ( slashes < 2 || cut < 0 )
 		return false;
 
-	for ( int32_t i = 0; i <= cut; i++ )
-		out.add ( archive_path [ i ] );
+	staple::writer base;
 
-	out.add ( L"pak01_dir.vpk" );
+	for ( int32_t i = 0; i <= cut; i++ )
+		base.add ( archive_path [ i ] );
+
+	out.clear ( );
+	out.add ( base.text ( ) ).add ( L"pak01_dir.vpk" );
+
+	if ( machine::exists ( out.text ( ) ) || folder_start < 0 )
+		return true;
+
+	staple::writer named;
+
+	named.add ( base.text ( ) );
+
+	for ( int32_t i = folder_start; i < cut; i++ )
+		named.add ( archive_path [ i ] );
+
+	named.add ( L"_pak_dir.vpk" );
+
+	if ( machine::exists ( named.text ( ) ) ) {
+
+		out.clear ( );
+		out.add ( named.text ( ) );
+
+	}
 
 	return true;
+
+}
+
+bool browser::browser::assets_exists_any ( const wchar_t* path ) {
+
+	if ( formats::find_entry ( assets_archive, path ) >= 0 )
+		return true;
+
+	if ( !assets_companion.entries.empty ( ) && formats::find_entry ( assets_companion, path ) >= 0 )
+		return true;
+
+	for ( archive_tab& tab : assets_tabs )
+		if ( !tab.archive.entries.empty ( ) && formats::find_entry ( tab.archive, path ) >= 0 )
+			return true;
+
+	return false;
 
 }
 
@@ -181,6 +224,7 @@ bool browser::browser::assets_load_map ( int32_t index ) {
 
 	assets_map = staple::move ( world );
 	assets_is_map = true;
+	assets_map_focused = false;
 	assets_map_build ( );
 	assets_map_read_sky ( );
 
@@ -326,6 +370,12 @@ void browser::browser::assets_map_build ( ) {
 		}
 
 	}
+
+	assets_map_adopt ( combined );
+
+}
+
+void browser::browser::assets_map_adopt ( formats::model_mesh& combined ) {
 
 	combined.name.set ( assets_map.name.get ( ) );
 	combined.lod_count = 1;

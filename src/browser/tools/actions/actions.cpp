@@ -18,7 +18,10 @@ void browser::browser::assets_open ( const wchar_t* path ) {
 
 	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ ) {
 
-		if ( !formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L"/world.vwrld_c" ) )
+		bool world = formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L"/world.vwrld_c" );
+		bool bsp = assets_archive.format == formats::archive_format::BSP && formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L".bsp" );
+
+		if ( !world && !bsp )
 			continue;
 
 		assets_reveal ( i );
@@ -504,7 +507,8 @@ void browser::browser::assets_select ( int32_t index ) {
 
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".bsp" ) ) {
 
-		assets_load_bsp_preview ( index );
+		if ( !assets_load_bsp_map ( index ) )
+			assets_load_bsp_preview ( index );
 
 		return;
 

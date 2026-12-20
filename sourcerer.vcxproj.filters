@@ -520,6 +520,9 @@
     <Filter Include="src\browser\views\finish">
       <UniqueIdentifier>{490ACFA1-409E-4587-AFC8-1E71DCF3293B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\source_map">
+      <UniqueIdentifier>{FAEBE4A1-1FB7-467F-B8E2-AC5B53CB9EB8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -941,6 +944,9 @@
     </ClCompile>
     <ClCompile Include="src\browser\views\finish\finish.cpp">
       <Filter>src\browser\views\finish</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\source_map\source_map.cpp">
+      <Filter>src\browser\tools\source_map</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1408,6 +1414,9 @@
     </ClInclude>
     <ClInclude Include="src\browser\views\finish\finish.h">
       <Filter>src\browser\views\finish</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\source_map\source_map.h">
+      <Filter>src\browser\tools\source_map</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
