@@ -2,6 +2,7 @@
 
 #include "formats/tests/tests.h"
 #include "formats/source1_tests/source1_tests.h"
+#include "formats/roundtrip_tests/roundtrip_tests.h"
 #include "formats/model/model.h"
 #include "formats/writers/writers.h"
 #include "formats/decode/decode.h"
@@ -1825,6 +1826,13 @@ int32_t formats::assets_self_test ( wchar_t* report, int32_t room ) {
 	source1_self_test ( source1 );
 	passed += source1.passed;
 	failed += source1.failed;
+
+	source1_tally roundtrip;
+
+	roundtrip.notes = &notes;
+	roundtrip_self_test ( roundtrip );
+	passed += roundtrip.passed;
+	failed += roundtrip.failed;
 
 	staple::writer line;
 

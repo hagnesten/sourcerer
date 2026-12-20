@@ -187,8 +187,20 @@
     <Filter Include="src\formats\kv3">
       <UniqueIdentifier>{F17658F9-8F26-4474-92DC-41701BD79737}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\kv3_compile">
+      <UniqueIdentifier>{3AE3608A-8679-45A0-9168-C27BBDDC8FB8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\kv3_edit">
       <UniqueIdentifier>{5A4F256E-83FE-4B88-A922-7F8A4EF5C4D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\reference_copy">
+      <UniqueIdentifier>{01A38410-3A79-4716-B260-1833BFCD7EDE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\roundtrip_tests">
+      <UniqueIdentifier>{DED7307C-22D1-4106-AB9E-745D9EA12DFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\vpk_writer">
+      <UniqueIdentifier>{2719CAAF-0CF5-499D-99E5-476B52E8298E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\formats\kv3_numbers">
       <UniqueIdentifier>{A2C80DB5-0EF6-4ACD-A377-58ED107B0BA1}</UniqueIdentifier>
@@ -675,8 +687,20 @@
     <ClCompile Include="src\formats\kv3\kv3.cpp">
       <Filter>src\formats\kv3</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\kv3_compile\kv3_compile.cpp">
+      <Filter>src\formats\kv3_compile</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\kv3_edit\kv3_edit.cpp">
       <Filter>src\formats\kv3_edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\reference_copy\reference_copy.cpp">
+      <Filter>src\formats\reference_copy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\roundtrip_tests\roundtrip_tests.cpp">
+      <Filter>src\formats\roundtrip_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\vpk_writer\vpk_writer.cpp">
+      <Filter>src\formats\vpk_writer</Filter>
     </ClCompile>
     <ClCompile Include="src\formats\kv3_numbers\kv3_numbers.cpp">
       <Filter>src\formats\kv3_numbers</Filter>
@@ -1100,8 +1124,20 @@
     <ClInclude Include="src\formats\kv3\kv3.h">
       <Filter>src\formats\kv3</Filter>
     </ClInclude>
+    <ClInclude Include="src\formats\kv3_compile\kv3_compile.h">
+      <Filter>src\formats\kv3_compile</Filter>
+    </ClInclude>
     <ClInclude Include="src\formats\kv3_edit\kv3_edit.h">
       <Filter>src\formats\kv3_edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\reference_copy\reference_copy.h">
+      <Filter>src\formats\reference_copy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\roundtrip_tests\roundtrip_tests.h">
+      <Filter>src\formats\roundtrip_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vpk_writer\vpk_writer.h">
+      <Filter>src\formats\vpk_writer</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\kv3_numbers\kv3_numbers.h">
       <Filter>src\formats\kv3_numbers</Filter>

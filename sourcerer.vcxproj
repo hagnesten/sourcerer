@@ -83,6 +83,7 @@
     <ClCompile Include="src\formats\items\items.cpp" />
     <ClCompile Include="src\formats\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\formats\kv3\kv3.cpp" />
+    <ClCompile Include="src\formats\kv3_compile\kv3_compile.cpp" />
     <ClCompile Include="src\formats\kv3_edit\kv3_edit.cpp" />
     <ClCompile Include="src\formats\kv3_numbers\kv3_numbers.cpp" />
     <ClCompile Include="src\formats\kv3_text\kv3_text.cpp" />
@@ -98,7 +99,9 @@
     <ClCompile Include="src\formats\particle_sim\particle_sim.cpp" />
     <ClCompile Include="src\formats\particles\particles.cpp" />
     <ClCompile Include="src\formats\resource\resource.cpp" />
+    <ClCompile Include="src\formats\reference_copy\reference_copy.cpp" />
     <ClCompile Include="src\formats\resource_writer\resource_writer.cpp" />
+    <ClCompile Include="src\formats\roundtrip_tests\roundtrip_tests.cpp" />
     <ClCompile Include="src\formats\search\search.cpp" />
     <ClCompile Include="src\formats\source1_tests\source1_tests.cpp" />
     <ClCompile Include="src\formats\source2\source2.cpp" />
@@ -108,6 +111,7 @@
     <ClCompile Include="src\formats\vmat\vmat.cpp" />
     <ClCompile Include="src\formats\vmdl\vmdl.cpp" />
     <ClCompile Include="src\formats\vpk\vpk.cpp" />
+    <ClCompile Include="src\formats\vpk_writer\vpk_writer.cpp" />
     <ClCompile Include="src\formats\vmt\vmt.cpp" />
     <ClCompile Include="src\formats\vtf\vtf.cpp" />
     <ClCompile Include="src\formats\vtx\vtx.cpp" />
@@ -226,6 +230,7 @@
     <ClInclude Include="src\formats\items\items.h" />
     <ClInclude Include="src\formats\keyvalues\keyvalues.h" />
     <ClInclude Include="src\formats\kv3\kv3.h" />
+    <ClInclude Include="src\formats\kv3_compile\kv3_compile.h" />
     <ClInclude Include="src\formats\kv3_edit\kv3_edit.h" />
     <ClInclude Include="src\formats\kv3_numbers\kv3_numbers.h" />
     <ClInclude Include="src\formats\kv3_text\kv3_text.h" />
@@ -241,7 +246,9 @@
     <ClInclude Include="src\formats\particle_sim\particle_sim.h" />
     <ClInclude Include="src\formats\particles\particles.h" />
     <ClInclude Include="src\formats\resource\resource.h" />
+    <ClInclude Include="src\formats\reference_copy\reference_copy.h" />
     <ClInclude Include="src\formats\resource_writer\resource_writer.h" />
+    <ClInclude Include="src\formats\roundtrip_tests\roundtrip_tests.h" />
     <ClInclude Include="src\formats\search\search.h" />
     <ClInclude Include="src\formats\source1_tests\source1_tests.h" />
     <ClInclude Include="src\formats\source2\source2.h" />
@@ -251,6 +258,7 @@
     <ClInclude Include="src\formats\vmat\vmat.h" />
     <ClInclude Include="src\formats\vmdl\vmdl.h" />
     <ClInclude Include="src\formats\vpk\vpk.h" />
+    <ClInclude Include="src\formats\vpk_writer\vpk_writer.h" />
     <ClInclude Include="src\formats\vmt\vmt.h" />
     <ClInclude Include="src\formats\vtf\vtf.h" />
     <ClInclude Include="src\formats\vtx\vtx.h" />
