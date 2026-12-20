@@ -64,7 +64,7 @@ void browser::browser::assets_verify_step ( ) {
 
 		const formats::archive_chunk& chunk = assets_archive.chunks [ static_cast < size_t > ( assets_verify_chunk ) ];
 		uint64_t room = 0;
-		const uint8_t* source = formats::part_bytes ( assets_archive, chunk.part, room );
+		const uint8_t* source = chunk.part < 0 ? formats::main_bytes ( assets_archive, room ) : formats::part_bytes ( assets_archive, chunk.part, room );
 
 		if ( !source || chunk.offset + chunk.size > room )
 			assets_verify_counts [ verify_chunks_missing ]++;
