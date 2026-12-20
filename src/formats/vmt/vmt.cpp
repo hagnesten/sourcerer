@@ -44,7 +44,7 @@ bool formats::parse_vmt ( const uint8_t* data, uint64_t size, vmt_material& out 
 
 	kv_tree tree;
 
-	if ( !parse_keyvalues ( data, size, tree ) )
+	if ( !parse_keyvalues ( data, size, tree, false ) )
 		return false;
 
 	int32_t shader = tree.nodes [ 0 ].first;

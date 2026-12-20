@@ -14,6 +14,8 @@
 #include "formats/resource/resource.h"
 #include "formats/texture/texture.h"
 #include "formats/vtf/vtf.h"
+#include "formats/vmt/vmt.h"
+#include "formats/mdl/mdl.h"
 #include "formats/items/items.h"
 #include "formats/anim/anim.h"
 #include "formats/vmat/vmat.h"
@@ -255,6 +257,10 @@ namespace browser {
 
 		void assets_load_model ( int32_t index );
 
+		void assets_load_studio_model ( int32_t index );
+
+		void assets_resolve_studio ( formats::model_mesh& mesh, const formats::studio_info& info );
+
 		bool assets_load_texture ( const wchar_t* material );
 
 		void assets_pick_skin ( int32_t skin );
@@ -367,6 +373,7 @@ namespace browser {
 		float assets_zoom = 1.0f;
 		math::vec2 assets_grab;
 		formats::model_mesh assets_model;
+		formats::studio_info assets_studio;
 		bool assets_has_model = false;
 		int32_t assets_model_revision = 0;
 		int32_t assets_model_uploaded = -1;

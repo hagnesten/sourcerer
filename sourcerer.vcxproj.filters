@@ -67,6 +67,9 @@
     <Filter Include="src\browser\tools\source">
       <UniqueIdentifier>{15CD3CF6-A375-428F-B605-4AF1C52558DA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\studio">
+      <UniqueIdentifier>{A41C7D93-5E28-4B0F-8C6A-1D9E3B7F2A54}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\browser\tools\tabs">
       <UniqueIdentifier>{9B6B8757-8D8D-443B-AFD6-DCADF46CFABB}</UniqueIdentifier>
     </Filter>
@@ -172,6 +175,9 @@
     <Filter Include="src\formats\kv3_writer">
       <UniqueIdentifier>{8982937C-9613-4ABD-92A1-F9D751C15F3C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\mdl">
+      <UniqueIdentifier>{5B8E2C47-9F1D-4A63-B7E0-3C6D8A1F9E25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\meshopt">
       <UniqueIdentifier>{865B0DCD-46FF-44A2-B40F-1C173C463D1E}</UniqueIdentifier>
     </Filter>
@@ -228,6 +234,12 @@
     </Filter>
     <Filter Include="src\formats\vtf">
       <UniqueIdentifier>{3C7A1E52-8D4B-4F1A-9B6E-2A5D7C9E1F30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\vtx">
+      <UniqueIdentifier>{C2E95A18-7B4F-4D36-A0C1-8F5E2D9B6A73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\vvd">
+      <UniqueIdentifier>{E7D31B6C-2A95-4F48-9C0E-5B1A7D3F8C62}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\formats\writers">
       <UniqueIdentifier>{75F1A5CF-0977-4D35-B4BE-989E54A946DE}</UniqueIdentifier>
@@ -495,6 +507,9 @@
     <ClCompile Include="src\browser\tools\source\source.cpp">
       <Filter>src\browser\tools\source</Filter>
     </ClCompile>
+    <ClCompile Include="src\browser\tools\studio\studio.cpp">
+      <Filter>src\browser\tools\studio</Filter>
+    </ClCompile>
     <ClCompile Include="src\browser\tools\tabs\tabs.cpp">
       <Filter>src\browser\tools\tabs</Filter>
     </ClCompile>
@@ -588,6 +603,9 @@
     <ClCompile Include="src\formats\kv3_writer\kv3_writer.cpp">
       <Filter>src\formats\kv3_writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\mdl\mdl.cpp">
+      <Filter>src\formats\mdl</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\meshopt\meshopt.cpp">
       <Filter>src\formats\meshopt</Filter>
     </ClCompile>
@@ -644,6 +662,12 @@
     </ClCompile>
     <ClCompile Include="src\formats\vtf\vtf.cpp">
       <Filter>src\formats\vtf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\vtx\vtx.cpp">
+      <Filter>src\formats\vtx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\vvd\vvd.cpp">
+      <Filter>src\formats\vvd</Filter>
     </ClCompile>
     <ClCompile Include="src\formats\writers\writers.cpp">
       <Filter>src\formats\writers</Filter>
@@ -848,6 +872,9 @@
     <ClInclude Include="src\browser\tools\source\source.h">
       <Filter>src\browser\tools\source</Filter>
     </ClInclude>
+    <ClInclude Include="src\browser\tools\studio\studio.h">
+      <Filter>src\browser\tools\studio</Filter>
+    </ClInclude>
     <ClInclude Include="src\browser\tools\tabs\tabs.h">
       <Filter>src\browser\tools\tabs</Filter>
     </ClInclude>
@@ -941,6 +968,9 @@
     <ClInclude Include="src\formats\kv3_writer\kv3_writer.h">
       <Filter>src\formats\kv3_writer</Filter>
     </ClInclude>
+    <ClInclude Include="src\formats\mdl\mdl.h">
+      <Filter>src\formats\mdl</Filter>
+    </ClInclude>
     <ClInclude Include="src\formats\meshopt\meshopt.h">
       <Filter>src\formats\meshopt</Filter>
     </ClInclude>
@@ -997,6 +1027,12 @@
     </ClInclude>
     <ClInclude Include="src\formats\vtf\vtf.h">
       <Filter>src\formats\vtf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vtx\vtx.h">
+      <Filter>src\formats\vtx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vvd\vvd.h">
+      <Filter>src\formats\vvd</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\writers\writers.h">
       <Filter>src\formats\writers</Filter>

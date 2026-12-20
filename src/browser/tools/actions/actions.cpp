@@ -428,6 +428,14 @@ void browser::browser::assets_select ( int32_t index ) {
 
 	}
 
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".mdl" ) ) {
+
+		assets_load_studio_model ( index );
+
+		return;
+
+	}
+
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vpcf_c" ) && assets_load_particles ( index ) )
 		return;
 
