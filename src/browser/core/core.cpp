@@ -180,7 +180,14 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		int64_t index = 0;
 
 		line.next ( path, 400 );
-		line.next ( pick, 400 );
+
+		while ( line.cursor && ( *line.cursor == L' ' || *line.cursor == L'\t' ) )
+			line.cursor++;
+
+		staple::copy_text ( line.cursor ? line.cursor : L"", pick, 400 );
+
+		for ( int32_t end = staple::text_length ( pick ); end > 0 && ( pick [ end - 1 ] == L' ' || pick [ end - 1 ] == L'\r' ); end-- )
+			pick [ end - 1 ] = 0;
 
 		const wchar_t* named = owner ? owner->argument ( L"--particle-archive" ) : nullptr;
 
@@ -237,6 +244,18 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		assets_shadows = !assets_shadows;
 	else if ( staple::same_text ( word, L"saveview" ) )
 		assets_views.push ( assets_camera );
+	else if ( staple::same_text ( word, L"camera" ) ) {
+
+		assets_camera.yaw = static_cast < float > ( line.number ( ) );
+		assets_camera.pitch = static_cast < float > ( line.number ( ) );
+		float distance = static_cast < float > ( line.number ( ) );
+
+		assets_camera.distance = distance > 0.0f ? distance : assets_camera.distance;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			assets_camera.center [ k ] = static_cast < float > ( line.number ( ) );
+
+	}
 	else if ( staple::same_text ( word, L"fly" ) ) {
 
 		assets_fly = !assets_fly;

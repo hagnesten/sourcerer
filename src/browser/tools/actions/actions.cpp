@@ -475,7 +475,7 @@ void browser::browser::assets_select ( int32_t index ) {
 	if ( assets_inspect == 0 || !assets_is_resource )
 		assets_inspect = 0;
 
-	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) || formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtf" ) ) {
 
 		assets_load_texture_view ( );
 
@@ -494,6 +494,22 @@ void browser::browser::assets_select ( int32_t index ) {
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vwrld_c" ) && assets_load_map ( index ) )
 		return;
 
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".mdl" ) ) {
+
+		assets_load_studio_model ( index );
+
+		return;
+
+	}
+
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".bsp" ) ) {
+
+		assets_load_bsp_preview ( index );
+
+		return;
+
+	}
+
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vpcf_c" ) && assets_load_particles ( index ) )
 		return;
 
@@ -508,7 +524,7 @@ void browser::browser::assets_select ( int32_t index ) {
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vsndevts_c" ) && assets_load_events_view ( ) )
 		return;
 
-	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) ) {
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) || formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmt" ) ) {
 
 		assets_load_material_view ( );
 

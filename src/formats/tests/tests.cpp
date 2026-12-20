@@ -1,6 +1,7 @@
 #ifdef SOURCERER_HARNESS
 
 #include "formats/tests/tests.h"
+#include "formats/source1_tests/source1_tests.h"
 #include "formats/model/model.h"
 #include "formats/writers/writers.h"
 #include "formats/decode/decode.h"
@@ -1818,10 +1819,19 @@ int32_t formats::assets_self_test ( wchar_t* report, int32_t room ) {
 		verify ( math::abs ( placed [ 0 ] - 10.0f ) < 0.001f && math::abs ( placed [ 1 ] - 21.0f ) < 0.001f && math::abs ( placed [ 2 ] - 30.0f ) < 0.001f, L"entity angles turn +X to +Y at yaw 90" );
 
 	}
+	source1_tally source1;
+
+	source1.notes = &notes;
+	source1_self_test ( source1 );
+	passed += source1.passed;
+	failed += source1.failed;
 
 	staple::writer line;
 
 	line.add ( notes.text ( ) ).add ( L"assets: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
+
+	if ( source1.skipped )
+		line.add ( L", Counter-Strike: Source checks skipped (no game folder)" );
 
 	int32_t length = line.size ( ) < room - 1 ? line.size ( ) : room - 1;
 

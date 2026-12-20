@@ -3,6 +3,8 @@
 #include "formats/pak/pak.h"
 #include "formats/iostore/iostore.h"
 #include "formats/unity/unity.h"
+#include "formats/zip/zip.h"
+#include "formats/bsp/bsp.h"
 #include "staple/strings/strings.h"
 #include "staple/inflate/inflate.h"
 
@@ -24,6 +26,12 @@ const wchar_t* formats::format_name ( archive_format format ) {
 
 	case archive_format::UNITY_SERIALIZED:
 		return L"Unity assets file";
+
+	case archive_format::ZIP:
+		return L"Zip archive";
+
+	case archive_format::BSP:
+		return L"Source BSP map";
 
 	case archive_format::NONE:
 		break;
@@ -88,10 +96,10 @@ formats::asset_kind formats::classify_asset ( const wchar_t* path, const uint8_t
 	if ( ends_with_folded ( path, L".wav" ) || ends_with_folded ( path, L".ogg" ) || ends_with_folded ( path, L".mp3" ) || ends_with_folded ( path, L".wem" ) || ends_with_folded ( path, L".fsb" ) || ends_with_folded ( path, L".vsnd_c" ) )
 		return asset_kind::SOUND;
 
-	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) || ends_with_folded ( path, L".vmdl_c" ) || ends_with_folded ( path, L".vmesh_c" ) || ends_with_folded ( path, L".phy" ) || ends_with_folded ( path, L".vtx" ) )
+	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) || ends_with_folded ( path, L".vmdl_c" ) || ends_with_folded ( path, L".vmesh_c" ) || ends_with_folded ( path, L".phy" ) || ends_with_folded ( path, L".vtx" ) || ends_with_folded ( path, L".bsp" ) )
 		return asset_kind::MESH;
 
-	if ( ends_with_folded ( path, L".vmat_c" ) || ends_with_folded ( path, L".vcompmat_c" ) )
+	if ( ends_with_folded ( path, L".vmat_c" ) || ends_with_folded ( path, L".vcompmat_c" ) || ends_with_folded ( path, L".vmt" ) )
 		return asset_kind::MATERIAL;
 
 	if ( ends_with_folded ( path, L".vpcf_c" ) )
@@ -106,7 +114,7 @@ formats::asset_kind formats::classify_asset ( const wchar_t* path, const uint8_t
 	if ( ends_with_folded ( path, L".vxml_c" ) || ends_with_folded ( path, L".vcss_c" ) || ends_with_folded ( path, L".vjs_c" ) || ends_with_folded ( path, L".vsvg_c" ) )
 		return asset_kind::TEXT;
 
-	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".vmt" ) || ends_with_folded ( path, L".csv" ) )
+	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".csv" ) )
 		return asset_kind::TEXT;
 
 	if ( size >= 4 && head [ 0 ] == 0x89 && head [ 1 ] == 'P' && head [ 2 ] == 'N' && head [ 3 ] == 'G' )
@@ -186,6 +194,10 @@ bool formats::extract_asset ( const asset_archive& archive, int32_t index, stapl
 	case archive_format::UNITY_BUNDLE:
 	case archive_format::UNITY_SERIALIZED:
 		return extract_unity ( archive, entry, out );
+
+	case archive_format::ZIP:
+	case archive_format::BSP:
+		return extract_zip ( archive, entry, out );
 
 	case archive_format::NONE:
 		break;
@@ -366,9 +378,9 @@ const uint8_t* formats::main_bytes ( const asset_archive& archive, uint64_t& siz
 
 bool formats::is_archive_path ( const wchar_t* path ) {
 
-	const wchar_t* endings [ 6 ] = { L".vpk", L".pak", L".utoc", L".bundle", L".assets", L".unity3d" };
+	const wchar_t* endings [ 8 ] = { L".vpk", L".pak", L".utoc", L".bundle", L".assets", L".unity3d", L".bsp", L".zip" };
 
-	for ( int32_t i = 0; i < 6; i++ ) {
+	for ( int32_t i = 0; i < 8; i++ ) {
 
 		if ( ends_with_folded ( path, endings [ i ] ) )
 			return true;
@@ -420,12 +432,12 @@ bool formats::open_archive_view ( const uint8_t* data, uint64_t size, const wcha
 	out.main_view.data = data;
 	out.main_view.size = size;
 
-	if ( open_vpk ( data, size, out ) || open_pak ( data, size, out ) || open_iostore ( data, size, out ) || open_unity ( data, size, out ) ) {
+	if ( open_vpk ( data, size, out ) || open_pak ( data, size, out ) || open_iostore ( data, size, out ) || open_unity ( data, size, out ) || open_bsp_archive ( data, size, name, out ) || open_zip ( data, size, 0, out ) ) {
 
 		for ( asset_entry& entry : out.entries )
 			entry.kind = classify_asset ( entry.path.get ( ), nullptr, 0 );
 
-		if ( out.format != archive_format::IOSTORE && out.format != archive_format::VPK )
+		if ( out.format != archive_format::IOSTORE && out.format != archive_format::VPK && out.format != archive_format::BSP )
 			classify_entries ( out );
 
 		return true;
@@ -453,9 +465,9 @@ bool formats::open_archive ( const uint8_t* data, uint64_t size, const wchar_t* 
 	for ( uint64_t i = 0; i < size; i++ )
 		out.data.push ( data [ i ] );
 
-	if ( open_vpk ( out.data.data ( ), size, out ) || open_pak ( out.data.data ( ), size, out ) || open_iostore ( out.data.data ( ), size, out ) || open_unity ( out.data.data ( ), size, out ) ) {
+	if ( open_vpk ( out.data.data ( ), size, out ) || open_pak ( out.data.data ( ), size, out ) || open_iostore ( out.data.data ( ), size, out ) || open_unity ( out.data.data ( ), size, out ) || open_bsp_archive ( out.data.data ( ), size, name, out ) || open_zip ( out.data.data ( ), size, 0, out ) ) {
 
-		if ( out.format != archive_format::IOSTORE )
+		if ( out.format != archive_format::IOSTORE && out.format != archive_format::BSP )
 			classify_entries ( out );
 
 		return true;

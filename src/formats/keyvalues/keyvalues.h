@@ -26,9 +26,9 @@ namespace formats {
 
 	};
 
-	bool kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, staple::list < wchar_t >& out, bool& quoted );
+	bool kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, staple::list < wchar_t >& out, bool& quoted, bool escapes = true );
 
-	bool parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out );
+	bool parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out, bool escapes = true );
 
 	int32_t kv_find ( const kv_tree& tree, int32_t node, const wchar_t* key );
 

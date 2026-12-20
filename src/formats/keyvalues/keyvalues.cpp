@@ -1,7 +1,7 @@
 #include "formats/keyvalues/keyvalues.h"
 #include "staple/strings/strings.h"
 
-bool formats::kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, staple::list < wchar_t >& out, bool& quoted ) {
+bool formats::kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, staple::list < wchar_t >& out, bool& quoted, bool escapes ) {
 
 	out.clear ( );
 	quoted = false;
@@ -55,7 +55,7 @@ bool formats::kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, stapl
 
 		while ( at < size && data [ at ] != '"' ) {
 
-			if ( data [ at ] == '\\' && at + 1 < size ) {
+			if ( escapes && data [ at ] == '\\' && at + 1 < size ) {
 
 				uint8_t e = data [ at + 1 ];
 
@@ -117,7 +117,7 @@ bool formats::kv_token ( const uint8_t* data, uint64_t size, uint64_t& at, stapl
 
 }
 
-bool formats::parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out ) {
+bool formats::parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out, bool escapes ) {
 
 	out = kv_tree ( );
 
@@ -151,7 +151,7 @@ bool formats::parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out
 
 	};
 
-	while ( kv_token ( data, size, at, token, quoted ) ) {
+	while ( kv_token ( data, size, at, token, quoted, escapes ) ) {
 
 		if ( !quoted && token [ 0 ] == L'}' ) {
 
@@ -169,10 +169,10 @@ bool formats::parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out
 		if ( !quoted && token [ 0 ] == L'{' )
 			continue;
 
-		if ( !kv_token ( data, size, at, value, quoted ) )
+		if ( !kv_token ( data, size, at, value, quoted, escapes ) )
 			break;
 
-		if ( !quoted && value [ 0 ] == L'[' && !kv_token ( data, size, at, value, quoted ) )
+		if ( !quoted && value [ 0 ] == L'[' && !kv_token ( data, size, at, value, quoted, escapes ) )
 			break;
 
 		int32_t index = out.nodes.count ( );
@@ -202,7 +202,7 @@ bool formats::parse_keyvalues ( const uint8_t* data, uint64_t size, kv_tree& out
 		staple::list < wchar_t > next;
 		bool next_quoted = false;
 
-		if ( kv_token ( data, size, peek, next, next_quoted ) && !next_quoted && next [ 0 ] == L'[' )
+		if ( kv_token ( data, size, peek, next, next_quoted, escapes ) && !next_quoted && next [ 0 ] == L'[' )
 			at = peek;
 
 	}

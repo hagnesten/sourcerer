@@ -14,6 +14,9 @@
 #include "formats/source2/source2.h"
 #include "formats/resource/resource.h"
 #include "formats/texture/texture.h"
+#include "formats/vtf/vtf.h"
+#include "formats/vmt/vmt.h"
+#include "formats/mdl/mdl.h"
 #include "formats/items/items.h"
 #include "formats/anim/anim.h"
 #include "formats/vmat/vmat.h"
@@ -193,6 +196,8 @@ namespace browser {
 
 		void assets_load_material_view ( );
 
+		void assets_material_preview ( const formats::vmt_material& vmt );
+
 		void assets_load_texture_view ( );
 
 		void assets_picture_texture ( const decoders::picture& picture );
@@ -202,6 +207,18 @@ namespace browser {
 		void assets_texture_display ( );
 
 		void assets_export_texture ( );
+
+		int32_t assets_tex_mips ( ) const;
+
+		int32_t assets_tex_level_width ( int32_t mip ) const;
+
+		int32_t assets_tex_level_height ( int32_t mip ) const;
+
+		int32_t assets_tex_surfaces ( ) const;
+
+		void assets_tex_surface_label ( staple::writer& out ) const;
+
+		void assets_tex_describe ( staple::writer& out ) const;
 
 		void assets_load_sound_view ( );
 
@@ -348,6 +365,11 @@ namespace browser {
 		void assets_map_open_picked ( );
 
 		void draw_map_bar ( math::rect bar, float x, float right );
+		void assets_load_studio_model ( int32_t index );
+
+		void assets_load_bsp_preview ( int32_t index );
+
+		void assets_resolve_studio ( formats::model_mesh& mesh, const formats::studio_info& info );
 
 		bool assets_load_texture ( const wchar_t* material );
 
@@ -360,6 +382,8 @@ namespace browser {
 		bool assets_read_material ( const wchar_t* material, model_texture& out );
 
 		bool assets_read_map ( const wchar_t* texture, model_map& out );
+
+		bool assets_read_vtf_map ( const wchar_t* texture, model_map& out );
 
 		bool assets_texture_png ( const wchar_t* texture, int32_t kind, staple::list < uint8_t >& png );
 
@@ -501,6 +525,7 @@ namespace browser {
 		float assets_zoom = 1.0f;
 		math::vec2 assets_grab;
 		formats::model_mesh assets_model;
+		formats::studio_info assets_studio;
 		bool assets_has_model = false;
 		int32_t assets_model_revision = 0;
 		int32_t assets_model_uploaded = -1;
@@ -526,6 +551,8 @@ namespace browser {
 		formats::vtex_layout assets_vtex;
 		bool assets_is_texture = false;
 		bool assets_tex_vtex = false;
+		bool assets_tex_vtf = false;
+		formats::vtf_layout assets_vtf;
 		int32_t assets_tex_mip = 0;
 		int32_t assets_tex_surface = 0;
 		uint32_t assets_tex_channels = 7;

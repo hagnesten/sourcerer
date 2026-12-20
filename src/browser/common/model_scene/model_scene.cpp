@@ -38,6 +38,9 @@ bool stage::read_material ( texture_source& source, const wchar_t* material, mod
 	if ( !material || !*material )
 		return false;
 
+	if ( staple::ends_with_folded ( material, L".vmt" ) )
+		return read_vmt_material ( source, material, out );
+
 	staple::list < uint8_t > bytes;
 	staple::text texture;
 
@@ -95,6 +98,66 @@ bool stage::read_material ( texture_source& source, const wchar_t* material, mod
 	out.width = color.width;
 	out.height = color.height;
 	out.format = color.format;
+
+	return true;
+
+}
+
+bool stage::load_vmt ( texture_source& source, const wchar_t* path, formats::vmt_material& out ) {
+
+	staple::list < uint8_t > bytes;
+
+	if ( !source.read_bytes ( path, bytes ) || !formats::parse_vmt ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), out ) )
+		return false;
+
+	for ( int32_t depth = 0; out.patch && depth < formats::vmt_patch_depth; depth++ ) {
+
+		formats::vmt_material base;
+		staple::text include;
+
+		formats::vmt_file_path ( out.include.get ( ), L"materials/", L".vmt", include );
+		bytes.clear ( );
+
+		if ( !source.read_bytes ( include.get ( ), bytes ) || !formats::parse_vmt ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), base ) )
+			return true;
+
+		formats::vmt_apply_patch ( base, out );
+		out = staple::move ( base );
+
+	}
+
+	return true;
+
+}
+
+bool stage::read_vmt_material ( texture_source& source, const wchar_t* material, model_texture& out ) {
+
+	formats::vmt_material vmt;
+	staple::text color;
+	staple::text normal;
+
+	if ( !load_vmt ( source, material, vmt ) )
+		return false;
+
+	if ( formats::vmt_texture ( vmt, L"$bumpmap", normal ) || formats::vmt_texture ( vmt, L"$normalmap", normal ) ) {
+
+		if ( source.read_map ( normal.get ( ), out.maps [ 0 ] ) )
+			out.flags |= link::scene_flag_normal;
+
+	}
+
+	if ( formats::vmt_flag ( vmt, L"$alphatest" ) )
+		out.flags |= link::scene_flag_alpha_test;
+
+	model_map base;
+
+	if ( !formats::vmt_texture ( vmt, L"$basetexture", color ) || !source.read_map ( color.get ( ), base ) )
+		return false;
+
+	out.pixels = staple::move ( base.pixels );
+	out.width = base.width;
+	out.height = base.height;
+	out.format = base.format;
 
 	return true;
 
