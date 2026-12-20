@@ -5,6 +5,7 @@ cbuffer scene : register ( b0 ) {
 	float4 eye;
 	float4 options;
 	row_major float4x4 shadow_projection;
+	float4 floor_tint;
 
 };
 
@@ -24,6 +25,7 @@ static const int FLAG_HEMI = 8;
 static const int FLAG_TWO_CHANNEL = 16;
 static const int FLAG_ROUGH_ONLY = 32;
 static const int FLAG_ALPHA_TEST = 64;
+static const int FLAG_GROUND = 256;
 
 static const float PI = 3.14159265;
 
@@ -155,6 +157,18 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 
 	int mode = ( int ) ( options.z + 0.5 );
 	int flags = ( int ) ( options.w + 0.5 );
+
+	if ( flags & FLAG_GROUND ) {
+
+		float reach = saturate ( 1.0 - dot ( input.uv, input.uv ) );
+		float dark = ( 1.0 - shadow_term ( input.shadow ) ) * 0.5 * reach;
+
+		if ( eye.w < 0.5 )
+			return float4 ( 0.0, 0.0, 0.0, dark );
+
+		return float4 ( floor_tint.rgb * ( 1.0 - dark ), 1.0 );
+
+	}
 
 	if ( mode == MODE_OVERDRAW )
 		return float4 ( 0.09, 0.055, 0.02, 1.0 );

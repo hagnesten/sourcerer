@@ -328,6 +328,8 @@ namespace link {
 
 		virtual void scene_shadow_bounds ( const float* center, float radius, bool enabled ) = 0;
 
+		virtual void scene_stage ( bool floor, const float* center, float half, optics::color tint, bool transparent ) = 0;
+
 		virtual void scene_show_mesh ( bool shown ) = 0;
 
 		virtual bool particle_texture ( int32_t slot, const uint8_t* data, int32_t width, int32_t height, int32_t format ) = 0;

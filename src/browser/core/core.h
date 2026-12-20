@@ -330,6 +330,15 @@ namespace browser {
 		void assets_map_read_sky ( );
 
 		void assets_map_visible ( formats::model_mesh& out );
+
+		void assets_save_shot ( bool staged, const float* floor_center, float floor_half, optics::color background );
+
+		void draw_showroom_panel ( float left, float right, float& y );
+
+		bool assets_stage_on = false;
+		bool assets_shot_clear = true;
+		bool assets_shot_wanted = false;
+		int32_t assets_shot_size = 0;
 		math::vec2 assets_view_press;
 		bool assets_view_moved = false;
 		formats::material_info assets_material;

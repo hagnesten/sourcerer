@@ -101,6 +101,8 @@ namespace frame {
 
 		void scene_shadow_bounds ( const float* center, float radius, bool enabled ) override;
 
+		void scene_stage ( bool floor, const float* center, float half, optics::color tint, bool transparent ) override;
+
 		void scene_show_mesh ( bool shown_mesh ) override;
 
 		bool particle_texture ( int32_t slot, const uint8_t* data, int32_t width, int32_t height, int32_t format ) override;

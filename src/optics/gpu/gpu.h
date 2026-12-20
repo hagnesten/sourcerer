@@ -64,6 +64,8 @@ namespace optics {
 
 	constexpr int32_t scene_flag_alpha_test = 64;
 
+	constexpr int32_t scene_flag_ground = 256;
+
 	constexpr uint32_t scene_msaa_samples = 4;
 
 	constexpr int32_t scene_shadow_size = 2048;
@@ -165,6 +167,8 @@ namespace optics {
 		void scene_material_flags ( int32_t material, int32_t flags );
 
 		void scene_shadow_bounds ( const float* center, float radius, bool enabled );
+
+		void scene_stage ( bool floor, const float* center, float half, color tint, bool transparent );
 
 		bool particle_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format );
 
@@ -287,6 +291,11 @@ namespace optics {
 		ID3D11RasterizerState* scene_shadow_raster = nullptr;
 		bool scene_shadows = true;
 		bool scene_mesh_shown = true;
+		ID3D11Buffer* scene_floor_buffer = nullptr;
+		bool scene_floor_shown = false;
+		bool scene_floor_clear = false;
+		float scene_floor [ 4 ] = { };
+		float scene_floor_tint [ 4 ] = { };
 		ID3D11Texture2D* particle_colors [ particle_texture_slots ] = { };
 		ID3D11ShaderResourceView* particle_views [ particle_texture_slots ] = { };
 		ID3D11Buffer* particle_buffer = nullptr;
@@ -345,6 +354,7 @@ namespace optics {
 		float eye [ 4 ];
 		float options [ 4 ];
 		float shadow [ 16 ];
+		float floor [ 4 ];
 
 	};
 

@@ -63,6 +63,8 @@ namespace icons {
 	constexpr uint32_t TAP = 0xE9D9;
 	constexpr uint32_t FOLDER = 0xE8B7;
 	constexpr uint32_t PICTURE = 0xEB9F;
+
+	constexpr uint32_t CAMERA = 0xE722;
 	constexpr uint32_t VOLUME = 0xE767;
 	constexpr uint32_t FULL_SCREEN = 0xE740;
 	constexpr uint32_t BACK_TO_WINDOW = 0xE73F;

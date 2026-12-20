@@ -3,6 +3,7 @@
 #include "formats/tests/tests.h"
 #include "machine/keys/keys.h"
 #include "staple/files/files.h"
+#include "browser/tools/showroom/showroom.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/utility/utility.h"
@@ -525,7 +526,21 @@ void browser::browser::render_scene ( ) {
 	}
 
 	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
-	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, assets_is_map && assets_map_has_sky ? assets_map_sky : ink ( tone::SUNKEN ) );
+
+	optics::color background = assets_is_map && assets_map_has_sky ? assets_map_sky : ink ( tone::SUNKEN );
+	float floor_center [ 3 ] = { ( assets_model.low [ 0 ] + assets_model.high [ 0 ] ) * 0.5f, assets_model.low [ 1 ] - 0.01f, ( assets_model.low [ 2 ] + assets_model.high [ 2 ] ) * 0.5f };
+	float reach = staple::max ( assets_model.high [ 0 ] - assets_model.low [ 0 ], assets_model.high [ 2 ] - assets_model.low [ 2 ] );
+	bool staged = assets_stage_on && !assets_is_map;
+
+	if ( assets_shot_wanted ) {
+
+		assets_shot_wanted = false;
+		assets_save_shot ( staged, floor_center, reach * showroom_floor_reach, background );
+
+	}
+
+	gpu->scene_stage ( staged, floor_center, reach * showroom_floor_reach, background, false );
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, background );
 
 }
 

@@ -628,6 +628,7 @@ void optics::gpu::shutdown ( ) {
 	drop ( scene_depth );
 	scene_forget_textures ( );
 	drop ( scene_line_buffer );
+	drop ( scene_floor_buffer );
 	drop ( scene_overlay_state );
 	scene_line_count = 0;
 	drop ( scene_vertices );
@@ -1018,6 +1019,60 @@ void optics::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 	if ( material >= 0 && material < scene_material_slots )
 		scene_flags [ material ] = flags;
+
+}
+
+void optics::gpu::scene_stage ( bool floor, const float* center, float half, color tint, bool transparent ) {
+
+	scene_floor_shown = floor && center && half > 0.0f;
+	scene_floor_clear = transparent;
+	scene_floor_tint [ 0 ] = tint.r;
+	scene_floor_tint [ 1 ] = tint.g;
+	scene_floor_tint [ 2 ] = tint.b;
+	scene_floor_tint [ 3 ] = tint.a;
+
+	if ( !scene_floor_shown )
+		return;
+
+	bool moved = scene_floor [ 0 ] != center [ 0 ] || scene_floor [ 1 ] != center [ 1 ] || scene_floor [ 2 ] != center [ 2 ] || scene_floor [ 3 ] != half;
+
+	scene_floor [ 0 ] = center [ 0 ];
+	scene_floor [ 1 ] = center [ 1 ];
+	scene_floor [ 2 ] = center [ 2 ];
+	scene_floor [ 3 ] = half;
+
+	if ( scene_floor_buffer && !moved )
+		return;
+
+	drop ( scene_floor_buffer );
+
+	if ( !device )
+		return;
+
+	float corners [ 6 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+	float vertices [ 6 * 8 ] = { };
+
+	for ( int32_t v = 0; v < 6; v++ ) {
+
+		float* out = vertices + v * 8;
+
+		out [ 0 ] = center [ 0 ] + corners [ v ] [ 0 ] * half;
+		out [ 1 ] = center [ 1 ];
+		out [ 2 ] = center [ 2 ] + corners [ v ] [ 1 ] * half;
+		out [ 4 ] = 1.0f;
+		out [ 6 ] = corners [ v ] [ 0 ];
+		out [ 7 ] = corners [ v ] [ 1 ];
+
+	}
+
+	D3D11_BUFFER_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.ByteWidth = sizeof ( vertices );
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	initial.pSysMem = vertices;
+	device->CreateBuffer ( &desc, &initial, &scene_floor_buffer );
 
 }
 
@@ -1456,8 +1511,11 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 
 		}
 
+		for ( int32_t i = 0; i < 4; i++ )
+			constants->floor [ i ] = scene_floor_tint [ i ];
+
 		constants->light [ 3 ] = shadowed ? 1.0f : 0.0f;
-		constants->eye [ 3 ] = 1.0f;
+		constants->eye [ 3 ] = scene_floor_clear ? 0.0f : 1.0f;
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
 		constants->options [ 1 ] = unlit ? 1.0f : 0.0f;
 		constants->options [ 2 ] = static_cast < float > ( scene_render_mode );
@@ -1468,7 +1526,7 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	};
 
-	float clear [ 4 ] = { background.r, background.g, background.b, 1.0f };
+	float clear [ 4 ] = { background.r, background.g, background.b, background.a };
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, static_cast < float > ( target_width ), static_cast < float > ( target_height ), 0.0f, 1.0f };
 	UINT stride = 8 * sizeof ( float );
 	UINT offset = 0;
@@ -1596,6 +1654,15 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 			continue;
 
 		context->DrawIndexed ( static_cast < UINT > ( count ), static_cast < UINT > ( first ), 0 );
+
+	}
+
+	if ( scene_floor_shown && scene_floor_buffer && set_constants ( false, false, scene_flag_ground ) ) {
+
+		context->IASetVertexBuffers ( 0, 1, &scene_floor_buffer, &stride, &offset );
+		bind_material ( -1 );
+		context->Draw ( 6, 0 );
+		context->IASetVertexBuffers ( 0, 1, &scene_vertices, &stride, &offset );
 
 	}
 
@@ -2413,7 +2480,7 @@ bool optics::gpu::scene_read ( staple::list < uint8_t >& bgra, int32_t& read_wid
 		uint8_t* out = bgra.data ( ) + static_cast < size_t > ( y ) * static_cast < size_t > ( read_width ) * 4;
 
 		for ( int32_t x = 0; x < read_width * 4; x++ )
-			out [ x ] = ( x & 3 ) == 3 ? 255 : row [ x ];
+			out [ x ] = row [ x ];
 
 	}
 

@@ -291,6 +291,13 @@ void frame::bridge::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void frame::bridge::scene_stage ( bool floor, const float* center, float half, optics::color tint, bool transparent ) {
+
+	if ( owner.gpu )
+		owner.gpu->scene_stage ( floor, center, half, tint, transparent );
+
+}
+
 void frame::bridge::scene_shadow_bounds ( const float* center, float radius, bool enabled ) {
 
 	if ( owner.gpu )

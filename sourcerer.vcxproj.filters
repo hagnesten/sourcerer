@@ -454,6 +454,12 @@
     <Filter Include="src\browser\views\map">
       <UniqueIdentifier>{A2881C0D-AFDC-4958-81EB-CA4DD0D33784}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\showroom">
+      <UniqueIdentifier>{724B3A8D-59AB-465D-BFAB-19CFBAC33BDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\showroom">
+      <UniqueIdentifier>{8D285392-4A52-4EB7-8845-6FB90AE05686}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -809,6 +815,12 @@
     </ClCompile>
     <ClCompile Include="src\browser\views\map\map.cpp">
       <Filter>src\browser\views\map</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\showroom\showroom.cpp">
+      <Filter>src\browser\tools\showroom</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\showroom\showroom.cpp">
+      <Filter>src\browser\views\showroom</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1210,6 +1222,12 @@
     </ClInclude>
     <ClInclude Include="src\browser\views\map\map.h">
       <Filter>src\browser\views\map</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\showroom\showroom.h">
+      <Filter>src\browser\tools\showroom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\showroom\showroom.h">
+      <Filter>src\browser\views\showroom</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
