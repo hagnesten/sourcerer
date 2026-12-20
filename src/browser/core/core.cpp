@@ -982,7 +982,7 @@ void browser::browser::render_scene ( ) {
 
 		}
 
-		gpu->scene_material_flags ( link::scene_material_slots - 1, source ? source->flags : 0 );
+		gpu->scene_material_flags ( link::scene_material_slots - 1, ( source ? source->flags : 0 ) | ( assets_sticker_fx ? link::scene_flag_sticker_effects : 0 ) );
 		assets_skin_uploaded = assets_skin_revision;
 
 	}

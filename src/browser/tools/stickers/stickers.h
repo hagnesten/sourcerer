@@ -26,6 +26,24 @@ namespace browser {
 
 	};
 
+	constexpr int32_t sticker_effect_none = 0;
+
+	constexpr int32_t sticker_effect_holo = 1;
+
+	constexpr int32_t sticker_effect_foil = 2;
+
+	constexpr float sticker_effect_split = 0.5f;
+
+	constexpr float sticker_effect_span = 0.45f;
+
+	struct sticker_look {
+
+		staple::writer color;
+		staple::writer mask;
+		int32_t effect = sticker_effect_none;
+
+	};
+
 	struct sticker_frame {
 
 		float center [ 2 ] = { };
@@ -44,5 +62,7 @@ namespace browser {
 	void sticker_material_path ( const wchar_t* material, staple::writer& out );
 
 	bool sticker_texture ( const uint8_t* data, uint64_t size, staple::writer& out );
+
+	bool sticker_read_look ( const uint8_t* data, uint64_t size, sticker_look& out );
 
 }

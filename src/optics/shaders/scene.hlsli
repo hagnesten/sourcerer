@@ -26,6 +26,9 @@ static const int FLAG_TWO_CHANNEL = 16;
 static const int FLAG_ROUGH_ONLY = 32;
 static const int FLAG_ALPHA_TEST = 64;
 static const int FLAG_GROUND = 256;
+static const int FLAG_STICKER_EFFECTS = 512;
+static const float STICKER_EFFECT_SPLIT = 0.5;
+static const float STICKER_EFFECT_SPAN = 0.45;
 
 static const float PI = 3.14159265;
 
@@ -212,6 +215,27 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 
 	if ( textured && ( flags & FLAG_OCCLUSION ) )
 		occlusion = occlusion_texture.Sample ( wrap_sampler, input.uv ).r;
+
+	if ( textured && ( flags & FLAG_STICKER_EFFECTS ) && base.a < 0.99 ) {
+
+		bool holo = base.a < STICKER_EFFECT_SPLIT;
+		float start = holo ? 0.0 : STICKER_EFFECT_SPLIT + 0.05;
+		float strength = saturate ( 1.0 - ( base.a - start ) / STICKER_EFFECT_SPAN );
+		float3 toward = normalize ( eye.xyz - input.world );
+
+		if ( holo ) {
+
+			float hue = frac ( dot ( n, toward ) * 2.5 + dot ( input.world, float3 ( 0.11, 0.07, 0.05 ) ) );
+			float3 rainbow = saturate ( abs ( frac ( hue + float3 ( 0.0, 2.0 / 3.0, 1.0 / 3.0 ) ) * 6.0 - 3.0 ) - 1.0 );
+
+			base.rgb = lerp ( base.rgb, saturate ( base.rgb * ( 0.45 + rainbow * 1.1 ) ), strength );
+
+		}
+
+		metalness = lerp ( metalness, holo ? 0.7 : 1.0, strength );
+		roughness = lerp ( roughness, holo ? 0.22 : 0.16, strength );
+
+	}
 
 	if ( mode == MODE_ROUGHNESS )
 		return float4 ( roughness.xxx, 1.0 );

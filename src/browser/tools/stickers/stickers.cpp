@@ -38,6 +38,48 @@ bool browser::sticker_texture ( const uint8_t* data, uint64_t size, staple::writ
 
 }
 
+bool browser::sticker_read_look ( const uint8_t* data, uint64_t size, sticker_look& out ) {
+
+	formats::material_info info;
+
+	out.color.clear ( );
+	out.mask.clear ( );
+	out.effect = sticker_effect_none;
+
+	if ( !formats::read_material ( data, size, info ) )
+		return false;
+
+	bool holo = false;
+	bool foil = false;
+
+	for ( const formats::material_param& param : info.params ) {
+
+		const wchar_t* name = param.name.get ( );
+		bool on = param.kind == formats::material_param_int && staple::same_text ( param.value.get ( ), L"1" );
+
+		if ( staple::same_text ( name, L"g_bHolographicSticker0" ) )
+			holo = on;
+		else if ( staple::same_text ( name, L"g_bMetallicSticker0" ) || staple::same_text ( name, L"g_bGlitterSticker0" ) )
+			foil = foil || on;
+		else if ( param.kind == formats::material_param_texture && !param.value.empty ( ) && ( staple::same_text ( name, L"g_tSticker0" ) || ( staple::same_text ( name, L"g_tSfxMaskSticker0" ) && !staple::contains_folded ( param.value.get ( ), L"materials/default/" ) ) ) ) {
+
+			staple::writer& target = staple::same_text ( name, L"g_tSticker0" ) ? out.color : out.mask;
+
+			target.add ( param.value.get ( ) );
+
+			if ( !staple::ends_with_folded ( param.value.get ( ), L"_c" ) )
+				target.add ( L"_c" );
+
+		}
+
+	}
+
+	out.effect = holo ? sticker_effect_holo : ( foil ? sticker_effect_foil : sticker_effect_none );
+
+	return out.color.size ( ) > 0;
+
+}
+
 void browser::sticker_sample ( const sticker_image& image, float u, float v, float* out ) {
 
 	float x = u * static_cast < float > ( image.width ) - 0.5f;
@@ -89,7 +131,7 @@ bool browser::sticker_lookup ( const sticker_frame& frame, float u, float v, flo
 
 }
 
-void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image, float wear ) {
+void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, const sticker_image& image, float wear, const sticker_image* mask, int32_t effect ) {
 
 	const staple::list < float >& projection = assets_model.uv_sets [ 0 ];
 	int32_t width = assets_skin_info.width;
@@ -179,6 +221,25 @@ void browser::browser::assets_bake_sticker ( const stage::sticker_slot& slot, co
 					for ( int32_t c = 0; c < 3; c++ )
 						to [ c ] = static_cast < uint8_t > ( color [ c ] * alpha + static_cast < float > ( to [ c ] ) * ( 1.0f - alpha ) + 0.5f );
 
+					if ( effect == sticker_effect_none )
+						continue;
+
+					float strength = alpha;
+
+					if ( mask && mask->width > 0 ) {
+
+						float masked [ 4 ];
+
+						sticker_sample ( *mask, place [ 0 ], place [ 1 ], masked );
+						strength *= masked [ 0 ] / 255.0f;
+
+					}
+
+					float base = effect == sticker_effect_holo ? 0.0f : sticker_effect_split + 0.05f;
+					uint8_t coded = static_cast < uint8_t > ( ( base + sticker_effect_span * ( 1.0f - strength ) ) * 255.0f + 0.5f );
+
+					to [ 3 ] = staple::min ( to [ 3 ], coded );
+
 				}
 
 			}
@@ -259,6 +320,8 @@ void browser::browser::assets_apply_stickers ( ) {
 	bool any = assets_stickers_used ( );
 	bool skinned = assets_skin >= 0 && assets_skin < assets_skins.count ( );
 
+	assets_sticker_fx = false;
+
 	if ( !skinned ) {
 
 		assets_skin_pixels.clear ( );
@@ -304,6 +367,8 @@ void browser::browser::assets_apply_stickers ( ) {
 	if ( assets_skin_info.format != 9 || assets_skin_pixels.empty ( ) )
 		return;
 
+	bool fx = false;
+
 	for ( int32_t s = 0; s < assets_sticker_slots.count ( ) && s < assets_sticker_choice.count ( ); s++ ) {
 
 		int32_t choice = assets_sticker_choice [ static_cast < size_t > ( s ) ];
@@ -313,18 +378,31 @@ void browser::browser::assets_apply_stickers ( ) {
 
 		staple::writer path;
 		staple::list < uint8_t > bytes;
-		staple::writer color;
+		sticker_look look;
 		sticker_image image;
+		sticker_image mask;
 
 		sticker_material_path ( assets_catalog.stickers [ static_cast < size_t > ( choice ) ].material.get ( ), path );
 
-		if ( !assets_read_any ( path.text ( ), bytes ) || !sticker_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), color ) || !assets_texture_bgra ( color.text ( ), sticker_texture_limit, image.pixels, image.width, image.height ) )
+		if ( !assets_read_any ( path.text ( ), bytes ) || !sticker_read_look ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), look ) || !assets_texture_bgra ( look.color.text ( ), sticker_texture_limit, image.pixels, image.width, image.height ) )
 			continue;
 
-		assets_bake_sticker ( assets_sticker_slots [ static_cast < size_t > ( s ) ], image, s < assets_sticker_wear.count ( ) ? assets_sticker_wear [ static_cast < size_t > ( s ) ] : 0.0f );
+		if ( look.effect != sticker_effect_none && !fx ) {
+
+			fx = true;
+
+			for ( int32_t i = 3; i < assets_skin_pixels.count ( ); i += 4 )
+				assets_skin_pixels [ static_cast < size_t > ( i ) ] = 255;
+
+		}
+
+		bool masked = look.effect != sticker_effect_none && look.mask.size ( ) && assets_texture_bgra ( look.mask.text ( ), sticker_texture_limit, mask.pixels, mask.width, mask.height );
+
+		assets_bake_sticker ( assets_sticker_slots [ static_cast < size_t > ( s ) ], image, s < assets_sticker_wear.count ( ) ? assets_sticker_wear [ static_cast < size_t > ( s ) ] : 0.0f, masked ? &mask : nullptr, look.effect );
 
 	}
 
+	assets_sticker_fx = fx;
 	assets_skin_revision++;
 
 }

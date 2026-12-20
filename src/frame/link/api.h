@@ -31,6 +31,8 @@ namespace link {
 
 	constexpr int32_t scene_flag_additive = 128;
 
+	constexpr int32_t scene_flag_sticker_effects = 512;
+
 	enum class tone : int32_t {
 
 		BASE,
