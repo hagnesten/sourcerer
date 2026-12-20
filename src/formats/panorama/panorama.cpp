@@ -45,6 +45,21 @@ void formats::append_utf8 ( const uint8_t* data, uint64_t size, staple::list < w
 	if ( size >= 3 && data [ 0 ] == 0xEF && data [ 1 ] == 0xBB && data [ 2 ] == 0xBF )
 		i = 3;
 
+	if ( size >= 2 && data [ 0 ] == 0xFF && data [ 1 ] == 0xFE ) {
+
+		for ( i = 2; i + 1 < size && out.count ( ) < source_text_limit; i += 2 ) {
+
+			uint32_t unit = static_cast < uint32_t > ( data [ i ] ) | ( static_cast < uint32_t > ( data [ i + 1 ] ) << 8 );
+
+			if ( unit != 0 && unit != '\r' )
+				out.push ( static_cast < wchar_t > ( unit ) );
+
+		}
+
+		return;
+
+	}
+
 	while ( i < size && out.count ( ) < source_text_limit ) {
 
 		uint32_t lead = data [ i ];
