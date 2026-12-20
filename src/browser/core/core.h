@@ -578,6 +578,22 @@ namespace browser {
 		int32_t assets_sticker_slot = 0;
 		link::field assets_sticker_field;
 		uint32_t assets_sticker_field_revision = 0xFFFFFFFFu;
+
+		bool assets_charm_point ( float* point, int32_t& bone );
+
+		void assets_attach_charm ( );
+
+		void draw_charms_panel ( float left, float right, float& y );
+
+		void assets_find_charms ( );
+
+		int32_t assets_charm_choice = -1;
+		int32_t assets_charm_vertex_start = -1;
+		int32_t assets_charm_index_start = -1;
+		int32_t assets_charm_part_start = -1;
+		staple::list < int32_t > assets_charm_matches;
+		link::field assets_charm_field;
+		uint32_t assets_charm_field_revision = 0xFFFFFFFFu;
 		staple::text assets_weapon_folder;
 		staple::text assets_markup_problem;
 		bool assets_stage_on = false;
@@ -653,6 +669,7 @@ namespace browser {
 		link::field assets_skin_field;
 		uint32_t assets_skin_field_revision = 0;
 		optics::orbit_camera assets_camera;
+		optics::orbit_camera assets_framed_camera;
 		link::scene_view assets_render_mode = link::scene_view::LIT;
 		bool assets_fly = false;
 		bool assets_shadows = true;

@@ -562,6 +562,12 @@
     <Filter Include="src\browser\views\stickers">
       <UniqueIdentifier>{9C040CAC-8D60-4687-B20D-1CCA1A0175EC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\charms">
+      <UniqueIdentifier>{8B227D92-E76B-4762-8D77-A2EBE26CDB59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\charms">
+      <UniqueIdentifier>{F4805DCD-5F96-458B-A4B9-A51A5A78CFEF}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -1025,6 +1031,12 @@
     </ClCompile>
     <ClCompile Include="src\browser\views\stickers\stickers.cpp">
       <Filter>src\browser\views\stickers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\charms\charms.cpp">
+      <Filter>src\browser\tools\charms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\charms\charms.cpp">
+      <Filter>src\browser\views\charms</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1534,6 +1546,12 @@
     </ClInclude>
     <ClInclude Include="src\browser\views\stickers\stickers.h">
       <Filter>src\browser\views\stickers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\charms\charms.h">
+      <Filter>src\browser\tools\charms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\charms\charms.h">
+      <Filter>src\browser\views\charms</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -43,6 +43,8 @@ void browser::browser::assets_frame_model ( ) {
 		if ( assets_is_map )
 			assets_camera.pitch = 0.75f;
 
+		assets_framed_camera = assets_camera;
+
 		return;
 
 	}
@@ -58,6 +60,7 @@ void browser::browser::assets_frame_model ( ) {
 
 	stage::frame_model ( area, assets_view_aspect, assets_camera );
 	assets_camera.pitch = 0.75f;
+	assets_framed_camera = assets_camera;
 
 }
 
@@ -526,6 +529,9 @@ void browser::browser::assets_load_model ( int32_t index ) {
 	}
 
 	assets_model.keep_uv_sets = true;
+	assets_charm_part_start = -1;
+	assets_charm_index_start = -1;
+	assets_charm_vertex_start = -1;
 	assets_has_model = formats::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
 	assets_model_revision++;
 	assets_skins.clear ( );
@@ -610,5 +616,8 @@ void browser::browser::assets_load_model ( int32_t index ) {
 	assets_sticker_choice.fill ( static_cast < size_t > ( assets_sticker_slots.count ( ) ), -1 );
 	assets_sticker_slot = 0;
 	assets_pick_skin ( -1 );
+
+	if ( assets_charm_choice >= 0 )
+		assets_attach_charm ( );
 
 }

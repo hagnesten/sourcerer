@@ -58,6 +58,15 @@ namespace formats {
 
 	};
 
+	struct model_attachment {
+
+		staple::text name;
+		staple::text bone;
+		float offset [ 3 ] = { };
+		float rotation [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	};
+
 	struct material_group {
 
 		staple::text name;
@@ -75,6 +84,7 @@ namespace formats {
 		staple::list < staple::text > mesh_groups;
 		staple::list < material_group > material_groups;
 		staple::list < model_bone > bones;
+		staple::list < model_attachment > attachments;
 		uint64_t default_groups = ~0ull;
 		int32_t lod_count = 1;
 		bool skinned = false;

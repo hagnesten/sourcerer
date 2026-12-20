@@ -186,6 +186,8 @@
     <ClCompile Include="src\browser\common\markup\markup.cpp" />
     <ClCompile Include="src\browser\tools\stickers\stickers.cpp" />
     <ClCompile Include="src\browser\views\stickers\stickers.cpp" />
+    <ClCompile Include="src\browser\tools\charms\charms.cpp" />
+    <ClCompile Include="src\browser\views\charms\charms.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\browser\common\effect_load\effect_load.h" />
@@ -357,6 +359,8 @@
     <ClInclude Include="src\browser\common\markup\markup.h" />
     <ClInclude Include="src\browser\tools\stickers\stickers.h" />
     <ClInclude Include="src\browser\views\stickers\stickers.h" />
+    <ClInclude Include="src\browser\tools\charms\charms.h" />
+    <ClInclude Include="src\browser\views\charms\charms.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\optics\shaders\ui_vs.hlsl">

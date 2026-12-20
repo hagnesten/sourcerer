@@ -1045,7 +1045,12 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 
 	float aspect = view.w / view.h;
 
-	if ( math::abs ( assets_view_aspect - aspect ) > 0.001f && assets_frame_pending ) {
+	bool untouched = assets_camera.yaw == assets_framed_camera.yaw && assets_camera.pitch == assets_framed_camera.pitch && assets_camera.distance == assets_framed_camera.distance;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		untouched = untouched && assets_camera.center [ i ] == assets_framed_camera.center [ i ];
+
+	if ( math::abs ( assets_view_aspect - aspect ) > 0.001f && ( assets_frame_pending || untouched ) ) {
 
 		assets_view_aspect = aspect;
 		assets_frame_model ( );

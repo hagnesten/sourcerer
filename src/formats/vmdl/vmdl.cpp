@@ -594,7 +594,42 @@ bool formats::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3
 		return false;
 
 	int32_t objects = kv3_child ( mesh_data, 0, L"m_sceneObjects" );
+	int32_t attachments = kv3_child ( mesh_data, 0, L"m_attachments" );
 	bool any = false;
+
+	for ( int32_t a = 0; a < kv3_count ( mesh_data, attachments ); a++ ) {
+
+		int32_t item = kv3_element ( mesh_data, attachments, a );
+		int32_t value = kv3_child ( mesh_data, item, L"value" );
+		int32_t source = value >= 0 ? value : item;
+		const wchar_t* name = kv3_string ( mesh_data, source, L"m_name" );
+		bool known = false;
+
+		if ( !name || !*name )
+			continue;
+
+		for ( const model_attachment& existing : out.attachments )
+			known = known || staple::same_text ( existing.name.get ( ), name );
+
+		if ( known )
+			continue;
+
+		model_attachment& made = out.attachments.emplace ( );
+		int32_t offsets_node = kv3_element ( mesh_data, kv3_child ( mesh_data, source, L"m_vInfluenceOffsets" ), 0 );
+		int32_t rotations_node = kv3_element ( mesh_data, kv3_child ( mesh_data, source, L"m_vInfluenceRotations" ), 0 );
+
+		made.name.set ( name );
+		const wchar_t* bone = kv3_string ( mesh_data, kv3_element ( mesh_data, kv3_child ( mesh_data, source, L"m_influenceNames" ), 0 ), nullptr );
+
+		made.bone.set ( bone ? bone : L"" );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			made.offset [ k ] = static_cast < float > ( kv3_real ( mesh_data, kv3_element ( mesh_data, offsets_node, k ), nullptr, 0.0 ) );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			made.rotation [ k ] = static_cast < float > ( kv3_real ( mesh_data, kv3_element ( mesh_data, rotations_node, k ), nullptr, k == 3 ? 1.0 : 0.0 ) );
+
+	}
 
 	for ( int32_t o = 0; o < kv3_count ( mesh_data, objects ); o++ ) {
 

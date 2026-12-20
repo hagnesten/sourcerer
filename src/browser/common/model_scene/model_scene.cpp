@@ -168,14 +168,8 @@ bool stage::read_vmt_material ( texture_source& source, const wchar_t* material,
 
 void stage::frame_model ( const formats::model_mesh& mesh, float aspect, optics::orbit_camera& camera ) {
 
-	float half [ 3 ] = { };
-
-	for ( int32_t i = 0; i < 3; i++ ) {
-
-		half [ i ] = ( mesh.high [ i ] - mesh.low [ i ] ) * 0.5f;
+	for ( int32_t i = 0; i < 3; i++ )
 		camera.center [ i ] = ( mesh.high [ i ] + mesh.low [ i ] ) * 0.5f;
-
-	}
 
 	float sine = 0.0f;
 	float cosine = 1.0f;
@@ -184,11 +178,44 @@ void stage::frame_model ( const formats::model_mesh& mesh, float aspect, optics:
 
 	float vertical = cosine > 0.0f ? sine / cosine : 1.0f;
 	float horizontal = vertical * staple::max ( aspect, 0.2f );
-	float across = math::sqrt ( half [ 0 ] * half [ 0 ] + half [ 2 ] * half [ 2 ] );
 
-	camera.distance = staple::max ( staple::max ( across / horizontal, half [ 1 ] / vertical ), 1.0f ) * model_frame_margin;
 	camera.yaw = 0.6f;
 	camera.pitch = 0.3f;
+
+	float yaw_sine = 0.0f;
+	float yaw_cosine = 1.0f;
+	float pitch_sine = 0.0f;
+	float pitch_cosine = 1.0f;
+
+	math::sin_cos ( camera.yaw, yaw_sine, yaw_cosine );
+	math::sin_cos ( camera.pitch, pitch_sine, pitch_cosine );
+
+	float forward [ 3 ] = { -pitch_cosine * yaw_sine, -pitch_sine, -pitch_cosine * yaw_cosine };
+	float right [ 3 ] = { forward [ 2 ], 0.0f, -forward [ 0 ] };
+	float right_length = math::sqrt ( right [ 0 ] * right [ 0 ] + right [ 2 ] * right [ 2 ] );
+
+	right [ 0 ] /= right_length > 0.0f ? right_length : 1.0f;
+	right [ 2 ] /= right_length > 0.0f ? right_length : 1.0f;
+
+	float up [ 3 ] = { forward [ 1 ] * right [ 2 ] - forward [ 2 ] * right [ 1 ], forward [ 2 ] * right [ 0 ] - forward [ 0 ] * right [ 2 ], forward [ 0 ] * right [ 1 ] - forward [ 1 ] * right [ 0 ] };
+	float distance = 1.0f;
+
+	for ( int32_t corner = 0; corner < 8; corner++ ) {
+
+		float offset [ 3 ];
+
+		for ( int32_t i = 0; i < 3; i++ )
+			offset [ i ] = ( ( corner >> i ) & 1 ? mesh.high [ i ] : mesh.low [ i ] ) - camera.center [ i ];
+
+		float side = offset [ 0 ] * right [ 0 ] + offset [ 1 ] * right [ 1 ] + offset [ 2 ] * right [ 2 ];
+		float rise = offset [ 0 ] * up [ 0 ] + offset [ 1 ] * up [ 1 ] + offset [ 2 ] * up [ 2 ];
+		float depth = offset [ 0 ] * forward [ 0 ] + offset [ 1 ] * forward [ 1 ] + offset [ 2 ] * forward [ 2 ];
+
+		distance = staple::max ( distance, staple::max ( math::abs ( side ) / horizontal, math::abs ( rise ) / vertical ) - depth );
+
+	}
+
+	camera.distance = distance * model_frame_margin;
 
 }
 

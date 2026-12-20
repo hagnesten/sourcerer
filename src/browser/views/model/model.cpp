@@ -109,6 +109,7 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 
 		draw_finish_panel ( left, right, y );
 		draw_stickers_panel ( left, right, y );
+		draw_charms_panel ( left, right, y );
 		draw_showroom_panel ( left, right, y );
 
 		heading ( L"Saved views" );
@@ -221,6 +222,9 @@ void browser::browser::draw_model_panel ( math::rect area ) {
 
 					if ( !assets_sticker_slots.empty ( ) )
 						assets_apply_stickers ( );
+
+					if ( assets_charm_choice >= 0 )
+						assets_attach_charm ( );
 
 				}
 

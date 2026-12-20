@@ -11,6 +11,7 @@
 #include "formats/vmat/vmat.h"
 #include "optics/png/png.h"
 #include "browser/tools/pack/pack.h"
+#include "formats/map_world/map_world.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/clock/clock.h"
@@ -395,6 +396,57 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 			report.add ( L"slot " ).number ( s ).add ( L" " ).add ( path.text ( ) ).add ( L" read " ).number ( found ? 1 : 0 ).add ( L" color " ).add ( color.text ( ) ).add ( L" decoded " ).number ( decoded ? 1 : 0 ).add ( L" " ).number ( width ).add ( L"x" ).number ( height ).add ( L"\r\n" );
 			flush ( );
+
+		}
+
+		files::write ( target, bytes.data ( ), bytes.count ( ) );
+
+	} else if ( staple::same_text ( word, L"charm" ) ) {
+
+		wchar_t name [ 200 ];
+
+		line.next ( name, 200 );
+		assets_load_catalog ( );
+		assets_charm_choice = -1;
+
+		for ( int32_t k = 0; k < assets_catalog.charms.count ( ) && assets_charm_choice < 0; k++ )
+			if ( staple::same_text ( assets_catalog.charms [ static_cast < size_t > ( k ) ].name.get ( ), name ) )
+				assets_charm_choice = k;
+
+		assets_attach_charm ( );
+
+	} else if ( staple::same_text ( word, L"markuptext" ) ) {
+
+		wchar_t target [ 400 ];
+		formats::kv3_document document;
+		staple::list < char > bytes;
+
+		line.next ( target, 400 );
+
+		if ( formats::read_resource_data ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), document ) ) {
+
+			const wchar_t* text = formats::kv3_string ( document, formats::kv3_child ( document, 0, L"m_modelInfo" ), L"m_keyValueText" );
+
+			for ( const wchar_t* at = text; at && *at; at++ )
+				bytes.push ( static_cast < char > ( *at < 128 ? *at : '?' ) );
+
+			staple::writer bounds;
+
+			bounds.add ( L"\nbounds " ).fixed ( assets_model.low [ 0 ], 3 ).add ( L" " ).fixed ( assets_model.low [ 1 ], 3 ).add ( L" " ).fixed ( assets_model.low [ 2 ], 3 ).add ( L" to " ).fixed ( assets_model.high [ 0 ], 3 ).add ( L" " ).fixed ( assets_model.high [ 1 ], 3 ).add ( L" " ).fixed ( assets_model.high [ 2 ], 3 ).add ( L" bones " ).number ( assets_model.bones.count ( ) ).add ( L" camera " ).fixed ( assets_camera.distance, 3 ).add ( L" center " ).fixed ( assets_camera.center [ 0 ], 3 ).add ( L" " ).fixed ( assets_camera.center [ 1 ], 3 ).add ( L" " ).fixed ( assets_camera.center [ 2 ], 3 ).add ( L" aspect " ).fixed ( assets_view_aspect, 3 ).add ( L" anim " ).number ( assets_anim ).add ( L" yaw " ).fixed ( assets_camera.yaw, 3 ).add ( L" pitch " ).fixed ( assets_camera.pitch, 3 ).add ( L" field " ).fixed ( assets_camera.field, 3 );
+
+			for ( int32_t i = 0; i < bounds.size ( ); i++ )
+				bytes.push ( static_cast < char > ( bounds.text ( ) [ i ] < 128 ? bounds.text ( ) [ i ] : '?' ) );
+
+			for ( const formats::model_attachment& item : assets_model.attachments ) {
+
+				staple::writer row;
+
+				row.add ( L"\nattachment " ).add ( item.name.get ( ) ).add ( L" bone " ).add ( item.bone.get ( ) ).add ( L" at " ).fixed ( item.offset [ 0 ], 3 ).add ( L" " ).fixed ( item.offset [ 1 ], 3 ).add ( L" " ).fixed ( item.offset [ 2 ], 3 ).add ( L" turn " ).fixed ( item.rotation [ 0 ], 3 ).add ( L" " ).fixed ( item.rotation [ 1 ], 3 ).add ( L" " ).fixed ( item.rotation [ 2 ], 3 ).add ( L" " ).fixed ( item.rotation [ 3 ], 3 );
+
+				for ( int32_t i = 0; i < row.size ( ); i++ )
+					bytes.push ( static_cast < char > ( row.text ( ) [ i ] < 128 ? row.text ( ) [ i ] : '?' ) );
+
+			}
 
 		}
 
