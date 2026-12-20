@@ -7,6 +7,24 @@
 void browser::browser::assets_open ( const wchar_t* path ) {
 
 	formats::asset_archive made;
+	staple::writer directory;
+	int32_t given = staple::text_length ( path );
+
+	if ( given > 8 && staple::ends_with_folded ( path, L".vpk" ) && path [ given - 8 ] == L'_' && staple::is_digit ( path [ given - 7 ] ) && staple::is_digit ( path [ given - 6 ] ) && staple::is_digit ( path [ given - 5 ] ) ) {
+
+		for ( int32_t i = 0; i < given - 8; i++ )
+			directory.add ( path [ i ] );
+
+		directory.add ( L"_dir.vpk" );
+
+		if ( machine::exists ( directory.text ( ) ) ) {
+
+			path = directory.text ( );
+			set_field_text ( assets_path, path );
+
+		}
+
+	}
 
 	if ( !assets_open_file ( path, made ) )
 		return;

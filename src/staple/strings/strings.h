@@ -380,6 +380,12 @@ namespace staple {
 
 	}
 
+	inline bool is_digit ( wchar_t value ) {
+
+		return value >= L'0' && value <= L'9';
+
+	}
+
 	inline bool same_text ( const wchar_t* a, const wchar_t* b ) {
 
 		while ( *a && *a == *b ) {
