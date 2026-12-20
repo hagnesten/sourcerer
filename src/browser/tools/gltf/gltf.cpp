@@ -1,4 +1,4 @@
-#include "browser/tools/gltf/gltf.h"
+﻿#include "browser/tools/gltf/gltf.h"
 #include "formats/gltf/gltf.h"
 #include "formats/vmat/vmat.h"
 #include "optics/png/png.h"
@@ -14,22 +14,44 @@ bool browser::browser::assets_texture_png ( const wchar_t* texture, int32_t kind
 	if ( !texture || !*texture )
 		return false;
 
-	int32_t entry = assets_find_entry ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
+	bool vtf = staple::ends_with_folded ( texture, L".vtf" );
+	int32_t entry = assets_find_entry ( vtf ? texture : staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
 	staple::list < uint8_t > bytes;
 	formats::vtex_layout layout;
+	formats::vtf_layout vtf_layout;
 	formats::texture_image image;
 	staple::text problem;
 
-	if ( entry < 0 || !formats::extract_asset ( assets_archive, entry, bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+	if ( entry < 0 || !formats::extract_asset ( assets_archive, entry, bytes ) )
 		return false;
 
-	int32_t mip = 0;
+	if ( vtf ) {
 
-	while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > gltf_texture_limit )
-		mip++;
+		if ( !formats::read_vtf_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), vtf_layout ) )
+			return false;
 
-	if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
-		return false;
+		int32_t mip = 0;
+
+		while ( mip + 1 < vtf_layout.mips && formats::vtf_level_width ( vtf_layout, mip ) > gltf_texture_limit )
+			mip++;
+
+		if ( !formats::decode_vtf_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), vtf_layout, mip, 0, image, problem ) )
+			return false;
+
+	} else {
+
+		if ( !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+			return false;
+
+		int32_t mip = 0;
+
+		while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > gltf_texture_limit )
+			mip++;
+
+		if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
+			return false;
+
+	}
 
 	staple::list < uint8_t > bgra;
 
@@ -124,6 +146,19 @@ void browser::browser::assets_export_gltf ( ) {
 
 	}
 
+	auto add_image = [ & ] ( const wchar_t* texture, int32_t kind ) -> int32_t {
+
+		formats::gltf_image image;
+
+		if ( !assets_texture_png ( texture, kind, image.png ) )
+			return -1;
+
+		input.images.push ( static_cast < formats::gltf_image&& > ( image ) );
+
+		return input.images.count ( ) - 1;
+
+	};
+
 	for ( const staple::text& material : material_paths ) {
 
 		formats::gltf_material& made = input.materials.emplace ( );
@@ -134,6 +169,29 @@ void browser::browser::assets_export_gltf ( ) {
 			short_name = *at == L'/' ? at + 1 : short_name;
 
 		made.name.set ( short_name ? short_name : L"material" );
+
+		if ( staple::ends_with_folded ( name, L".vmt" ) ) {
+
+			formats::vmt_material vmt;
+			staple::text color;
+			staple::text normal;
+
+			if ( !stage::load_vmt ( *this, name, vmt ) )
+				continue;
+
+			formats::vmt_texture ( vmt, L"$basetexture", color );
+
+			if ( !formats::vmt_texture ( vmt, L"$bumpmap", normal ) )
+				formats::vmt_texture ( vmt, L"$normalmap", normal );
+
+			made.color = add_image ( color.get ( ), gltf_map_color );
+			made.normal = add_image ( normal.get ( ), gltf_map_normal );
+			made.metal = 0.0f;
+			made.rough = 1.0f;
+
+			continue;
+
+		}
 
 		int32_t entry = assets_find_entry ( staple::writer ( ).add ( name ).add ( staple::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ) );
 		staple::list < uint8_t > bytes;
@@ -167,19 +225,6 @@ void browser::browser::assets_export_gltf ( ) {
 			}
 
 		}
-
-		auto add_image = [ & ] ( const wchar_t* texture, int32_t kind ) -> int32_t {
-
-			formats::gltf_image image;
-
-			if ( !assets_texture_png ( texture, kind, image.png ) )
-				return -1;
-
-			input.images.push ( static_cast < formats::gltf_image&& > ( image ) );
-
-			return input.images.count ( ) - 1;
-
-		};
 
 		made.color = add_image ( color.get ( ), gltf_map_color );
 		made.normal = add_image ( normal, gltf_map_normal );

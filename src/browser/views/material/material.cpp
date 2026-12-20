@@ -9,7 +9,26 @@ void browser::browser::assets_load_material_view ( ) {
 
 	assets_material_rows.clear ( );
 	assets_material_scroll = scroller ( );
-	assets_is_material = formats::read_material ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_material );
+	assets_tex_image = formats::texture_image ( );
+	assets_tex_bgra.clear ( );
+
+	const wchar_t* path = assets_pick >= 0 && assets_pick < assets_archive.entries.count ( ) ? assets_archive.entries [ static_cast < size_t > ( assets_pick ) ].path.get ( ) : L"";
+
+	if ( staple::ends_with_folded ( path, L".vmt" ) ) {
+
+		formats::vmt_material vmt;
+
+		assets_is_material = stage::load_vmt ( *this, path, vmt );
+
+		if ( assets_is_material ) {
+
+			formats::vmt_material_info ( vmt, path, assets_material );
+			assets_material_preview ( vmt );
+
+		}
+
+	} else
+		assets_is_material = formats::read_material ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_material );
 
 	if ( !assets_is_material )
 		return;
@@ -35,19 +54,75 @@ void browser::browser::assets_load_material_view ( ) {
 
 }
 
+void browser::browser::assets_material_preview ( const formats::vmt_material& vmt ) {
+
+	staple::text texture;
+	staple::list < uint8_t > bytes;
+	formats::vtf_layout layout;
+	staple::text problem;
+
+	if ( !formats::vmt_texture ( vmt, L"$basetexture", texture ) || !read_bytes ( texture.get ( ), bytes ) || !formats::read_vtf_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+		return;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.mips && formats::vtf_level_width ( layout, mip ) > material_preview_limit )
+		mip++;
+
+	if ( !formats::decode_vtf_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, assets_tex_image, problem ) )
+		return;
+
+	formats::texture_display ( assets_tex_image, formats::channel_red | formats::channel_green | formats::channel_blue | formats::channel_alpha, 0.0f, assets_tex_bgra );
+	assets_tex_revision++;
+
+}
+
 void browser::browser::draw_material_view ( math::rect body ) {
 
 	link::painter& c = paint ( );
 	float row_h = metric::list_row;
+	bool preview = !assets_tex_bgra.empty ( ) && assets_tex_image.width > 0 && body.w >= material_preview_room;
+	float preview_w = preview ? staple::min ( material_preview_size, body.w * 0.4f ) : 0.0f;
 	math::rect head ( body.x, body.y, body.w, row_h * 2.0f + 10.0f );
-	math::rect list ( body.x, head.bottom ( ), body.w, body.bottom ( ) - head.bottom ( ) );
+	math::rect list ( body.x, head.bottom ( ), body.w - preview_w, body.bottom ( ) - head.bottom ( ) );
+
+	if ( preview ) {
+
+		math::rect side ( list.right ( ), list.y, preview_w, list.h );
+		float image_w = static_cast < float > ( assets_tex_image.width );
+		float image_h = static_cast < float > ( assets_tex_image.height );
+		float scale = staple::min ( ( side.w - 24.0f ) / image_w, ( side.h - 48.0f ) / image_h );
+		math::rect shown ( math::floor ( side.x + ( side.w - image_w * scale ) * 0.5f ), side.y + 12.0f, math::floor ( image_w * scale ), math::floor ( image_h * scale ) );
+		optics::color light = ink ( tone::PANEL );
+		optics::color dark = ink ( tone::SUNKEN );
+
+		c.fill ( side, 0.0f, ink ( tone::SUNKEN ) );
+		c.fill ( math::rect ( side.x, side.y, 1.0f, side.h ), 0.0f, ink ( tone::LINE ) );
+
+		if ( assets_tex_uploaded != assets_tex_revision || assets_tex_stamp != gpu->picture_stamp ( ) ) {
+
+			gpu->picture_upload ( assets_tex_bgra.data ( ), assets_tex_image.width, assets_tex_image.height );
+			assets_tex_uploaded = assets_tex_revision;
+			assets_tex_stamp = gpu->picture_stamp ( );
+
+		}
+
+		if ( scale > 0.0f ) {
+
+			c.picture ( shown, math::rect ( 0.0f, 0.0f, 1.0f, 1.0f ), false, light.r, dark.r * 0.85f );
+			c.text ( staple::writer ( ).add ( L"$basetexture, " ).number ( assets_tex_image.width ).add ( L" \x00D7 " ).number ( assets_tex_image.height ).text ( ), optics::font::SMALL, math::vec2 ( side.x + 12.0f, shown.bottom ( ) + 14.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, side.w - 24.0f );
+
+		}
+
+	}
 	float x_name = list.x + 14.0f;
 	float x_value = list.x + staple::min ( 280.0f, list.w * 0.42f );
 
 	c.fill ( head, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( head.x, head.bottom ( ) - 1.0f, head.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	c.icon ( icons::LAYERS, math::vec2 ( head.x + 20.0f, head.y + row_h * 0.5f + 5.0f ), 12.0f, ink ( tone::INK_SOFT ) );
-	services::material_editing* material_editor = static_cast < services::material_editing* > ( owner->service ( services::material_editor_name ) );
+	bool source1 = staple::ends_with_folded ( assets_material.name.get ( ), L".vmt" );
+	services::material_editing* material_editor = source1 ? nullptr : static_cast < services::material_editing* > ( owner->service ( services::material_editor_name ) );
 	float text_room = head.w - 48.0f - ( material_editor ? assets_tool_button + 8.0f : 0.0f );
 
 	c.text ( assets_material.shader.get ( ), optics::font::UI_STRONG, math::vec2 ( head.x + 34.0f, head.y + row_h * 0.5f + 5.0f ), ink ( tone::INK ), optics::align::LEFT, text_room );

@@ -149,6 +149,8 @@ namespace browser {
 
 		void assets_load_material_view ( );
 
+		void assets_material_preview ( const formats::vmt_material& vmt );
+
 		void assets_load_texture_view ( );
 
 		void assets_picture_texture ( const decoders::picture& picture );

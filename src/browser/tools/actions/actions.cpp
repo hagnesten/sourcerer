@@ -439,7 +439,7 @@ void browser::browser::assets_select ( int32_t index ) {
 
 	}
 
-	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) ) {
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) || formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmt" ) ) {
 
 		assets_load_material_view ( );
 

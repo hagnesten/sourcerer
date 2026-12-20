@@ -27,6 +27,8 @@ namespace link {
 
 	constexpr int32_t scene_flag_rough_only = 32;
 
+	constexpr int32_t scene_flag_alpha_test = 64;
+
 	enum class tone : int32_t {
 
 		BASE,

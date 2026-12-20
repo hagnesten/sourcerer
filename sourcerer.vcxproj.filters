@@ -223,6 +223,9 @@
     <Filter Include="src\formats\vpk">
       <UniqueIdentifier>{0E4B8645-1B0A-4D9D-AD1E-FCB11252BA23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\vmt">
+      <UniqueIdentifier>{8E2F4B61-3A7C-4D95-B1E8-6C0A9D2F5E47}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\vtf">
       <UniqueIdentifier>{3C7A1E52-8D4B-4F1A-9B6E-2A5D7C9E1F30}</UniqueIdentifier>
     </Filter>
@@ -636,6 +639,9 @@
     <ClCompile Include="src\formats\vpk\vpk.cpp">
       <Filter>src\formats\vpk</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\vmt\vmt.cpp">
+      <Filter>src\formats\vmt</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\vtf\vtf.cpp">
       <Filter>src\formats\vtf</Filter>
     </ClCompile>
@@ -985,6 +991,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\vpk\vpk.h">
       <Filter>src\formats\vpk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vmt\vmt.h">
+      <Filter>src\formats\vmt</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\vtf\vtf.h">
       <Filter>src\formats\vtf</Filter>

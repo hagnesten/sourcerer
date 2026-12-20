@@ -91,7 +91,7 @@ formats::asset_kind formats::classify_asset ( const wchar_t* path, const uint8_t
 	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) || ends_with_folded ( path, L".vmdl_c" ) || ends_with_folded ( path, L".vmesh_c" ) || ends_with_folded ( path, L".phy" ) || ends_with_folded ( path, L".vtx" ) )
 		return asset_kind::MESH;
 
-	if ( ends_with_folded ( path, L".vmat_c" ) || ends_with_folded ( path, L".vcompmat_c" ) )
+	if ( ends_with_folded ( path, L".vmat_c" ) || ends_with_folded ( path, L".vcompmat_c" ) || ends_with_folded ( path, L".vmt" ) )
 		return asset_kind::MATERIAL;
 
 	if ( ends_with_folded ( path, L".vpcf_c" ) )
@@ -106,7 +106,7 @@ formats::asset_kind formats::classify_asset ( const wchar_t* path, const uint8_t
 	if ( ends_with_folded ( path, L".vxml_c" ) || ends_with_folded ( path, L".vcss_c" ) || ends_with_folded ( path, L".vjs_c" ) || ends_with_folded ( path, L".vsvg_c" ) )
 		return asset_kind::TEXT;
 
-	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".vmt" ) || ends_with_folded ( path, L".csv" ) )
+	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".csv" ) )
 		return asset_kind::TEXT;
 
 	if ( size >= 4 && head [ 0 ] == 0x89 && head [ 1 ] == 'P' && head [ 2 ] == 'N' && head [ 3 ] == 'G' )
