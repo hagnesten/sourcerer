@@ -116,7 +116,9 @@ bool browser::browser::assets_kiln_extract ( staple::writer& main_file, int32_t&
 
 	machine::make_folder ( folder.text ( ) );
 
-	if ( formats::copy_with_references ( assets_archive, assets_pick, folder.text ( ), formats::reference_copy_depth, copied ) <= 0 )
+	int32_t depth = !assets_open_path.empty ( ) && machine::exists ( assets_open_path.get ( ) ) ? 0 : formats::reference_copy_depth;
+
+	if ( formats::copy_with_references ( assets_archive, assets_pick, folder.text ( ), depth, copied ) <= 0 )
 		return false;
 
 	main_file.add ( copied [ 0 ].disk_path.get ( ) );
