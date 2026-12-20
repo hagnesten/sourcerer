@@ -121,6 +121,26 @@ void frame::capture_line ( capture_run& run, const wchar_t* line ) {
 		run.app->key_up ( code );
 		capture_frames ( run, 1 );
 
+	} else if ( staple::same_text ( word, L"wheel" ) ) {
+
+		run.app->wheel ( static_cast < float > ( parts.number ( ) ) );
+		capture_frames ( run, 2 );
+
+	} else if ( staple::same_text ( word, L"down" ) || staple::same_text ( word, L"up" ) ) {
+
+		run.app->mouse_button ( word [ 0 ] == L'd' );
+		capture_frames ( run, 1 );
+
+	} else if ( staple::same_text ( word, L"hold" ) ) {
+
+		uint32_t code = static_cast < uint32_t > ( parts.number ( ) );
+		int32_t frames = staple::clamp ( static_cast < int32_t > ( parts.number ( ) ), 1, 600 );
+
+		run.app->key_down ( code );
+		capture_frames ( run, frames );
+		run.app->key_up ( code );
+		capture_frames ( run, 1 );
+
 	} else if ( staple::same_text ( word, L"type" ) ) {
 
 		for ( const wchar_t* at = capture_rest ( parts ); *at; at++ )
