@@ -150,7 +150,7 @@ bool browser::browser::assets_hold_load_clip ( int32_t entry ) {
 
 		assets_hold_map.push ( found );
 
-		if ( staple::same_text ( name, L"attachHand_R" ) )
+		if ( staple::same_text ( name, L"wpn" ) || ( assets_hold_hand < 0 && staple::same_text ( name, L"attachHand_R" ) ) )
 			assets_hold_hand = s;
 
 	}
