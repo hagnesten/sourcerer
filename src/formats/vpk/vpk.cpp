@@ -67,7 +67,11 @@ bool formats::open_vpk ( const uint8_t* data, uint64_t size, asset_archive& out 
 				if ( !( folder.size ( ) == 1 && folder.get ( ) [ 0 ] == L' ' ) )
 					path.add ( folder.get ( ) ).add ( L"/" );
 
-				path.add ( name.get ( ) ).add ( L"." ).add ( extension.get ( ) );
+				path.add ( name.get ( ) );
+
+				if ( !( extension.size ( ) == 1 && extension.get ( ) [ 0 ] == L' ' ) )
+					path.add ( L"." ).add ( extension.get ( ) );
+
 				entry.path.set ( path.text ( ) );
 				entry.extra = read_u32 ( data + at );
 				entry.part = archive == static_cast < uint32_t > ( vpk_inline_archive ) ? -1 : static_cast < int32_t > ( archive );
@@ -99,8 +103,10 @@ bool formats::open_vpk ( const uint8_t* data, uint64_t size, asset_archive& out 
 
 			archive_chunk& chunk = out.chunks.emplace ( );
 
-			chunk.part = static_cast < int32_t > ( read_u32 ( data + c ) );
-			chunk.offset = read_u32 ( data + c + 4 );
+			uint32_t archive = read_u32 ( data + c );
+
+			chunk.part = archive == static_cast < uint32_t > ( vpk_inline_archive ) ? -1 : static_cast < int32_t > ( archive );
+			chunk.offset = read_u32 ( data + c + 4 ) + ( chunk.part < 0 ? end : 0 );
 			chunk.size = read_u32 ( data + c + 8 );
 
 			for ( int32_t k = 0; k < 16; k++ )

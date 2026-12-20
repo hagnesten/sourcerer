@@ -148,7 +148,9 @@ void frame::apply_wish ( wish value ) {
 			break;
 
 		case wish::OPEN_FILE:
-			pick_file ( );
+		case wish::PICK_FILE:
+		case wish::PICK_FOLDER:
+			pick_file ( value );
 			break;
 
 		default:
@@ -200,7 +202,7 @@ void frame::set_fullscreen ( bool wanted ) {
 
 }
 
-void frame::pick_file ( ) {
+void frame::pick_file ( wish kind ) {
 
 	IFileOpenDialog* dialog = nullptr;
 
@@ -239,8 +241,20 @@ void frame::pick_file ( ) {
 
 	IShellItem* picked = nullptr;
 
-	dialog->SetFileTypes ( kind_count, kinds );
-	dialog->SetTitle ( L"Open an archive" );
+	if ( kind == wish::PICK_FOLDER ) {
+
+		FILEOPENDIALOGOPTIONS options = 0;
+
+		dialog->GetOptions ( &options );
+		dialog->SetOptions ( options | FOS_PICKFOLDERS );
+		dialog->SetTitle ( L"Choose a folder" );
+
+	} else {
+
+		dialog->SetFileTypes ( kind_count, kinds );
+		dialog->SetTitle ( kind == wish::OPEN_FILE ? L"Open an archive" : L"Choose a file" );
+
+	}
 
 	if ( SUCCEEDED ( dialog->Show ( desk.handle ) ) && SUCCEEDED ( dialog->GetResult ( &picked ) ) ) {
 
@@ -248,7 +262,11 @@ void frame::pick_file ( ) {
 
 		if ( SUCCEEDED ( picked->GetDisplayName ( SIGDN_FILESYSPATH, &path ) ) ) {
 
-			desk.app->file_picked ( path );
+			if ( kind == wish::OPEN_FILE )
+				desk.app->file_picked ( path );
+			else
+				desk.app->path_picked ( path );
+
 			CoTaskMemFree ( path );
 
 		}

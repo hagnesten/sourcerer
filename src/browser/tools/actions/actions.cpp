@@ -429,6 +429,9 @@ void browser::browser::assets_toggle_folder ( const wchar_t* folder ) {
 
 void browser::browser::assets_select ( int32_t index ) {
 
+	if ( assets_edit_on )
+		assets_edit_close ( true );
+
 	assets_pick = index;
 	assets_previewed = index;
 	assets_bytes.clear ( );

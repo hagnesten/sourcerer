@@ -135,6 +135,58 @@ void machine::report_crashes ( const wchar_t* path ) {
 
 }
 
+bool machine::start_program ( const wchar_t* program, const wchar_t* argument ) {
+
+	wchar_t line [ 2048 ] = { };
+	wchar_t folder [ 1024 ] = { };
+	int32_t used = 0;
+	int32_t slash = -1;
+	auto put = [ & ] ( const wchar_t* text ) {
+
+		for ( int32_t i = 0; text && text [ i ] && used < 2046; i++ )
+			line [ used++ ] = text [ i ];
+
+	};
+
+	for ( int32_t i = 0; program [ i ] && i < 1023; i++ ) {
+
+		folder [ i ] = program [ i ];
+		slash = program [ i ] == L'\\' || program [ i ] == L'/' ? i : slash;
+
+	}
+
+	if ( slash > 0 )
+		folder [ slash ] = 0;
+
+	put ( L"\"" );
+	put ( program );
+	put ( L"\"" );
+
+	if ( argument && argument [ 0 ] ) {
+
+		put ( L" \"" );
+		put ( argument );
+		put ( L"\"" );
+
+	}
+
+	line [ used ] = 0;
+
+	STARTUPINFOW startup = { };
+	PROCESS_INFORMATION started = { };
+
+	startup.cb = sizeof ( startup );
+
+	if ( !CreateProcessW ( program, line, nullptr, nullptr, FALSE, 0, nullptr, slash > 0 ? folder : nullptr, &startup, &started ) )
+		return false;
+
+	CloseHandle ( started.hThread );
+	CloseHandle ( started.hProcess );
+
+	return true;
+
+}
+
 #elif defined ( __linux__ )
 
 #include "machine/syscalls/syscalls.h"
@@ -219,6 +271,12 @@ int32_t machine::executable_path ( wchar_t* out, int32_t room ) {
 }
 
 void machine::report_crashes ( const wchar_t* ) {
+
+}
+
+bool machine::start_program ( const wchar_t*, const wchar_t* ) {
+
+	return false;
 
 }
 

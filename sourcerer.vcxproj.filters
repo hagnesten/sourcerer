@@ -52,8 +52,20 @@
     <Filter Include="src\browser\tools\actions">
       <UniqueIdentifier>{6571F4C2-FE6D-4FF7-9FB8-5B6E1C5ABCEB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\editor">
+      <UniqueIdentifier>{10D1EEAE-38DA-4232-A0A9-C35297D6F621}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\browser\tools\events">
       <UniqueIdentifier>{3F0C8E21-7B5A-4D6E-9C14-52A8E7D1B6F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\kiln">
+      <UniqueIdentifier>{A3201D06-E2ED-47DB-80DA-9180F9A3E80F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\pack">
+      <UniqueIdentifier>{C247971D-C6A3-4A67-8144-9AE15CC3AC2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\tools\repack">
+      <UniqueIdentifier>{10405D47-EAC9-48A0-B548-171B977CC1DD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\browser\tools\gltf">
       <UniqueIdentifier>{F7F55B11-72D8-475B-A34E-8D2DD60D14F5}</UniqueIdentifier>
@@ -97,8 +109,14 @@
     <Filter Include="src\browser\views\browser">
       <UniqueIdentifier>{09935960-BB7D-4469-A5E1-0F3B13B32177}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\views\editor">
+      <UniqueIdentifier>{941C8574-AC1E-4618-95C6-91CD499D65CE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\browser\views\events">
       <UniqueIdentifier>{8D2B4C6A-1E3F-4A57-B9D8-6C0F2E4A7B91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\browser\views\pack">
+      <UniqueIdentifier>{93D1582C-FF4D-4B50-91D5-AA68C400F494}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\browser\views\material">
       <UniqueIdentifier>{E0130EAB-0A42-444D-9318-0883029DF139}</UniqueIdentifier>
@@ -187,8 +205,20 @@
     <Filter Include="src\formats\kv3">
       <UniqueIdentifier>{F17658F9-8F26-4474-92DC-41701BD79737}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\formats\kv3_compile">
+      <UniqueIdentifier>{3AE3608A-8679-45A0-9168-C27BBDDC8FB8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\formats\kv3_edit">
       <UniqueIdentifier>{5A4F256E-83FE-4B88-A922-7F8A4EF5C4D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\reference_copy">
+      <UniqueIdentifier>{01A38410-3A79-4716-B260-1833BFCD7EDE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\roundtrip_tests">
+      <UniqueIdentifier>{DED7307C-22D1-4106-AB9E-745D9EA12DFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\formats\vpk_writer">
+      <UniqueIdentifier>{2719CAAF-0CF5-499D-99E5-476B52E8298E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\formats\kv3_numbers">
       <UniqueIdentifier>{A2C80DB5-0EF6-4ACD-A377-58ED107B0BA1}</UniqueIdentifier>
@@ -564,8 +594,20 @@
     <ClCompile Include="src\browser\tools\actions\actions.cpp">
       <Filter>src\browser\tools\actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\browser\tools\editor\editor.cpp">
+      <Filter>src\browser\tools\editor</Filter>
+    </ClCompile>
     <ClCompile Include="src\browser\tools\events\events.cpp">
       <Filter>src\browser\tools\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\kiln\kiln.cpp">
+      <Filter>src\browser\tools\kiln</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\pack\pack.cpp">
+      <Filter>src\browser\tools\pack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\repack\repack.cpp">
+      <Filter>src\browser\tools\repack</Filter>
     </ClCompile>
     <ClCompile Include="src\browser\tools\gltf\gltf.cpp">
       <Filter>src\browser\tools\gltf</Filter>
@@ -606,8 +648,14 @@
     <ClCompile Include="src\browser\views\browser\browser.cpp">
       <Filter>src\browser\views\browser</Filter>
     </ClCompile>
+    <ClCompile Include="src\browser\views\editor\editor.cpp">
+      <Filter>src\browser\views\editor</Filter>
+    </ClCompile>
     <ClCompile Include="src\browser\views\events\events.cpp">
       <Filter>src\browser\views\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\views\pack\pack.cpp">
+      <Filter>src\browser\views\pack</Filter>
     </ClCompile>
     <ClCompile Include="src\browser\views\material\material.cpp">
       <Filter>src\browser\views\material</Filter>
@@ -687,8 +735,20 @@
     <ClCompile Include="src\formats\kv3\kv3.cpp">
       <Filter>src\formats\kv3</Filter>
     </ClCompile>
+    <ClCompile Include="src\formats\kv3_compile\kv3_compile.cpp">
+      <Filter>src\formats\kv3_compile</Filter>
+    </ClCompile>
     <ClCompile Include="src\formats\kv3_edit\kv3_edit.cpp">
       <Filter>src\formats\kv3_edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\reference_copy\reference_copy.cpp">
+      <Filter>src\formats\reference_copy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\roundtrip_tests\roundtrip_tests.cpp">
+      <Filter>src\formats\roundtrip_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\formats\vpk_writer\vpk_writer.cpp">
+      <Filter>src\formats\vpk_writer</Filter>
     </ClCompile>
     <ClCompile Include="src\formats\kv3_numbers\kv3_numbers.cpp">
       <Filter>src\formats\kv3_numbers</Filter>
@@ -1001,8 +1061,20 @@
     <ClInclude Include="src\browser\tools\actions\actions.h">
       <Filter>src\browser\tools\actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\browser\tools\editor\editor.h">
+      <Filter>src\browser\tools\editor</Filter>
+    </ClInclude>
     <ClInclude Include="src\browser\tools\events\events.h">
       <Filter>src\browser\tools\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\kiln\kiln.h">
+      <Filter>src\browser\tools\kiln</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\pack\pack.h">
+      <Filter>src\browser\tools\pack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\repack\repack.h">
+      <Filter>src\browser\tools\repack</Filter>
     </ClInclude>
     <ClInclude Include="src\browser\tools\gltf\gltf.h">
       <Filter>src\browser\tools\gltf</Filter>
@@ -1043,8 +1115,14 @@
     <ClInclude Include="src\browser\views\browser\browser.h">
       <Filter>src\browser\views\browser</Filter>
     </ClInclude>
+    <ClInclude Include="src\browser\views\editor\editor.h">
+      <Filter>src\browser\views\editor</Filter>
+    </ClInclude>
     <ClInclude Include="src\browser\views\events\events.h">
       <Filter>src\browser\views\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\views\pack\pack.h">
+      <Filter>src\browser\views\pack</Filter>
     </ClInclude>
     <ClInclude Include="src\browser\views\material\material.h">
       <Filter>src\browser\views\material</Filter>
@@ -1124,8 +1202,20 @@
     <ClInclude Include="src\formats\kv3\kv3.h">
       <Filter>src\formats\kv3</Filter>
     </ClInclude>
+    <ClInclude Include="src\formats\kv3_compile\kv3_compile.h">
+      <Filter>src\formats\kv3_compile</Filter>
+    </ClInclude>
     <ClInclude Include="src\formats\kv3_edit\kv3_edit.h">
       <Filter>src\formats\kv3_edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\reference_copy\reference_copy.h">
+      <Filter>src\formats\reference_copy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\roundtrip_tests\roundtrip_tests.h">
+      <Filter>src\formats\roundtrip_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\formats\vpk_writer\vpk_writer.h">
+      <Filter>src\formats\vpk_writer</Filter>
     </ClInclude>
     <ClInclude Include="src\formats\kv3_numbers\kv3_numbers.h">
       <Filter>src\formats\kv3_numbers</Filter>

@@ -1,5 +1,6 @@
 #include "browser/views/resource/resource.h"
 #include "browser/views/browser/browser.h"
+#include "formats/kv3_compile/kv3_compile.h"
 #include "frame/style/icons/icons.h"
 #include "staple/strings/strings.h"
 
@@ -89,12 +90,22 @@ void browser::browser::draw_inspect_blocks ( math::rect body ) {
 
 void browser::browser::draw_inspect_data ( math::rect body ) {
 
+	if ( assets_edit_on && assets_edit_entry == assets_pick ) {
+
+		draw_source_editor ( body );
+
+		return;
+
+	}
+
 	link::painter& c = paint ( );
 	float row_h = metric::list_row;
 	float chip_h = metric::field - 4.0f;
 	math::rect bar ( body.x, body.y, body.w, metric::field + 8.0f );
 	math::rect list ( body.x, bar.bottom ( ), body.w, body.bottom ( ) - bar.bottom ( ) );
 	float x = bar.x + 10.0f;
+	bool editable = assets_kv3_ready && assets_block >= 0 && assets_block == formats::resource_data_block ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_resource );
+	float tools_w = assets_tool_button * ( editable ? 2.0f : 1.0f );
 
 	c.fill ( bar, 0.0f, ink ( tone::BASE ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
@@ -112,7 +123,7 @@ void browser::browser::draw_inspect_data ( math::rect body ) {
 
 		float w = chip_width ( name );
 
-		if ( x + w > bar.right ( ) - assets_tool_button - 16.0f )
+		if ( x + w > bar.right ( ) - tools_w - 16.0f )
 			break;
 
 		if ( gauge_chip ( make_id ( "inspect_data_block", i ), math::rect ( x, bar.y + 6.0f, w, chip_h ), name, assets_block == i, true ) && assets_block != i )
@@ -133,6 +144,9 @@ void browser::browser::draw_inspect_data ( math::rect body ) {
 		assets_inspect_scroll = scroller ( );
 
 	}
+
+	if ( editable && icon_button ( make_id ( "inspect_edit" ), math::vec2 ( toggle_at.x - assets_tool_button, toggle_at.y ), assets_tool_button, icons::PENCIL, 12.0f, L"Edit as KeyValues3 text and compile back to _c" ) )
+		assets_edit_begin ( );
 
 	if ( !assets_kv3_ready ) {
 

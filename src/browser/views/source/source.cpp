@@ -7,12 +7,21 @@
 
 void browser::browser::draw_source_view ( math::rect body ) {
 
+	if ( assets_edit_on && assets_edit_entry == assets_pick ) {
+
+		draw_source_editor ( body );
+
+		return;
+
+	}
+
 	link::painter& c = paint ( );
 	math::rect bar ( body.x, body.y, body.w, metric::field + 8.0f );
 	math::rect view ( body.x, bar.bottom ( ), body.w, body.bottom ( ) - bar.bottom ( ) );
 	float cy = bar.center ( ).y;
 	float row_h = metric::list_row;
 	int32_t total = assets_source_lines.count ( );
+	bool editable = assets_can_edit ( );
 
 	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
@@ -26,7 +35,7 @@ void browser::browser::draw_source_view ( math::rect body ) {
 
 	float right = bar.right ( ) - 6.0f - assets_tool_button * 0.5f;
 
-	c.text ( label.text ( ), optics::font::SMALL, math::vec2 ( bar.x + 12.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, right - bar.x - 24.0f - assets_tool_button * 0.5f );
+	c.text ( label.text ( ), optics::font::SMALL, math::vec2 ( bar.x + 12.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, right - bar.x - 24.0f - assets_tool_button * ( editable ? 2.5f : 1.5f ) );
 
 	if ( icon_button ( make_id ( "source_export" ), math::vec2 ( right, cy ), assets_tool_button, icons::EXPORT, 12.0f, staple::writer ( ).add ( L"Export as " ).add ( assets_source_kind == formats::source_kind::TEXT ? L"text" : formats::source_kind_extension ( assets_source_kind ) ).add ( L" to the export folder" ).text ( ) ) )
 		assets_export_source ( );
@@ -42,6 +51,11 @@ void browser::browser::draw_source_view ( math::rect body ) {
 		assets_source_columns = 0;
 
 	}
+
+	right -= assets_tool_button;
+
+	if ( editable && icon_button ( make_id ( "source_edit" ), math::vec2 ( right, cy ), assets_tool_button, icons::PENCIL, 12.0f, L"Edit this file" ) )
+		assets_edit_begin ( );
 
 	float adv = staple::max ( c.measure ( L"0", optics::font::MONO ), 1.0f );
 	int32_t digits = 1;

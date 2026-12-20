@@ -4,6 +4,7 @@
 #include "browser/views/model/model.h"
 #include "browser/tools/map/map.h"
 #include "browser/tools/finish/finish.h"
+#include "browser/tools/pack/pack.h"
 #include "staple/strings/strings.h"
 #include "staple/utf8/utf8.h"
 #include "staple/clock/clock.h"
@@ -99,6 +100,7 @@ void browser::browser::draw_assets ( math::rect area ) {
 	math::rect first_bar ( area.x, area.y, area.w, metric::field + 8.0f );
 	math::rect second_bar ( area.x, first_bar.bottom ( ), area.w, metric::field + 8.0f );
 	math::rect third_bar ( area.x, second_bar.bottom ( ), area.w, metric::field + 8.0f );
+	math::rect fourth_bar ( area.x, third_bar.bottom ( ), area.w, metric::field + 8.0f );
 	float x = area.x + 10.0f;
 	float y = first_bar.y + 4.0f;
 	const wchar_t* open_label = L"Open";
@@ -108,7 +110,8 @@ void browser::browser::draw_assets ( math::rect area ) {
 	c.fill ( first_bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( second_bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( third_bar, 0.0f, ink ( tone::PANEL ) );
-	c.fill ( math::rect ( third_bar.x, third_bar.bottom ( ) - 1.0f, third_bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+	c.fill ( fourth_bar, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( fourth_bar.x, fourth_bar.bottom ( ) - 1.0f, fourth_bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
 	bool submitted = text_field ( make_id ( "assets_path" ), assets_path, math::rect ( x, y, field_w, metric::field ), L"Archive: a .vpk, .pak, .utoc, Unity bundle or assets file", 0, optics::font::MONO );
 
@@ -174,7 +177,16 @@ void browser::browser::draw_assets ( math::rect area ) {
 
 	text_field ( make_id ( "assets_folder" ), assets_folder, math::rect ( x, y, folder_w, metric::field ), L"Export into this folder", 0, optics::font::MONO );
 
-	x += folder_w + 6.0f;
+	x += folder_w + 4.0f + assets_tool_button * 0.5f;
+
+	if ( icon_button ( make_id ( "assets_folder_browse" ), math::vec2 ( x, third_bar.center ( ).y ), assets_tool_button, icons::FOLDER_OPEN, 13.0f, L"Browse for the export folder" ) ) {
+
+		assets_pick_target = pick_export;
+		ask ( link::request::PICK_FOLDER );
+
+	}
+
+	x += assets_tool_button * 0.5f + 6.0f;
 
 	const wchar_t* one_label = L"Export file";
 	const wchar_t* all_label = L"Export all";
@@ -210,7 +222,9 @@ void browser::browser::draw_assets ( math::rect area ) {
 
 	}
 
-	math::rect body ( area.x, third_bar.bottom ( ), area.w, area.bottom ( ) - third_bar.bottom ( ) );
+	draw_pack_bar ( fourth_bar );
+
+	math::rect body ( area.x, fourth_bar.bottom ( ), area.w, area.bottom ( ) - fourth_bar.bottom ( ) );
 
 	assets_layout_setup ( );
 
@@ -834,6 +848,15 @@ void browser::browser::draw_assets_model ( math::rect body ) {
 		assets_export_gltf ( );
 
 	right -= assets_tool_button;
+
+	if ( assets_kiln_target ( ) ) {
+
+		if ( icon_button ( make_id ( "assets_kiln" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::OPEN_FILE, 12.0f, L"Open in Kiln with the files it uses" ) )
+			assets_open_in_kiln ( );
+
+		right -= assets_tool_button;
+
+	}
 
 	services::model_editing* model_editor = static_cast < services::model_editing* > ( owner->service ( services::model_editor_name ) );
 

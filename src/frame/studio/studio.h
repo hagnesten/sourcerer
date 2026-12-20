@@ -27,6 +27,8 @@ namespace frame {
 		FULLSCREEN,
 		WINDOWED,
 		OPEN_FILE,
+		PICK_FILE,
+		PICK_FOLDER,
 
 	};
 
@@ -91,6 +93,8 @@ namespace frame {
 		bool open_path ( const wchar_t* path );
 
 		void file_picked ( const wchar_t* path );
+
+		void path_picked ( const wchar_t* path );
 
 		double next_wake ( double now ) const;
 
@@ -169,6 +173,8 @@ namespace frame {
 		const wchar_t* argument ( const wchar_t* name ) const;
 
 		void ask_file ( const wchar_t* filter );
+
+		void ask_pick ( wish kind, const wchar_t* filter );
 
 		void handle_keys ( );
 
