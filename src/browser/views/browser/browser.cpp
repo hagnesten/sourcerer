@@ -393,6 +393,11 @@ void browser::browser::draw_assets_preview ( math::rect area ) {
 	if ( assets_has_model && !assets_skins.empty ( ) )
 		detail.add ( L", " ).number ( assets_skins.count ( ) ).add ( L" skins" );
 
+	if ( assets_has_model && !assets_model_twin.empty ( ) )
+		detail.add ( L". The game ships this file as a placeholder cube, so this shows " ).add ( assets_model_twin.get ( ) );
+	else if ( assets_has_model && assets_model_stand_in )
+		detail.add ( L". The game ships this file as a placeholder cube and has no full model for it" );
+
 	c.text ( entry.path.get ( ), optics::font::MONO, math::vec2 ( head.x + 12.0f, head.y + row_h * 0.5f + 4.0f ), ink ( tone::FUNCTION ), optics::align::LEFT, head.w - 24.0f );
 	c.text ( detail.text ( ), optics::font::SMALL, math::vec2 ( head.x + 12.0f, head.y + row_h * 1.5f + 4.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, head.w - 24.0f );
 

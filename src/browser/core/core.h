@@ -295,6 +295,8 @@ namespace browser {
 		uint64_t assets_model_groups = ~0ull;
 		int32_t assets_material_group = 0;
 		staple::text assets_paint_folder;
+		staple::text assets_model_twin;
+		bool assets_model_stand_in = false;
 		formats::material_info assets_material;
 		bool assets_is_material = false;
 		staple::list < int32_t > assets_material_rows;

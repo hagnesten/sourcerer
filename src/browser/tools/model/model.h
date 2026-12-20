@@ -13,4 +13,6 @@ namespace browser {
 
 	constexpr int32_t assets_paint_slot = 31;
 
+	constexpr int32_t assets_stand_in_size = 16384;
+
 }

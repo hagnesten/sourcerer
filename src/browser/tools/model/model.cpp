@@ -408,6 +408,29 @@ void browser::browser::assets_collect_skins ( int32_t index ) {
 
 void browser::browser::assets_load_model ( int32_t index ) {
 
+	const wchar_t* opened = assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( );
+
+	assets_model_twin.set ( L"" );
+	assets_model_stand_in = staple::find_folded ( opened, L"characters/models/" ) == 0 && assets_bytes.count ( ) < assets_stand_in_size;
+
+	if ( assets_model_stand_in ) {
+
+		staple::writer real_path;
+
+		real_path.add ( L"agents/models/" ).add ( opened + 18 );
+
+		int32_t twin = assets_find_entry ( real_path.text ( ) );
+		staple::list < uint8_t > real;
+
+		if ( twin >= 0 && formats::extract_asset ( assets_archive, twin, real ) ) {
+
+			assets_bytes = staple::move ( real );
+			assets_model_twin.set ( assets_archive.entries [ static_cast < size_t > ( twin ) ].path.get ( ) );
+
+		}
+
+	}
+
 	assets_has_model = formats::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
 	assets_model_revision++;
 	assets_skins.clear ( );
