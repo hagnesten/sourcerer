@@ -5,6 +5,7 @@
 #include "browser/tools/map/map.h"
 #include "browser/tools/finish/finish.h"
 #include "staple/strings/strings.h"
+#include "staple/utf8/utf8.h"
 #include "staple/clock/clock.h"
 #include "machine/keys/keys.h"
 
@@ -19,10 +20,17 @@ void browser::browser::draw_assets_tool ( math::rect area ) {
 	c.fill ( math::rect ( header.x, header.bottom ( ) - 1.0f, header.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	c.icon ( icons::PACKAGE, math::vec2 ( area.x + 19.0f, header.center ( ).y ), 12.0f, ink ( tone::INK_SOFT ) );
 
+	assets_index_poll ( );
+
 	if ( assets_archive.entries.empty ( ) )
 		summary.add ( L"No archive open" );
 	else
 		summary.add ( formats::format_name ( assets_archive.format ) ).add ( L", " ).number ( assets_shown.count ( ) ).add ( L" of " ).number ( assets_archive.entries.count ( ) ).add ( L" files shown" );
+
+	if ( assets_indexing ( ) )
+		summary.add ( L", indexing contents " ).number ( assets_index_percent ( ) ).add ( L"%" );
+	else if ( assets_index_ready ( ) && !assets_archive.entries.empty ( ) )
+		summary.add ( L", contents indexed" );
 
 	float summary_x = area.x + 32.0f;
 	float summary_w = c.text ( summary.text ( ), optics::font::SMALL, math::vec2 ( summary_x, header.center ( ).y ), ink ( tone::INK_SOFT ) );
@@ -116,12 +124,27 @@ void browser::browser::draw_assets ( math::rect area ) {
 
 	x = area.x + 10.0f;
 	y = second_bar.y + 4.0f;
-	text_field ( make_id ( "assets_filter" ), assets_filter, math::rect ( x, y, 200.0f, metric::field ), L"Filter by name", icons::FILTER, optics::font::UI );
+	text_field ( make_id ( "assets_filter" ), assets_filter, math::rect ( x, y, 200.0f, metric::field ), assets_contents ? L"Search inside files" : L"Filter by name", assets_contents ? icons::SEARCH : icons::FILTER, optics::font::UI );
 
 	if ( assets_filter.revision != assets_filter_revision )
 		assets_refilter ( );
 
-	x += 206.0f;
+	x += 204.0f;
+
+	const wchar_t* contents_label = L"Contents";
+
+	w = chip_width ( contents_label );
+
+	if ( gauge_chip ( make_id ( "assets_contents" ), math::rect ( x, y + 2.0f, w, chip_h ), contents_label, assets_contents, true ) ) {
+
+		assets_contents = !assets_contents;
+		assets_refilter ( );
+
+	}
+
+	x += w + 4.0f;
+	c.fill ( math::rect ( x, y + 6.0f, 1.0f, metric::field - 12.0f ), 0.0f, ink ( tone::LINE ) );
+	x += 5.0f;
 
 	const wchar_t* kinds [ 9 ] = { L"All", L"Textures", L"Meshes", L"Materials", L"Particles", L"Animations", L"Sounds", L"Text", L"Data" };
 	int32_t kind_values [ 9 ] = { -1, 2, 3, 5, 6, 7, 4, 1, 8 };
@@ -247,8 +270,14 @@ void browser::browser::draw_assets ( math::rect area ) {
 			if ( target != assets_previewed )
 				assets_select ( target );
 
-		} else if ( row.entry != assets_previewed )
-			assets_select ( row.entry );
+		} else {
+
+			if ( row.entry != assets_previewed )
+				assets_select ( row.entry );
+
+			assets_show_match ( );
+
+		}
 
 	}
 
@@ -335,20 +364,52 @@ void browser::browser::draw_assets ( math::rect area ) {
 		tone name_tone = missing ? tone::INK_FAINT : ( status == 2 ? tone::DANGER : tone::INK );
 
 		c.icon ( glyph, math::vec2 ( icon_x, cy ), 13.0f, ink ( missing ? tone::INK_FAINT : glyph_tone ) );
-		c.text ( row.label.get ( ), optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, x_path + w_path - name_x );
 
-		if ( missing )
+		if ( row.line >= 0 ) {
+
+			wchar_t preview [ formats::content_line_limit * 2 + 4 ];
+			const char* found = formats::content_string ( assets_index, row.line );
+			int32_t made = staple::wide_from_utf8 ( found, staple::text_length ( found ), preview, formats::content_line_limit * 2 );
+			float row_room = x_size - gap - name_x;
+			float label_room = math::floor ( row_room * assets_match_share );
+			const wchar_t* label = row.label.get ( );
+
+			if ( c.measure ( label, optics::font::UI ) > label_room )
+				for ( const wchar_t* at = row.label.get ( ); *at; at++ )
+					label = *at == L'/' ? at + 1 : label;
+
+			float label_w = c.text ( label, optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, label_room );
+
+			preview [ made > 0 ? made : 0 ] = 0;
+			c.text ( preview, optics::font::MONO, math::vec2 ( name_x + label_w + 16.0f, cy ), ink ( tone::INK_SOFT ), optics::align::LEFT, row_room - label_w - 16.0f );
+
+		} else
+			c.text ( row.label.get ( ), optics::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), optics::align::LEFT, x_path + w_path - name_x );
+
+		if ( missing && row.line < 0 )
 			c.text ( L"part missing", optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::WARNING ) );
-		else if ( status == 2 )
+		else if ( status == 2 && row.line < 0 )
 			c.text ( L"bad CRC", optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::DANGER ) );
-		else
+		else if ( row.line < 0 )
 			c.text ( formats::kind_name ( entry.kind ), optics::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::INK_FAINT ) );
 		c.text ( staple::writer ( ).bytes ( entry.size ).text ( ), optics::font::SMALL, math::vec2 ( x_size + w_size, cy ), ink ( tone::INK_SOFT ), optics::align::RIGHT );
 
 	}
 
-	if ( !total )
-		c.text ( assets_archive.entries.empty ( ) ? L"Type the path of an archive and press Open." : L"Nothing matches the filter.", optics::font::SMALL, math::vec2 ( list.x + 14.0f, list.y + 14.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, list.w - 28.0f );
+	if ( !total ) {
+
+		staple::writer empty;
+
+		if ( assets_archive.entries.empty ( ) )
+			empty.add ( L"Type the path of an archive and press Open." );
+		else if ( assets_contents && assets_filter.length && !assets_index_ready ( ) )
+			empty.add ( L"Indexing file contents, " ).number ( assets_index_percent ( ) ).add ( L"% done." );
+		else
+			empty.add ( assets_contents && assets_filter.length ? L"No file contains that text." : L"Nothing matches the filter." );
+
+		c.text ( empty.text ( ), optics::font::SMALL, math::vec2 ( list.x + 14.0f, list.y + 14.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, list.w - 28.0f );
+
+	}
 
 	c.pop_clip ( );
 	draw_scrollbar ( make_id ( "assets_bar" ), list, assets_scroll, static_cast < float > ( total ) + 1.0f, list.h / row_h );
@@ -400,8 +461,38 @@ void browser::browser::draw_assets_preview ( math::rect area ) {
 	else if ( assets_has_model && assets_model_stand_in )
 		detail.add ( L". The game ships this file as a placeholder cube and has no full model for it" );
 
-	c.text ( entry.path.get ( ), optics::font::MONO, math::vec2 ( head.x + 12.0f, head.y + row_h * 0.5f + 4.0f ), ink ( tone::FUNCTION ), optics::align::LEFT, head.w - 24.0f );
-	c.text ( detail.text ( ), optics::font::SMALL, math::vec2 ( head.x + 12.0f, head.y + row_h * 1.5f + 4.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, head.w - 24.0f );
+	float head_room = head.w - 24.0f;
+
+	if ( assets_is_resource ) {
+
+		float chip_h = metric::field - 4.0f;
+		int32_t users = assets_users_count ( assets_pick );
+		staple::writer links;
+
+		links.add ( L"Uses " ).number ( assets_uses_count ( ) ).add ( L", used by " );
+
+		if ( users >= 0 )
+			links.number ( users );
+		else
+			links.add ( L"\x2026" );
+
+		float links_w = chip_width ( links.text ( ) );
+		float chip_x = head.right ( ) - 10.0f - links_w;
+		float chip_y = math::floor ( head.y + ( head.h - chip_h ) * 0.5f );
+
+		if ( gauge_chip ( make_id ( "assets_links" ), math::rect ( chip_x, chip_y, links_w, chip_h ), links.text ( ), assets_inspect == 3, true ) ) {
+
+			assets_inspect = 3;
+			assets_inspect_scroll = scroller ( );
+
+		}
+
+		head_room = chip_x - head.x - 24.0f;
+
+	}
+
+	c.text ( entry.path.get ( ), optics::font::MONO, math::vec2 ( head.x + 12.0f, head.y + row_h * 0.5f + 4.0f ), ink ( tone::FUNCTION ), optics::align::LEFT, head_room );
+	c.text ( detail.text ( ), optics::font::SMALL, math::vec2 ( head.x + 12.0f, head.y + row_h * 1.5f + 4.0f ), ink ( tone::INK_FAINT ), optics::align::LEFT, head_room );
 
 	if ( assets_bytes.empty ( ) ) {
 
@@ -413,7 +504,7 @@ void browser::browser::draw_assets_preview ( math::rect area ) {
 
 	if ( assets_is_resource ) {
 
-		bool viewer = assets_has_model || assets_has_particles || assets_is_texture || assets_is_material || assets_is_vsnd || assets_has_source || assets_has_sound || !assets_lines.empty ( );
+		bool viewer = assets_has_model || assets_has_particles || assets_is_texture || assets_is_material || assets_is_vsnd || assets_is_events || assets_has_source || assets_has_sound || !assets_lines.empty ( );
 		math::rect strip ( body.x, body.y, body.w, metric::field + 8.0f );
 		const uint32_t glyphs [ 5 ] = { icons::PICTURE, icons::LIST, icons::CODE, icons::LINK, icons::CHIP };
 		const wchar_t* tips [ 5 ] = { L"Preview", L"Blocks", L"Data", L"References", L"Hex" };
@@ -494,6 +585,14 @@ void browser::browser::draw_assets_preview ( math::rect area ) {
 	if ( assets_is_vsnd ) {
 
 		draw_sound_view ( body );
+
+		return;
+
+	}
+
+	if ( assets_is_events ) {
+
+		draw_events_view ( body );
 
 		return;
 

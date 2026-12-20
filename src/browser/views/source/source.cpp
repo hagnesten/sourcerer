@@ -1,6 +1,7 @@
 #include "browser/views/source/source.h"
 #include "browser/views/browser/browser.h"
 #include "browser/tools/source/source.h"
+#include "browser/tools/search/search.h"
 #include "frame/style/icons/icons.h"
 #include "staple/utility/utility.h"
 
@@ -115,6 +116,17 @@ void browser::browser::draw_source_view ( math::rect body ) {
 	}
 
 	int32_t rows = assets_source_rows.count ( ) / 3;
+
+	for ( int32_t r = 0; assets_source_goto >= 0 && r < rows; r++ ) {
+
+		if ( assets_source_rows [ static_cast < size_t > ( r * 3 + 2 ) ] != assets_source_goto )
+			continue;
+
+		assets_source_scroll.target = static_cast < float > ( staple::max ( r - content_reveal_margin, 0 ) );
+		assets_source_goto = -1;
+
+	}
+
 	int32_t first = 0;
 	float shift = 0.0f;
 	bool doubled = false;
@@ -143,8 +155,11 @@ void browser::browser::draw_source_view ( math::rect body ) {
 
 		}
 
+		if ( line_index >= 0 && line_index == assets_source_mark )
+			c.fill ( math::rect ( view.x + gutter, y - row_h * 0.5f, view.w - gutter, row_h ), 0.0f, ink ( tone::SELECT ) );
+
 		if ( line_index >= 0 )
-			c.text ( staple::writer ( ).number ( line_index + 1 ).text ( ), optics::font::MONO, math::vec2 ( view.x + gutter - source_gutter_pad, y ), ink ( tone::INK_FAINT ), optics::align::RIGHT );
+			c.text ( staple::writer ( ).number ( line_index + 1 ).text ( ), optics::font::MONO, math::vec2 ( view.x + gutter - source_gutter_pad, y ), ink ( line_index == assets_source_mark ? tone::INK : tone::INK_FAINT ), optics::align::RIGHT );
 
 		c.text ( line.text ( ), optics::font::MONO, math::vec2 ( view.x + gutter + 10.0f, y ), ink ( tone::INK ), optics::align::LEFT, view.w - gutter - 24.0f );
 

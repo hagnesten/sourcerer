@@ -185,11 +185,13 @@ void browser::browser::assets_adopt ( formats::asset_archive& made, const wchar_
 
 	}
 
+	assets_index_stop ( );
 	assets_open_path.set ( path );
 	formats::release_archive ( assets_archive );
 	assets_archive = staple::move ( made );
 	assets_catalog = formats::item_catalog ( );
 	assets_catalog_tried = false;
+	assets_event_foreign_loaded = false;
 	assets_pick = -1;
 	assets_previewed = -2;
 	assets_kind = -1;
@@ -199,6 +201,7 @@ void browser::browser::assets_adopt ( formats::asset_archive& made, const wchar_
 	assets_verify_at = -1;
 	assets_verify_chunk = -1;
 	assets_resort ( );
+	assets_index_start ( );
 	show_assets ( );
 
 	if ( remember )
@@ -271,6 +274,34 @@ void browser::browser::assets_refilter ( ) {
 
 	bool flat = assets_kind >= 0 || assets_filter.length > 0;
 	staple::list < staple::text > stack;
+
+	if ( assets_contents && assets_filter.length ) {
+
+		if ( !assets_index_ready ( ) )
+			return;
+
+		formats::content_search ( assets_index, assets_filter.text, assets_content_hits );
+
+		for ( int32_t k = 0; k < assets_order.count ( ); k++ ) {
+
+			int32_t index = assets_order [ static_cast < size_t > ( k ) ];
+			int32_t hit = index < assets_content_hits.count ( ) ? assets_content_hits [ static_cast < size_t > ( index ) ] : -1;
+
+			if ( hit < 0 || ( assets_kind >= 0 && static_cast < int32_t > ( assets_archive.entries [ static_cast < size_t > ( index ) ].kind ) != assets_kind ) )
+				continue;
+
+			asset_row& made = assets_rows.emplace ( );
+
+			assets_shown.push ( index );
+			made.entry = index;
+			made.line = hit;
+			made.label.set ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ) );
+
+		}
+
+		return;
+
+	}
 
 	for ( int32_t k = 0; k < assets_order.count ( ); k++ ) {
 
@@ -414,6 +445,11 @@ void browser::browser::assets_select ( int32_t index ) {
 	assets_is_vsnd = false;
 	assets_has_pcm = false;
 	assets_seek_resume = false;
+	assets_is_events = false;
+	assets_events_export_at = -1;
+	assets_source_goto = -1;
+	assets_source_mark = -1;
+	assets_kv3_mark = -1;
 	assets_has_source = false;
 	assets_has_particles = false;
 	assets_tex_image = formats::texture_image ( );
@@ -468,6 +504,9 @@ void browser::browser::assets_select ( int32_t index ) {
 		return;
 
 	}
+
+	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vsndevts_c" ) && assets_load_events_view ( ) )
+		return;
 
 	if ( formats::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmat_c" ) ) {
 

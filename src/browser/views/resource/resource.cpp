@@ -170,7 +170,9 @@ void browser::browser::draw_inspect_data ( math::rect body ) {
 		float cy = ry + row_h * 0.5f;
 		math::rect line ( list.x, ry, list.w, row_h );
 
-		if ( line.contains ( mouse ) && list.contains ( mouse ) )
+		if ( assets_kv3_text && first + k == assets_kv3_mark )
+			c.fill ( line, 0.0f, ink ( tone::SELECT ) );
+		else if ( line.contains ( mouse ) && list.contains ( mouse ) )
 			c.fill ( line, 0.0f, ink ( tone::HOVER ) );
 
 		if ( assets_kv3_text ) {
@@ -234,52 +236,71 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 
 	link::painter& c = paint ( );
 	float row_h = metric::list_row;
-	math::rect bar ( body.x, body.y, body.w, metric::field + 8.0f );
-	math::rect list ( body.x, bar.bottom ( ), body.w, body.bottom ( ) - bar.bottom ( ) );
-	bool scanning = assets_users_at >= 0;
+	math::rect list = body;
+	bool ready = assets_index_ready ( );
+	staple::list < const wchar_t* > names;
+	staple::list < int32_t > targets;
 
-	if ( scanning )
-		assets_users_step ( );
+	if ( ready && assets_pick >= 0 && assets_pick + 1 < assets_index.uses_from.count ( ) ) {
 
-	c.fill ( bar, 0.0f, ink ( tone::BASE ) );
-	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+		for ( int32_t k = assets_index.uses_from [ static_cast < size_t > ( assets_pick ) ]; k < assets_index.uses_from [ static_cast < size_t > ( assets_pick ) + 1 ]; k++ ) {
 
-	staple::writer status;
+			int32_t used = assets_index.uses [ static_cast < size_t > ( k ) ];
 
-	status.number ( assets_resource.references.count ( ) ).add ( assets_resource.references.count ( ) == 1 ? L" file used" : L" files used" );
+			names.push ( assets_archive.entries [ static_cast < size_t > ( used ) ].path.get ( ) );
+			targets.push ( used );
 
-	if ( assets_users_for == assets_pick ) {
-
-		status.add ( L", used by " ).number ( assets_users.count ( ) );
-
-		if ( scanning )
-			status.add ( L" (searching " ).number ( assets_users_at * 100 / staple::max ( assets_archive.entries.count ( ), 1 ) ).add ( L"%)" );
+		}
 
 	}
 
-	c.text ( status.text ( ), optics::font::SMALL, math::vec2 ( bar.x + 12.0f, bar.center ( ).y ), ink ( tone::INK_FAINT ) );
+	for ( const formats::resource_reference& reference : assets_resource.references ) {
 
-	if ( icon_button ( make_id ( "inspect_used_by" ), math::vec2 ( bar.right ( ) - 10.0f - assets_tool_button * 0.5f, bar.center ( ).y ), assets_tool_button, icons::SEARCH, 12.0f, L"Find files that use this one" ) && !scanning ) {
+		if ( ready && formats::content_find_reference ( assets_archive, assets_index, reference.name.get ( ) ) >= 0 )
+			continue;
 
-		assets_users.clear ( );
-		assets_users_for = assets_pick;
-		assets_users_at = 0;
+		names.push ( reference.name.get ( ) );
+		targets.push ( ready ? -2 : -1 );
 
 	}
 
-	int32_t refs = assets_resource.references.count ( );
-	bool show_users = assets_users_for == assets_pick && ( !assets_users.empty ( ) || scanning || assets_users_at < 0 );
-	int32_t total = refs + ( show_users ? 1 + assets_users.count ( ) : 0 );
+	int32_t refs = names.count ( );
+	int32_t users_at = ready && assets_pick >= 0 && assets_pick + 1 < assets_index.users_from.count ( ) ? assets_index.users_from [ static_cast < size_t > ( assets_pick ) ] : 0;
+	int32_t users = ready ? staple::max ( assets_users_count ( assets_pick ), 0 ) : 0;
+	int32_t uses_rows = staple::max ( refs, 1 );
+	int32_t users_rows = ready ? staple::max ( users, 1 ) : 1;
+	int32_t users_head = 1 + uses_rows;
+	int32_t total = 1 + uses_rows + 1 + users_rows;
 	int32_t first = 0;
 	float shift = 0.0f;
 	bool doubled = false;
+
+	c.fill ( list, 0.0f, ink ( tone::BASE ) );
+
 	int32_t picked = gauge_list ( "inspect_refs", list, assets_inspect_scroll, total, first, shift, doubled );
 
-	if ( picked >= 0 && picked < refs )
-		assets_open_reference ( assets_resource.references [ static_cast < size_t > ( picked ) ].name.get ( ) );
-	else if ( picked > refs && picked - refs - 1 < assets_users.count ( ) ) {
+	if ( picked >= 1 && picked - 1 < refs ) {
 
-		int32_t target = assets_users [ static_cast < size_t > ( picked - refs - 1 ) ];
+		int32_t target = targets [ static_cast < size_t > ( picked - 1 ) ];
+
+		if ( target >= 0 ) {
+
+			assets_reveal ( target );
+			assets_select ( target );
+			assets_inspect = 3;
+
+		} else if ( target == -1 )
+			assets_open_reference ( names [ static_cast < size_t > ( picked - 1 ) ] );
+		else
+			assets_note.set ( L"That file is not in this archive." );
+
+		return;
+
+	}
+
+	if ( picked > users_head && picked - users_head - 1 < users ) {
+
+		int32_t target = assets_index.users [ static_cast < size_t > ( users_at + picked - users_head - 1 ) ];
 
 		assets_reveal ( target );
 		assets_select ( target );
@@ -298,9 +319,31 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 		float cy = ry + row_h * 0.5f;
 		math::rect line ( list.x, ry, list.w, row_h );
 
-		if ( row == refs ) {
+		if ( row == 0 || row == users_head ) {
 
-			c.text ( L"Used by", optics::font::SMALL_STRONG, math::vec2 ( list.x + 12.0f, cy ), ink ( tone::INK_SOFT ) );
+			bool uses = row == 0;
+			float head_w = c.text ( uses ? L"Uses" : L"Used by", optics::font::SMALL_STRONG, math::vec2 ( list.x + 12.0f, cy ), ink ( tone::INK_SOFT ) );
+			staple::writer count;
+
+			if ( uses || ready )
+				count.number ( uses ? refs : users );
+			else
+				count.add ( L"indexing the archive, " ).number ( assets_index_percent ( ) ).add ( L"%" );
+
+			c.text ( count.text ( ), optics::font::SMALL, math::vec2 ( list.x + 12.0f + head_w + 8.0f, cy ), ink ( tone::INK_FAINT ) );
+
+			continue;
+
+		}
+
+		bool in_uses = row < users_head;
+		int32_t slot = in_uses ? row - 1 : row - users_head - 1;
+
+		if ( ( in_uses && slot >= refs ) || ( !in_uses && slot >= users ) ) {
+
+			const wchar_t* none = in_uses ? L"This file does not reference any other file." : ( ready ? L"No file in this archive uses this one." : L"The list fills in when indexing finishes." );
+
+			c.text ( none, optics::font::SMALL, math::vec2 ( list.x + 34.0f, cy ), ink ( tone::INK_FAINT ), optics::align::LEFT, list.w - 46.0f );
 
 			continue;
 
@@ -309,15 +352,13 @@ void browser::browser::draw_inspect_references ( math::rect body ) {
 		if ( line.contains ( mouse ) && list.contains ( mouse ) )
 			c.fill ( line, 0.0f, ink ( tone::HOVER ) );
 
-		const wchar_t* name = row < refs ? assets_resource.references [ static_cast < size_t > ( row ) ].name.get ( ) : assets_archive.entries [ static_cast < size_t > ( assets_users [ static_cast < size_t > ( row - refs - 1 ) ] ) ].path.get ( );
+		const wchar_t* name = in_uses ? names [ static_cast < size_t > ( slot ) ] : assets_archive.entries [ static_cast < size_t > ( assets_index.users [ static_cast < size_t > ( users_at + slot ) ] ) ].path.get ( );
+		bool present = !in_uses || targets [ static_cast < size_t > ( slot ) ] != -2;
 
-		c.icon ( row < refs ? icons::LINK : icons::BACK, math::vec2 ( list.x + 20.0f, cy ), 11.0f, ink ( tone::INK_FAINT ) );
-		c.text ( name, optics::font::MONO, math::vec2 ( list.x + 34.0f, cy ), ink ( tone::FUNCTION ), optics::align::LEFT, list.w - 46.0f );
+		c.icon ( in_uses ? icons::LINK : icons::BACK, math::vec2 ( list.x + 20.0f, cy ), 11.0f, ink ( tone::INK_FAINT ) );
+		c.text ( name, optics::font::MONO, math::vec2 ( list.x + 34.0f, cy ), ink ( present ? tone::FUNCTION : tone::INK_FAINT ), optics::align::LEFT, list.w - 46.0f );
 
 	}
-
-	if ( !total )
-		c.text ( L"This file does not reference any other file.", optics::font::SMALL, math::vec2 ( list.x + 14.0f, list.y + 16.0f ), ink ( tone::INK_FAINT ) );
 
 	c.pop_clip ( );
 	draw_scrollbar ( make_id ( "inspect_refs_bar" ), list, assets_inspect_scroll, static_cast < float > ( total ) + 1.0f, list.h / row_h );

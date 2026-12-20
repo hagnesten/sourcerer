@@ -8,6 +8,8 @@ void browser::browser::assets_stash_tab ( ) {
 	if ( assets_tab < 0 || assets_tab >= assets_tabs.count ( ) )
 		return;
 
+	assets_index_stop ( );
+
 	archive_tab& tab = assets_tabs [ static_cast < size_t > ( assets_tab ) ];
 
 	tab.archive = staple::move ( assets_archive );
@@ -49,6 +51,7 @@ void browser::browser::assets_restore_tab ( int32_t index ) {
 	assets_open_path = tab.path;
 	assets_catalog = formats::item_catalog ( );
 	assets_catalog_tried = false;
+	assets_event_foreign_loaded = false;
 	assets_order = staple::move ( tab.order );
 	assets_open_folders = staple::move ( tab.open_folders );
 	assets_status = staple::move ( tab.status );
@@ -58,6 +61,7 @@ void browser::browser::assets_restore_tab ( int32_t index ) {
 	assets_refilter ( );
 	assets_previewed = -2;
 	assets_select ( tab.pick );
+	assets_index_start ( );
 
 	if ( tab.pick < 0 )
 		assets_pick = -1;
@@ -81,6 +85,7 @@ void browser::browser::assets_close_tab ( int32_t index ) {
 
 	if ( index == assets_tab ) {
 
+		assets_index_stop ( );
 		formats::release_archive ( assets_archive );
 		assets_archive = formats::asset_archive ( );
 		assets_tabs.remove_at ( static_cast < size_t > ( index ) );

@@ -125,6 +125,8 @@ namespace formats {
 
 	bool extract_asset ( const asset_archive& archive, int32_t index, staple::list < uint8_t >& out );
 
+	const uint8_t* stored_view ( const asset_archive& archive, int32_t index, uint64_t& size );
+
 	int32_t compare_segment ( const wchar_t* a, int32_t a_length, const wchar_t* b, int32_t b_length );
 
 	int32_t compare_entries ( const asset_entry& a, const asset_entry& b, const sort_options& options );
