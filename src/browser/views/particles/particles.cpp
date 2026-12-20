@@ -63,6 +63,21 @@ void browser::browser::draw_particle_view ( math::rect body ) {
 	if ( icon_button ( make_id ( "particle_panel" ), math::vec2 ( right, cy ), assets_tool_button, icons::LAYERS, 12.0f, assets_particle_panel ? L"Hide the system's modules" : L"Show the system's modules" ) )
 		assets_particle_panel = !assets_particle_panel;
 
+	right -= assets_tool_button;
+
+	if ( icon_button ( make_id ( "particle_kiln" ), math::vec2 ( right, cy ), assets_tool_button, icons::OPEN_FILE, 12.0f, L"Open in Kiln with the files it uses" ) )
+		assets_open_in_kiln ( );
+
+	right -= assets_tool_button;
+
+	if ( icon_button ( make_id ( "particle_text" ), math::vec2 ( right, cy ), assets_tool_button, icons::CODE, 12.0f, L"Edit the KeyValues3 text" ) ) {
+
+		assets_inspect = 2;
+		assets_kv3_text = true;
+		assets_edit_begin ( );
+
+	}
+
 	services::particle_editing* editing = static_cast < services::particle_editing* > ( owner->service ( services::particle_editor_name ) );
 
 	if ( editing ) {

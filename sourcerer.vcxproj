@@ -41,7 +41,11 @@
     <ClCompile Include="src\browser\harness\archive_test\archive_test.cpp" />
     <ClCompile Include="src\browser\harness\assets_test\assets_test.cpp" />
     <ClCompile Include="src\browser\tools\actions\actions.cpp" />
+    <ClCompile Include="src\browser\tools\editor\editor.cpp" />
     <ClCompile Include="src\browser\tools\events\events.cpp" />
+    <ClCompile Include="src\browser\tools\kiln\kiln.cpp" />
+    <ClCompile Include="src\browser\tools\pack\pack.cpp" />
+    <ClCompile Include="src\browser\tools\repack\repack.cpp" />
     <ClCompile Include="src\browser\tools\bsp_preview\bsp_preview.cpp" />
     <ClCompile Include="src\browser\tools\gltf\gltf.cpp" />
     <ClCompile Include="src\browser\tools\inspect\inspect.cpp" />
@@ -56,7 +60,9 @@
     <ClCompile Include="src\browser\tools\texture\texture.cpp" />
     <ClCompile Include="src\browser\tools\verify\verify.cpp" />
     <ClCompile Include="src\browser\views\browser\browser.cpp" />
+    <ClCompile Include="src\browser\views\editor\editor.cpp" />
     <ClCompile Include="src\browser\views\events\events.cpp" />
+    <ClCompile Include="src\browser\views\pack\pack.cpp" />
     <ClCompile Include="src\browser\views\material\material.cpp" />
     <ClCompile Include="src\browser\views\model\model.cpp" />
     <ClCompile Include="src\browser\views\particles\particles.cpp" />
@@ -188,7 +194,11 @@
     <ClInclude Include="src\browser\harness\archive_test\archive_test.h" />
     <ClInclude Include="src\browser\harness\assets_test\assets_test.h" />
     <ClInclude Include="src\browser\tools\actions\actions.h" />
+    <ClInclude Include="src\browser\tools\editor\editor.h" />
     <ClInclude Include="src\browser\tools\events\events.h" />
+    <ClInclude Include="src\browser\tools\kiln\kiln.h" />
+    <ClInclude Include="src\browser\tools\pack\pack.h" />
+    <ClInclude Include="src\browser\tools\repack\repack.h" />
     <ClInclude Include="src\browser\tools\bsp_preview\bsp_preview.h" />
     <ClInclude Include="src\browser\tools\gltf\gltf.h" />
     <ClInclude Include="src\browser\tools\inspect\inspect.h" />
@@ -203,7 +213,9 @@
     <ClInclude Include="src\browser\tools\texture\texture.h" />
     <ClInclude Include="src\browser\tools\verify\verify.h" />
     <ClInclude Include="src\browser\views\browser\browser.h" />
+    <ClInclude Include="src\browser\views\editor\editor.h" />
     <ClInclude Include="src\browser\views\events\events.h" />
+    <ClInclude Include="src\browser\views\pack\pack.h" />
     <ClInclude Include="src\browser\views\material\material.h" />
     <ClInclude Include="src\browser\views\model\model.h" />
     <ClInclude Include="src\browser\views\particles\particles.h" />

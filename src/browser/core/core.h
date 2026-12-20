@@ -108,6 +108,22 @@ namespace browser {
 
 		};
 
+		struct edited_file {
+
+			staple::text archive;
+			staple::text path;
+			staple::list < uint8_t > bytes;
+
+		};
+
+		struct edit_step {
+
+			staple::list < wchar_t > text;
+			int32_t caret = 0;
+			int32_t anchor = 0;
+
+		};
+
 		const link::about& describe ( ) const override;
 
 		void attach ( link::host& owner_host ) override;
@@ -133,6 +149,10 @@ namespace browser {
 		void lost_device ( ) override;
 
 		bool key ( uint32_t code ) override;
+
+		bool typed ( wchar_t value ) override;
+
+		void path_chosen ( const wchar_t* path ) override;
 
 		double wake ( double now ) const override;
 
@@ -295,6 +315,64 @@ namespace browser {
 		void assets_export_source ( );
 
 		void draw_source_view ( math::rect body );
+
+		void draw_pack_bar ( math::rect bar );
+
+		void assets_pack_folder ( );
+
+		bool assets_kiln_file ( staple::writer& out ) const;
+
+		void assets_kiln_setup ( );
+
+		void assets_kiln_save ( );
+
+		bool assets_kiln_target ( ) const;
+
+		bool assets_kiln_extract ( staple::writer& main_file, int32_t& count );
+
+		void assets_open_in_kiln ( );
+
+		bool assets_can_edit ( ) const;
+
+		void assets_edit_begin ( );
+
+		void assets_edit_close ( bool keep );
+
+		void assets_edit_relines ( );
+
+		void assets_edit_remember ( bool typing );
+
+		void assets_edit_restore ( bool redo );
+
+		void assets_edit_insert ( const wchar_t* text, int32_t count );
+
+		void assets_edit_erase ( int32_t from, int32_t to );
+
+		int32_t assets_edit_line_of ( int32_t at ) const;
+
+		int32_t assets_edit_line_end ( int32_t line ) const;
+
+		int32_t assets_edit_column_of ( int32_t at ) const;
+
+		int32_t assets_edit_at_column ( int32_t line, int32_t column ) const;
+
+		void assets_edit_move ( int32_t to, bool extend );
+
+		bool assets_edit_key ( uint32_t code );
+
+		void assets_edit_copy ( bool cut );
+
+		void assets_edit_paste ( );
+
+		bool assets_edit_commit ( staple::list < uint8_t >& out );
+
+		void assets_edit_save ( );
+
+		void assets_repack ( );
+
+		void assets_drop_written ( const wchar_t* base );
+
+		void draw_source_editor ( math::rect body );
 
 		void draw_assets_inspector ( math::rect body, bool viewer );
 
@@ -609,6 +687,36 @@ namespace browser {
 		bool assets_source_wrap = true;
 		int32_t assets_source_columns = 0;
 		staple::list < int32_t > assets_source_rows;
+		link::field assets_pack_path;
+		link::field assets_kiln_path;
+		uint32_t assets_kiln_revision = 0;
+		bool assets_kiln_loaded = false;
+		int32_t assets_pack_version = 2;
+		int32_t assets_pick_target = 0;
+		bool assets_edit_on = false;
+		bool assets_edit_kv3 = false;
+		bool assets_edit_focus = false;
+		bool assets_edit_dirty = false;
+		bool assets_edit_reveal = false;
+		bool assets_edit_typing = false;
+		bool assets_edit_crlf = false;
+		bool assets_edit_bom = false;
+		int32_t assets_edit_entry = -1;
+		int32_t assets_edit_caret = 0;
+		int32_t assets_edit_anchor = 0;
+		int32_t assets_edit_goal = -1;
+		int32_t assets_edit_column = 0;
+		int32_t assets_edit_page = 20;
+		staple::list < wchar_t > assets_edit_text;
+		staple::list < int32_t > assets_edit_lines;
+		staple::list < uint8_t > assets_edit_original;
+		staple::list < wchar_t > assets_edit_clip;
+		staple::list < edit_step > assets_edit_undo;
+		staple::list < edit_step > assets_edit_redo;
+		staple::text assets_edit_path;
+		staple::text assets_edit_problem;
+		staple::list < edited_file > assets_edits;
+		link::scroller assets_edit_scroll;
 		int32_t assets_tex_revision = 0;
 		int32_t assets_tex_uploaded = -1;
 		uint32_t assets_tex_stamp = 0xFFFFFFFFu;

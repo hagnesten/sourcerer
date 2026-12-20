@@ -7,6 +7,7 @@
 #include "machine/keys/keys.h"
 #include "staple/files/files.h"
 #include "browser/tools/showroom/showroom.h"
+#include "browser/tools/pack/pack.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/clock/clock.h"
@@ -134,7 +135,47 @@ bool browser::browser::key ( uint32_t code ) {
 
 	}
 
+	if ( assets_edit_on && assets_edit_focus && !owner->editing ( ) && assets_edit_key ( code ) ) {
+
+		redraw ( 2 );
+
+		return true;
+
+	}
+
 	return false;
+
+}
+
+bool browser::browser::typed ( wchar_t value ) {
+
+	if ( !assets_edit_on || !assets_edit_focus || owner->editing ( ) )
+		return false;
+
+	const link::input& held = owner->now ( );
+
+	if ( value != L'\t' && ( value < 32 || value == 127 || ( held.control && !held.alt ) ) )
+		return false;
+
+	assets_edit_remember ( true );
+	assets_edit_insert ( &value, 1 );
+	redraw ( 2 );
+
+	return true;
+
+}
+
+void browser::browser::path_chosen ( const wchar_t* path ) {
+
+	if ( assets_pick_target == pick_export )
+		set_field_text ( assets_folder, path );
+	else if ( assets_pick_target == pick_pack )
+		set_field_text ( assets_pack_path, path );
+	else if ( assets_pick_target == pick_kiln )
+		set_field_text ( assets_kiln_path, path );
+
+	assets_pick_target = pick_none;
+	redraw ( 2 );
 
 }
 
@@ -281,6 +322,28 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		assets_particle_panel = !assets_particle_panel;
 	else if ( staple::same_text ( word, L"vpk" ) )
 		assets_command ( rest );
+	else if ( staple::same_text ( word, L"kilnextract" ) ) {
+
+		staple::writer main_file;
+		int32_t count = 0;
+		bool done = assets_kiln_extract ( main_file, count );
+
+		assets_note.set ( done ? staple::writer ( ).add ( L"Extracted " ).number ( count ).add ( L" files to " ).add ( main_file.text ( ) ).text ( ) : L"The file could not be extracted for Kiln." );
+		log ( done ? link::note::GOOD : link::note::WARN, assets_note.get ( ) );
+
+	} else if ( staple::same_text ( word, L"chosen" ) ) {
+
+		wchar_t target [ 32 ];
+
+		line.next ( target, 32 );
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		assets_pick_target = staple::same_text ( target, L"export" ) ? pick_export : ( staple::same_text ( target, L"pack" ) ? pick_pack : ( staple::same_text ( target, L"kiln" ) ? pick_kiln : pick_none ) );
+		path_chosen ( line.cursor ? line.cursor : L"" );
+
+	}
 	else if ( staple::same_text ( word, L"mapreport" ) ) {
 
 		wchar_t target [ 400 ];
