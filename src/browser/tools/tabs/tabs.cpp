@@ -153,7 +153,7 @@ void browser::browser::draw_assets_tabs ( math::rect area ) {
 	if ( assets_archive.format == formats::archive_format::VPK && !assets_archive.entries.empty ( ) && icon_button ( make_id ( "assets_tab_mount" ), math::vec2 ( x + 36.0f, area.center ( ).y + 1.0f ), 22.0f, icons::LAYERS, 11.0f, L"Mount a VPK on top of this archive, such as your own models or a mod" ) ) {
 
 		assets_pick_target = pick_mount;
-		ask ( link::request::PICK_FILE, L"Source VPKs\x0001*.vpk\x0001All files\x0001*.*" );
+		ask ( link::request::PICK_FILE, L"Source VPKs\x0001*.vpk\x0001" L"All files\x0001*.*" );
 
 	}
 

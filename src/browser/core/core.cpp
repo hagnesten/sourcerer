@@ -72,7 +72,7 @@ void browser::browser::run ( int32_t index ) {
 	show_assets ( );
 
 	if ( index == command_open )
-		ask ( link::request::OPEN_FILE, L"Game archives\x0001*.vpk;*.pak;*.utoc;*.unity3d;*.bundle;*.assets\x0001All files\x0001*.*" );
+		ask ( link::request::OPEN_FILE, L"Game archives\x0001*.vpk;*.pak;*.utoc;*.unity3d;*.bundle;*.assets\x0001" L"All files\x0001*.*" );
 
 }
 

@@ -67,7 +67,7 @@ void browser::browser::draw_pack_bar ( math::rect bar ) {
 	if ( icon_button ( make_id ( "assets_kiln_browse" ), math::vec2 ( x, cy ), assets_tool_button, icons::FOLDER_OPEN, 13.0f, L"Browse for Kiln.exe" ) ) {
 
 		assets_pick_target = pick_kiln;
-		ask ( link::request::PICK_FILE, L"Programs\x0001*.exe\x0001All files\x0001*.*" );
+		ask ( link::request::PICK_FILE, L"Programs\x0001*.exe\x0001" L"All files\x0001*.*" );
 
 	}
 
