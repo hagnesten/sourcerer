@@ -22,11 +22,19 @@ namespace formats {
 
 	};
 
+	struct material_dynamic {
+
+		staple::text name;
+		staple::list < uint8_t > code;
+
+	};
+
 	struct material_info {
 
 		staple::text name;
 		staple::text shader;
 		staple::list < material_param > params;
+		staple::list < material_dynamic > dynamics;
 
 	};
 

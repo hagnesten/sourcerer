@@ -827,9 +827,25 @@ void formats::kv3_value_text ( const kv3_document& document, int32_t node, stapl
 		out.add ( item.integer ? L"true" : L"false" );
 	else if ( item.kind == kv3_kind::INTEGER )
 		out.number ( item.integer );
-	else if ( item.kind == kv3_kind::BLOB )
+	else if ( item.kind == kv3_kind::BLOB ) {
+
 		out.add ( L"binary block " ).number ( item.integer );
-	else
+
+		if ( item.integer >= 0 && item.integer < document.blobs.count ( ) ) {
+
+			const staple::list < uint8_t >& blob = document.blobs [ static_cast < size_t > ( item.integer ) ];
+
+			out.add ( L", " ).number ( blob.count ( ) ).add ( L" bytes:" );
+
+			for ( int32_t i = 0; i < blob.count ( ) && i < kv3_blob_shown; i++ )
+				out.add ( L" " ).hex ( blob [ static_cast < size_t > ( i ) ], 2 );
+
+			if ( blob.count ( ) > kv3_blob_shown )
+				out.add ( L" \x2026" );
+
+		}
+
+	} else
 		out.add ( L"null" );
 
 }

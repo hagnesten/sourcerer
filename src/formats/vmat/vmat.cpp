@@ -87,6 +87,23 @@ bool formats::read_material ( const uint8_t* data, uint64_t size, material_info&
 
 	}
 
+	int32_t dynamics = kv3_child ( document, 0, L"m_dynamicParams" );
+
+	for ( int32_t i = 0; i < kv3_count ( document, dynamics ); i++ ) {
+
+		int32_t item = kv3_element ( document, dynamics, i );
+		const staple::list < uint8_t >* code = kv3_blob ( document, item, L"m_value" );
+
+		if ( !code )
+			continue;
+
+		material_dynamic& made = out.dynamics.emplace ( );
+
+		made.name.set ( kv3_string ( document, item, L"m_name" ) );
+		made.code = *code;
+
+	}
+
 	return !out.shader.empty ( );
 
 }

@@ -23,6 +23,8 @@ namespace formats {
 
 	constexpr int32_t kv3_string_shown = 400;
 
+	constexpr int32_t kv3_blob_shown = 256;
+
 	enum class kv3_kind : uint8_t {
 
 		NONE,
