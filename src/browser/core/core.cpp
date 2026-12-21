@@ -180,6 +180,8 @@ void browser::browser::path_chosen ( const wchar_t* path ) {
 		set_field_text ( assets_pack_path, path );
 	else if ( assets_pick_target == pick_kiln )
 		set_field_text ( assets_kiln_path, path );
+	else if ( assets_pick_target == pick_mount )
+		assets_mount ( path );
 
 	assets_pick_target = pick_none;
 	redraw ( 2 );
@@ -559,7 +561,21 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	} else if ( staple::same_text ( word, L"stance" ) )
 		assets_hold_pick_move ( static_cast < int32_t > ( line.number ( ) ) );
-	else if ( staple::same_text ( word, L"holdclip" ) ) {
+	else if ( staple::same_text ( word, L"mount" ) ) {
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		assets_mount ( line.cursor ? line.cursor : L"" );
+
+	} else if ( staple::same_text ( word, L"entry" ) ) {
+
+		wchar_t path [ 400 ];
+
+		line.next ( path, 400 );
+		assets_select ( assets_find_entry ( path ) );
+
+	} else if ( staple::same_text ( word, L"holdclip" ) ) {
 
 		wchar_t path [ 400 ];
 

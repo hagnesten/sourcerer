@@ -7,6 +7,7 @@ Sourcerer is a browser for Source and Source 2 game archives, written from scrat
 ## Archives
 - Source 2 VPK (v2, `_dir` with parts), Source 1 VPK (v1 and v2), loose folders.
 - Several archives open at once in tabs. Archives with 145,000 files (CS2 `pak01_dir.vpk`) list instantly and index their contents in the background.
+- Mount another VPK on top of an open game VPK (the layers button beside the tabs). Its files join the archive and replace game files with the same path, so your own agents, weapons or mods browse, animate and hold weapons with the game's content.
 - Export one file or a whole folder, decoded or as stored.
 
 ## Viewers

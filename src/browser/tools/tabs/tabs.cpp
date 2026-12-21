@@ -1,4 +1,5 @@
 #include "browser/tools/tabs/tabs.h"
+#include "browser/tools/pack/pack.h"
 #include "frame/style/icons/icons.h"
 #include "browser/views/browser/browser.h"
 #include "staple/strings/strings.h"
@@ -148,6 +149,13 @@ void browser::browser::draw_assets_tabs ( math::rect area ) {
 
 	if ( icon_button ( make_id ( "assets_tab_add" ), math::vec2 ( x + 12.0f, area.center ( ).y + 1.0f ), 22.0f, icons::ADD, 10.0f, L"Open another archive" ) )
 		run ( command_open );
+
+	if ( assets_archive.format == formats::archive_format::VPK && !assets_archive.entries.empty ( ) && icon_button ( make_id ( "assets_tab_mount" ), math::vec2 ( x + 36.0f, area.center ( ).y + 1.0f ), 22.0f, icons::LAYERS, 11.0f, L"Mount a VPK on top of this archive, such as your own models or a mod" ) ) {
+
+		assets_pick_target = pick_mount;
+		ask ( link::request::PICK_FILE, L"Source VPKs\x0001*.vpk\x0001All files\x0001*.*" );
+
+	}
 
 	if ( close >= 0 )
 		assets_close_tab ( close );

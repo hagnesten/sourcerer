@@ -90,6 +90,7 @@ namespace formats {
 		staple::list < asset_entry > entries;
 		staple::text note;
 		staple::list < uint64_t > lookup;
+		staple::list < staple::text > mounts;
 
 	};
 

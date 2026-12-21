@@ -12,4 +12,6 @@ namespace browser {
 
 	constexpr int32_t pick_kiln = 3;
 
+	constexpr int32_t pick_mount = 4;
+
 }

@@ -436,6 +436,8 @@ namespace browser {
 
 		bool assets_open_file ( const wchar_t* path, formats::asset_archive& made );
 
+		bool assets_mount ( const wchar_t* path );
+
 		void assets_open_companion ( );
 
 		bool assets_load_map ( int32_t index );

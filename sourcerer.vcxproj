@@ -191,6 +191,7 @@
     <ClCompile Include="src\formats\nm_clip\nm_clip.cpp" />
     <ClCompile Include="src\browser\tools\hold\hold.cpp" />
     <ClCompile Include="src\browser\views\hold\hold.cpp" />
+    <ClCompile Include="src\browser\tools\mount\mount.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\browser\common\effect_load\effect_load.h" />
@@ -367,6 +368,7 @@
     <ClInclude Include="src\formats\nm_clip\nm_clip.h" />
     <ClInclude Include="src\browser\tools\hold\hold.h" />
     <ClInclude Include="src\browser\views\hold\hold.h" />
+    <ClInclude Include="src\browser\tools\mount\mount.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\optics\shaders\ui_vs.hlsl">
