@@ -91,6 +91,7 @@ namespace formats {
 		staple::text note;
 		staple::list < uint64_t > lookup;
 		staple::list < staple::text > mounts;
+		staple::list < int32_t > mount_parts;
 
 	};
 

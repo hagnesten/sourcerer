@@ -542,6 +542,7 @@ void browser::browser::assets_hold_set_weapon ( int32_t entry ) {
 
 	}
 
+	assets_fx_set ( assets_fx_pack_effect ( entry ) );
 	assets_hold_pick_move ( assets_hold_move >= 0 ? assets_hold_move : 0 );
 
 }
@@ -550,6 +551,7 @@ void browser::browser::assets_hold_stop ( ) {
 
 	assets_hold_active = false;
 	assets_hold_weapon = -1;
+	assets_fx_set ( -1 );
 	assets_hold_attach_weapon ( );
 	assets_skins.clear ( );
 	assets_skin_names.clear ( );

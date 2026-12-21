@@ -583,6 +583,9 @@
     <Filter Include="src\formats\vfx_eval">
       <UniqueIdentifier>{337C97F0-B4D5-47B4-BEAA-5F97EFA31186}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\browser\tools\hold_effect">
+      <UniqueIdentifier>{52D03378-B2E2-4745-A128-E29FA182844E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\browser\common\effect_load\effect_load.cpp">
@@ -1067,6 +1070,9 @@
     </ClCompile>
     <ClCompile Include="src\formats\vfx_eval\vfx_eval.cpp">
       <Filter>src\formats\vfx_eval</Filter>
+    </ClCompile>
+    <ClCompile Include="src\browser\tools\hold_effect\hold_effect.cpp">
+      <Filter>src\browser\tools\hold_effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1597,6 +1603,9 @@
     </ClInclude>
     <ClInclude Include="src\formats\vfx_eval\vfx_eval.h">
       <Filter>src\formats\vfx_eval</Filter>
+    </ClInclude>
+    <ClInclude Include="src\browser\tools\hold_effect\hold_effect.h">
+      <Filter>src\browser\tools\hold_effect</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

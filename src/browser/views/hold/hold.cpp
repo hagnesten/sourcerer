@@ -20,6 +20,87 @@ void browser::browser::assets_find_hold ( ) {
 
 }
 
+void browser::browser::assets_find_fx ( ) {
+
+	if ( assets_fx_listed != assets_archive.entries.count ( ) ) {
+
+		assets_fx_listed = assets_archive.entries.count ( );
+		assets_fx_effects.clear ( );
+
+		for ( int32_t e = 0; e < assets_archive.entries.count ( ); e++ )
+			if ( staple::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( e ) ].path.get ( ), L".vpcf_c" ) )
+				assets_fx_effects.push ( e );
+
+	}
+
+	assets_fx_matches.clear ( );
+
+	for ( int32_t k = 0; assets_fx_field.length && k < assets_fx_effects.count ( ) && assets_fx_matches.count ( ) < hold_match_limit; k++ )
+		if ( staple::contains_folded ( assets_archive.entries [ static_cast < size_t > ( assets_fx_effects [ static_cast < size_t > ( k ) ] ) ].path.get ( ), assets_fx_field.text ) )
+			assets_fx_matches.push ( assets_fx_effects [ static_cast < size_t > ( k ) ] );
+
+}
+
+void browser::browser::draw_hold_fx ( float left, float right, float& y ) {
+
+	link::painter& c = paint ( );
+	float row_h = metric::list_row;
+
+	if ( assets_fx_entry >= 0 && assets_fx_entry < assets_archive.entries.count ( ) ) {
+
+		const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( assets_fx_entry ) ].path.get ( );
+		const wchar_t* leaf = path;
+
+		for ( const wchar_t* at = path; *at; at++ )
+			leaf = *at == L'/' ? at + 1 : leaf;
+
+		c.text ( leaf, optics::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), optics::align::LEFT, right - left - assets_tool_button - 6.0f );
+
+		if ( icon_button ( make_id ( "hold_fx_drop" ), math::vec2 ( right - assets_tool_button * 0.5f, y + row_h * 0.5f ), assets_tool_button, icons::REMOVE, 10.0f, L"Take the effect off the weapon" ) )
+			assets_fx_set ( -1 );
+
+		y += row_h + 2.0f;
+
+	}
+
+	text_field ( make_id ( "hold_fx_find" ), assets_fx_field, math::rect ( left, y, right - left, metric::field ), L"Find an effect for the weapon", icons::FILTER, optics::font::UI );
+
+	if ( assets_fx_field.revision != assets_fx_revision ) {
+
+		assets_fx_revision = assets_fx_field.revision;
+		assets_find_fx ( );
+
+	}
+
+	y += metric::field + 4.0f;
+
+	for ( int32_t m = 0; m < assets_fx_matches.count ( ); m++ ) {
+
+		int32_t entry = assets_fx_matches [ static_cast < size_t > ( m ) ];
+		const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( entry ) ].path.get ( );
+		const wchar_t* leaf = path;
+		math::rect line ( left - 4.0f, y, right - left + 8.0f, hold_row_height );
+		uint64_t id = make_id ( "hold_fx_match", m );
+		widget& row = state ( id );
+
+		for ( const wchar_t* at = path; *at; at++ )
+			leaf = *at == L'/' ? at + 1 : leaf;
+
+		if ( interact ( id, line, row ) )
+			assets_fx_set ( entry );
+
+		if ( row.hover > 0.01f )
+			c.fill ( line, metric::radius, ink ( tone::HOVER ).fade ( row.hover ) );
+
+		c.text ( leaf, optics::font::SMALL, math::vec2 ( left, line.center ( ).y ), ink ( tone::INK ), optics::align::LEFT, right - left );
+		y += hold_row_height;
+
+	}
+
+	y += 4.0f;
+
+}
+
 void browser::browser::draw_hold_panel ( float left, float right, float& y ) {
 
 	if ( !assets_hold_ready ( ) )
@@ -85,6 +166,9 @@ void browser::browser::draw_hold_panel ( float left, float right, float& y ) {
 	}
 
 	y += 4.0f;
+
+	if ( assets_hold_weapon >= 0 )
+		draw_hold_fx ( left, right, y );
 
 	for ( int32_t move = 0; move < hold_move_count; move++ ) {
 

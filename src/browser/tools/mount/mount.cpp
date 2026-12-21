@@ -103,6 +103,8 @@ bool browser::browser::assets_mount ( const wchar_t* path ) {
 	formats::release_archive ( extra );
 	formats::index_archive ( assets_archive );
 	assets_archive.mounts.push ( staple::text ( path ) );
+	assets_archive.mount_parts.push ( base );
+	assets_archive.mount_parts.push ( assets_archive.part_views.count ( ) );
 	assets_hold_collected = false;
 	assets_previewed = -2;
 	assets_resort ( );

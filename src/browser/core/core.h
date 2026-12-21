@@ -618,7 +618,19 @@ namespace browser {
 
 		void assets_hold_stop ( );
 
+		bool assets_fx_set ( int32_t entry );
+
+		int32_t assets_fx_pack_effect ( int32_t weapon );
+
+		void assets_fx_collect_points ( );
+
+		bool assets_fx_build ( staple::list < float >& vertices, staple::list < int32_t >& batches );
+
+		void assets_find_fx ( );
+
 		void draw_hold_panel ( float left, float right, float& y );
+
+		void draw_hold_fx ( float left, float right, float& y );
 
 		void assets_find_hold ( );
 
@@ -655,6 +667,21 @@ namespace browser {
 		uint32_t assets_hold_weapon_revision = 0xFFFFFFFFu;
 		uint32_t assets_hold_clip_revision = 0xFFFFFFFFu;
 		bool assets_hold_collected = false;
+		int32_t assets_fx_entry = -1;
+		formats::particle_scene assets_fx_scene;
+		stage::particle_stage assets_fx_stage;
+		double assets_fx_clock = 0.0;
+		float assets_fx_carry = 0.0f;
+		uint32_t assets_fx_random = 0x2545F491u;
+		staple::list < int32_t > assets_fx_points;
+		int32_t assets_fx_points_model = -1;
+		int32_t assets_fx_points_textures = -1;
+		staple::list < int32_t > assets_fx_effects;
+		staple::list < int32_t > assets_fx_matches;
+		link::field assets_fx_field;
+		uint32_t assets_fx_revision = 0xFFFFFFFFu;
+		int32_t assets_fx_listed = -1;
+		bool assets_fx_drawn = false;
 
 		void assets_charm_swing ( staple::list < float >& packed, double elapsed );
 

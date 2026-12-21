@@ -128,6 +128,7 @@ void browser::browser::lost_device ( ) {
 	assets_skin_uploaded = -1;
 	assets_overlay_uploaded = -1;
 	assets_stage.uploaded = -1;
+	assets_fx_stage.uploaded = -1;
 
 }
 
@@ -546,6 +547,30 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		for ( int32_t i = 0; i < report.size ( ); i++ )
 			text.push ( static_cast < char > ( report.text ( ) [ i ] ) );
+
+		files::write ( target, text.data ( ), text.count ( ) );
+
+	} else if ( staple::same_text ( word, L"holdfx" ) ) {
+
+		wchar_t path [ 400 ];
+
+		line.next ( path, 400 );
+		assets_fx_set ( staple::same_text ( path, L"none" ) ? -1 : assets_find_entry ( path ) );
+
+	} else if ( staple::same_text ( word, L"fxstate" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::writer report;
+		staple::list < char > text;
+
+		line.next ( target, 400 );
+		report.add ( L"entry " ).number ( assets_fx_entry ).add ( L" systems " ).number ( assets_fx_scene.entries.count ( ) ).add ( L" points " ).number ( assets_fx_points.count ( ) ).add ( L" live " ).number ( formats::live_particles ( assets_fx_scene ) ).add ( L" time " ).fixed ( assets_fx_scene.time, 2 );
+
+		if ( assets_fx_entry >= 0 && assets_fx_entry < assets_archive.entries.count ( ) )
+			report.add ( L" path " ).add ( assets_archive.entries [ static_cast < size_t > ( assets_fx_entry ) ].path.get ( ) );
+
+		for ( int32_t i = 0; i < report.size ( ); i++ )
+			text.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
 
 		files::write ( target, text.data ( ), text.count ( ) );
 
@@ -1087,6 +1112,14 @@ void browser::browser::render_scene ( ) {
 
 	if ( assets_has_particles ) {
 
+		if ( assets_fx_drawn ) {
+
+			assets_stage.uploaded = -1;
+			assets_fx_stage.uploaded = -1;
+			assets_fx_drawn = false;
+
+		}
+
 		assets_stage.render ( assets_particles, assets_player, assets_camera, frame, ink ( tone::SUNKEN ) );
 
 		return;
@@ -1102,11 +1135,11 @@ void browser::browser::render_scene ( ) {
 		assets_textures_uploaded = -1;
 		assets_skin_uploaded = -1;
 		assets_overlay_uploaded = -1;
+		assets_fx_stage.uploaded = -1;
 
 	}
 
 	gpu->scene_show_mesh ( true );
-	gpu->particle_upload ( nullptr, 0, nullptr, 0 );
 
 	bool fresh_model = assets_model_uploaded != assets_model_revision;
 
@@ -1211,6 +1244,26 @@ void browser::browser::render_scene ( ) {
 	const model_texture* skin_source = assets_skin_source >= 0 && assets_skin_source < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( assets_skin_source ) ] : nullptr;
 
 	glowing = stage::send_illum ( *gpu, link::scene_material_slots - 1, skin_source, illum_time ) || glowing;
+
+	staple::list < float > fx_vertices;
+	staple::list < int32_t > fx_batches;
+
+	if ( assets_fx_build ( fx_vertices, fx_batches ) ) {
+
+		if ( !assets_fx_drawn ) {
+
+			assets_fx_stage.uploaded = -1;
+			assets_stage.uploaded = -1;
+			assets_fx_drawn = true;
+
+		}
+
+		assets_fx_stage.upload_textures ( );
+		glowing = true;
+
+	}
+
+	gpu->particle_upload ( fx_vertices.data ( ), fx_vertices.count ( ) / formats::particle_vertex_floats, fx_batches.data ( ), fx_batches.count ( ) / formats::particle_batch_ints );
 
 	if ( glowing )
 		redraw ( 2 );

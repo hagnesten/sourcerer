@@ -13,6 +13,7 @@ Sourcerer is a browser for Source and Source 2 game archives, written from scrat
 ## Viewers
 - Textures: every mip, separate channels, BC1-BC7, VTF (DXT, BGRA8888, RGBA16161616F, frames, cubemaps).
 - Models: Source 2 `vmdl_c` and Source 1 MDL/VVD/VTX, with LODs, body groups, material groups, skeletons and animations. Views: lit, albedo, normals, UV, clay, wireframe, overdraw, roughness, metalness.
+- Self-illuminated materials glow through their mask, tint and brightness. A material's dynamic expressions (the game's compiled expression code, such as a brightness that follows `time`) are evaluated every frame, so pulsing glows pulse.
 - Materials (`vmat_c`, VMT), particles (`vpcf_c`, played back), sounds (`vsnd_c`, WAV, MP3), KV3 and KeyValues text.
 - Any model or map exports to glTF.
 
@@ -32,6 +33,7 @@ Sourcerer is a browser for Source and Source 2 game archives, written from scrat
 
 ## Agents
 - Hand an agent any weapon, with any of its finishes.
+- Put a particle effect on the held weapon. It emits from the glowing parts of the weapon's self-illumination mask (from the whole weapon when nothing glows) and follows the hands. A weapon from a mounted VPK that also holds an effect gets that effect when the agent takes it.
 - Poses come from the game's own clips: the main-menu idles for each weapon type (look-arounds, shrugs, gun checks) and the world moves: idle, walk, run, crouch, crouch walk and jump. Every other clip (strafes, turns, ladders, in-air) is searchable.
 - Animations blend between keyframes, so they play at the display's frame rate instead of 30 fps.
 
