@@ -1022,6 +1022,16 @@ void optics::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void optics::gpu::scene_material_illum ( int32_t material, const float* values ) {
+
+	if ( material < 0 || material >= scene_material_slots )
+		return;
+
+	for ( int32_t k = 0; k < scene_illum_values; k++ )
+		scene_illum [ material ] [ k ] = values ? values [ k ] : 0.0f;
+
+}
+
 void optics::gpu::scene_holo ( const float* palette ) {
 
 	for ( int32_t i = 0; i < 32; i++ )
@@ -1495,6 +1505,8 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 	if ( shadowed )
 		light_matrix ( light, scene_bounds, scene_bounds [ 3 ], shadow_matrix );
 
+	int32_t drawn_material = -1;
+
 	auto set_constants = [ & ] ( bool textured, bool unlit, int32_t flags ) -> bool {
 
 		D3D11_MAPPED_SUBRESOURCE mapped = { };
@@ -1524,6 +1536,9 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 		for ( int32_t i = 0; i < 32; i++ )
 			constants->holo [ i / 4 ] [ i % 4 ] = scene_holo_palette [ i ];
 
+		for ( int32_t i = 0; i < scene_illum_values; i++ )
+			constants->illum [ i ] = drawn_material >= 0 && drawn_material < scene_material_slots ? scene_illum [ drawn_material ] [ i ] : 0.0f;
+
 		constants->light [ 3 ] = shadowed ? 1.0f : 0.0f;
 		constants->eye [ 3 ] = scene_floor_clear ? 0.0f : 1.0f;
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
@@ -1543,7 +1558,7 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	ID3D11ShaderResourceView* no_shadow = nullptr;
 
-	context->PSSetShaderResources ( 4, 1, &no_shadow );
+	context->PSSetShaderResources ( scene_shadow_register, 1, &no_shadow );
 
 	if ( shadowed ) {
 
@@ -1609,12 +1624,14 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 	context->PSSetSamplers ( 1, 1, &scene_shadow_sampler );
 
 	if ( shadowed )
-		context->PSSetShaderResources ( 4, 1, &scene_shadow_view );
+		context->PSSetShaderResources ( scene_shadow_register, 1, &scene_shadow_view );
 
 	auto bind_material = [ & ] ( int32_t material ) -> int32_t {
 
 		ID3D11ShaderResourceView* views [ scene_map_count ] = { };
 		int32_t flags = 0;
+
+		drawn_material = material;
 
 		if ( material >= 0 && material < scene_material_slots ) {
 
@@ -1633,6 +1650,9 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 
 		if ( !views [ 3 ] )
 			flags &= ~scene_flag_occlusion;
+
+		if ( !views [ 4 ] )
+			flags &= ~scene_flag_self_illum;
 
 		context->PSSetShaderResources ( 0, scene_map_count, views );
 
@@ -1692,7 +1712,7 @@ bool optics::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	context->OMSetRenderTargets ( 1, &none, nullptr );
 	bind_material ( -1 );
-	context->PSSetShaderResources ( 4, 1, &no_shadow );
+	context->PSSetShaderResources ( scene_shadow_register, 1, &no_shadow );
 
 	if ( scene_msaa && scene_target.texture )
 		context->ResolveSubresource ( scene_target.texture, 0, scene_msaa, 0, DXGI_FORMAT_B8G8R8A8_UNORM );

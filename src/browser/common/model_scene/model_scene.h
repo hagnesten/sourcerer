@@ -14,6 +14,14 @@ namespace stage {
 
 	constexpr int32_t model_texture_limit = 2048;
 
+	constexpr int32_t model_map_count = 4;
+
+	constexpr int32_t model_illum_map = 3;
+
+	constexpr int32_t model_illum_values = 8;
+
+	constexpr double illum_wrap_seconds = 3600.0;
+
 	struct model_texture {
 
 		staple::text material;
@@ -21,12 +29,25 @@ namespace stage {
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t format = 0;
-		model_map maps [ 3 ];
+		model_map maps [ model_map_count ];
 		int32_t flags = 0;
+		float illum [ model_illum_values ] = { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f };
+		staple::list < uint8_t > illum_brightness_code;
+		staple::list < uint8_t > illum_scale_code;
 
 	};
 
 	bool read_material ( texture_source& source, const wchar_t* material, model_texture& out );
+
+	void read_self_illum ( texture_source& source, const formats::material_info& info, model_texture& out );
+
+	bool illum_animated ( const model_texture& texture );
+
+	void illum_values ( const model_texture& texture, float time, float* out );
+
+	bool send_illum ( link::host& gpu, int32_t slot, const model_texture* texture, float time );
+
+	void send_maps ( link::host& gpu, int32_t slot, const model_texture* texture );
 
 	bool material_switch ( const formats::material_info& info, const wchar_t* name );
 

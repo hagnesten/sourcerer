@@ -295,6 +295,13 @@ void frame::bridge::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void frame::bridge::scene_material_illum ( int32_t material, const float* values ) {
+
+	if ( owner.gpu )
+		owner.gpu->scene_material_illum ( material, values );
+
+}
+
 void frame::bridge::scene_stage ( bool floor, const float* center, float half, optics::color tint, bool transparent ) {
 
 	if ( owner.gpu )

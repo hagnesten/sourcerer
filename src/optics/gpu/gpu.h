@@ -46,7 +46,11 @@ namespace optics {
 
 	constexpr int32_t scene_material_slots = 1024;
 
-	constexpr int32_t scene_map_count = 4;
+	constexpr int32_t scene_map_count = 5;
+
+	constexpr int32_t scene_shadow_register = scene_map_count;
+
+	constexpr int32_t scene_illum_values = 8;
 
 	constexpr int32_t scene_texture_slots = scene_material_slots * scene_map_count;
 
@@ -65,6 +69,8 @@ namespace optics {
 	constexpr int32_t scene_flag_alpha_test = 64;
 
 	constexpr int32_t scene_flag_ground = 256;
+
+	constexpr int32_t scene_flag_self_illum = 1024;
 
 	constexpr uint32_t scene_msaa_samples = 4;
 
@@ -165,6 +171,8 @@ namespace optics {
 		void scene_mode ( scene_view mode );
 
 		void scene_material_flags ( int32_t material, int32_t flags );
+
+		void scene_material_illum ( int32_t material, const float* values );
 
 		void scene_shadow_bounds ( const float* center, float radius, bool enabled );
 
@@ -311,6 +319,7 @@ namespace optics {
 		ID3D11DepthStencilState* particle_depth = nullptr;
 		float scene_bounds [ 4 ] = { };
 		int32_t scene_flags [ scene_material_slots ] = { };
+		float scene_illum [ scene_material_slots ] [ scene_illum_values ] = { };
 		ID3D11SamplerState* scene_sampler = nullptr;
 		surface scene_target;
 		int32_t scene_index_count = 0;
@@ -359,6 +368,7 @@ namespace optics {
 		float shadow [ 16 ];
 		float floor [ 4 ];
 		float holo [ 8 ] [ 4 ];
+		float illum [ scene_illum_values ];
 
 	};
 

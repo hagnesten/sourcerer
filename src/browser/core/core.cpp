@@ -549,6 +549,33 @@ bool browser::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		files::write ( target, text.data ( ), text.count ( ) );
 
+	} else if ( staple::same_text ( word, L"illumstate" ) ) {
+
+		wchar_t target [ 400 ];
+		staple::writer report;
+		staple::list < char > text;
+
+		line.next ( target, 400 );
+
+		for ( const model_texture& item : assets_model_textures ) {
+
+			if ( !( item.flags & link::scene_flag_self_illum ) && item.illum_brightness_code.empty ( ) )
+				continue;
+
+			float early [ stage::model_illum_values ] = { };
+			float late [ stage::model_illum_values ] = { };
+
+			stage::illum_values ( item, 0.0f, early );
+			stage::illum_values ( item, 0.65f, late );
+			report.add ( item.material.get ( ) ).add ( L" flags " ).number ( item.flags ).add ( L" mask " ).number ( item.maps [ stage::model_illum_map ].width ).add ( L" brightness code " ).number ( item.illum_brightness_code.count ( ) ).add ( L" scale code " ).number ( item.illum_scale_code.count ( ) ).add ( L" animated " ).number ( stage::illum_animated ( item ) ? 1 : 0 ).add ( L" tint " ).fixed ( early [ 0 ], 2 ).add ( L" " ).fixed ( early [ 1 ], 2 ).add ( L" " ).fixed ( early [ 2 ], 2 ).add ( L" albedo " ).fixed ( early [ 3 ], 2 ).add ( L" brightness " ).fixed ( early [ 4 ], 2 ).add ( L" to " ).fixed ( late [ 4 ], 2 ).add ( L" scale " ).fixed ( early [ 5 ], 2 ).add ( L" to " ).fixed ( late [ 5 ], 2 ).add ( L"\r\n" );
+
+		}
+
+		for ( int32_t i = 0; i < report.size ( ); i++ )
+			text.push ( static_cast < char > ( report.text ( ) [ i ] < 128 ? report.text ( ) [ i ] : '?' ) );
+
+		files::write ( target, text.data ( ), text.count ( ) );
+
 	} else if ( staple::same_text ( word, L"relaxed" ) ) {
 
 		assets_hold_relaxed = !assets_hold_relaxed;
@@ -1131,17 +1158,7 @@ void browser::browser::render_scene ( ) {
 			else
 				gpu->scene_texture ( base_slot, nullptr, 0, 0, 0 );
 
-			for ( int32_t m = 0; m < 3; m++ ) {
-
-				const model_map* map = item ? &item->maps [ m ] : nullptr;
-
-				if ( map && !map->pixels.empty ( ) )
-					gpu->scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
-				else
-					gpu->scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
-
-			}
-
+			stage::send_maps ( *gpu, slot, item );
 			gpu->scene_material_flags ( slot, item ? item->flags : 0 );
 
 		}
@@ -1166,15 +1183,8 @@ void browser::browser::render_scene ( ) {
 			if ( !source && !assets_paint_folder.empty ( ) && staple::contains_folded ( item.material.get ( ), assets_paint_folder.get ( ) ) )
 				source = &item;
 
-		for ( int32_t m = 0; m < 3; m++ ) {
-
-			if ( source && !source->maps [ m ].pixels.empty ( ) )
-				gpu->scene_texture ( skin_slot + 1 + m, source->maps [ m ].pixels.data ( ), source->maps [ m ].width, source->maps [ m ].height, source->maps [ m ].format );
-			else
-				gpu->scene_texture ( skin_slot + 1 + m, nullptr, 0, 0, 0 );
-
-		}
-
+		stage::send_maps ( *gpu, link::scene_material_slots - 1, source );
+		assets_skin_source = source ? static_cast < int32_t > ( source - assets_model_textures.data ( ) ) : -1;
 		gpu->scene_material_flags ( link::scene_material_slots - 1, ( source ? source->flags : 0 ) | ( assets_sticker_fx ? link::scene_flag_sticker_effects : 0 ) );
 		gpu->scene_holo ( assets_holo_palette );
 		assets_skin_uploaded = assets_skin_revision;
@@ -1190,6 +1200,20 @@ void browser::browser::render_scene ( ) {
 		assets_overlay_uploaded = assets_overlay_revision;
 
 	}
+
+	float illum_time = static_cast < float > ( clock - static_cast < double > ( static_cast < int64_t > ( clock / stage::illum_wrap_seconds ) ) * stage::illum_wrap_seconds );
+	int32_t illum_last = staple::min ( assets_model_textures.count ( ), link::scene_material_slots - 1 );
+	bool glowing = false;
+
+	for ( int32_t slot = 0; slot < illum_last; slot++ )
+		glowing = stage::send_illum ( *gpu, slot, &assets_model_textures [ static_cast < size_t > ( slot ) ], illum_time ) || glowing;
+
+	const model_texture* skin_source = assets_skin_source >= 0 && assets_skin_source < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( assets_skin_source ) ] : nullptr;
+
+	glowing = stage::send_illum ( *gpu, link::scene_material_slots - 1, skin_source, illum_time ) || glowing;
+
+	if ( glowing )
+		redraw ( 2 );
 
 	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
 

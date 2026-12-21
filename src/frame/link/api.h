@@ -13,7 +13,7 @@ namespace link {
 
 	constexpr int32_t scene_material_slots = 1024;
 
-	constexpr int32_t scene_map_count = 4;
+	constexpr int32_t scene_map_count = 5;
 
 	constexpr int32_t scene_flag_normal = 1;
 
@@ -32,6 +32,8 @@ namespace link {
 	constexpr int32_t scene_flag_additive = 128;
 
 	constexpr int32_t scene_flag_sticker_effects = 512;
+
+	constexpr int32_t scene_flag_self_illum = 1024;
 
 	enum class tone : int32_t {
 
@@ -331,6 +333,8 @@ namespace link {
 		virtual void scene_mode ( scene_view mode ) = 0;
 
 		virtual void scene_material_flags ( int32_t material, int32_t flags ) = 0;
+
+		virtual void scene_material_illum ( int32_t material, const float* values ) = 0;
 
 		virtual void scene_shadow_bounds ( const float* center, float radius, bool enabled ) = 0;
 

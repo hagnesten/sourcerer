@@ -1,5 +1,6 @@
 #include "browser/common/model_scene/model_scene.h"
 #include "formats/vmat/vmat.h"
+#include "formats/vfx_eval/vfx_eval.h"
 #include "staple/strings/strings.h"
 #include "staple/writer/writer.h"
 #include "staple/math/math.h"
@@ -19,6 +20,113 @@ bool stage::material_cutout ( const formats::material_info& info ) {
 	const wchar_t* shader = info.shader.get ( );
 
 	return material_switch ( info, L"F_ALPHA_TEST" ) || material_switch ( info, L"F_TRANSLUCENT" ) || material_switch ( info, L"F_OVERLAY" ) || staple::contains_folded ( shader, L"overlay" ) || staple::contains_folded ( shader, L"decal" ) || staple::contains_folded ( shader, L"foliage" );
+
+}
+
+void stage::read_self_illum ( texture_source& source, const formats::material_info& info, model_texture& out ) {
+
+	if ( !material_switch ( info, L"F_SELF_ILLUM" ) )
+		return;
+
+	for ( const formats::material_param& param : info.params ) {
+
+		const wchar_t* name = param.name.get ( );
+		float numbers [ 4 ] = { };
+		int32_t count = param.kind == formats::material_param_texture ? 0 : staple::parse_reals ( param.value.get ( ), numbers, 4 );
+
+		if ( param.kind == formats::material_param_texture && staple::same_text ( name, L"g_tSelfIllumMask" ) ) {
+
+			if ( source.read_map ( param.value.get ( ), out.maps [ model_illum_map ] ) )
+				out.flags |= link::scene_flag_self_illum;
+
+		} else if ( staple::same_text ( name, L"g_vSelfIllumTint" ) && count >= 3 ) {
+
+			for ( int32_t k = 0; k < 3; k++ )
+				out.illum [ k ] = numbers [ k ];
+
+		} else if ( staple::same_text ( name, L"g_flSelfIllumAlbedoFactor" ) && count >= 1 )
+			out.illum [ 3 ] = numbers [ 0 ];
+		else if ( staple::same_text ( name, L"g_flSelfIllumBrightness" ) && count >= 1 )
+			out.illum [ 4 ] = numbers [ 0 ];
+		else if ( staple::same_text ( name, L"g_flSelfIllumScale" ) && count >= 1 )
+			out.illum [ 5 ] = numbers [ 0 ];
+		else if ( staple::same_text ( name, L"g_vSelfIllumScrollSpeed" ) && count >= 2 ) {
+
+			out.illum [ 6 ] = numbers [ 0 ];
+			out.illum [ 7 ] = numbers [ 1 ];
+
+		}
+
+	}
+
+	for ( const formats::material_dynamic& dynamic : info.dynamics ) {
+
+		if ( staple::same_text ( dynamic.name.get ( ), L"g_flSelfIllumBrightness" ) )
+			out.illum_brightness_code = dynamic.code;
+		else if ( staple::same_text ( dynamic.name.get ( ), L"g_flSelfIllumScale" ) )
+			out.illum_scale_code = dynamic.code;
+
+	}
+
+}
+
+bool stage::illum_animated ( const model_texture& texture ) {
+
+	return ( texture.flags & link::scene_flag_self_illum ) && ( !texture.illum_brightness_code.empty ( ) || !texture.illum_scale_code.empty ( ) || texture.illum [ 6 ] != 0.0f || texture.illum [ 7 ] != 0.0f );
+
+}
+
+void stage::illum_values ( const model_texture& texture, float time, float* out ) {
+
+	for ( int32_t k = 0; k < model_illum_values; k++ )
+		out [ k ] = texture.illum [ k ];
+
+	float value = 0.0f;
+
+	if ( !texture.illum_brightness_code.empty ( ) && formats::vfx_evaluate ( texture.illum_brightness_code.data ( ), texture.illum_brightness_code.count ( ), time, value ) )
+		out [ 4 ] = value;
+
+	if ( !texture.illum_scale_code.empty ( ) && formats::vfx_evaluate ( texture.illum_scale_code.data ( ), texture.illum_scale_code.count ( ), time, value ) )
+		out [ 5 ] = value;
+
+	out [ 6 ] *= time;
+	out [ 7 ] *= time;
+
+}
+
+bool stage::send_illum ( link::host& gpu, int32_t slot, const model_texture* texture, float time ) {
+
+	float values [ model_illum_values ] = { };
+
+	if ( !texture || !( texture->flags & link::scene_flag_self_illum ) ) {
+
+		gpu.scene_material_illum ( slot, values );
+
+		return false;
+
+	}
+
+	illum_values ( *texture, time, values );
+	gpu.scene_material_illum ( slot, values );
+
+	return illum_animated ( *texture );
+
+}
+
+void stage::send_maps ( link::host& gpu, int32_t slot, const model_texture* texture ) {
+
+	int32_t base_slot = slot * link::scene_map_count;
+
+	for ( int32_t m = 0; m < model_map_count; m++ ) {
+
+		const model_map* map = texture ? &texture->maps [ m ] : nullptr;
+
+		if ( map && !map->pixels.empty ( ) )
+			gpu.scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
+		else
+			gpu.scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
+
+	}
 
 }
 
@@ -83,6 +191,8 @@ bool stage::read_material ( texture_source& source, const wchar_t* material, mod
 			}
 
 		}
+
+		read_self_illum ( source, info, out );
 
 	}
 
@@ -373,18 +483,9 @@ void stage::model_scene::render ( link::host& gpu, const void* owner, const form
 			else
 				gpu.scene_texture ( base_slot, nullptr, 0, 0, 0 );
 
-			for ( int32_t m = 0; m < 3; m++ ) {
-
-				const model_map* map = item ? &item->maps [ m ] : nullptr;
-
-				if ( map && !map->pixels.empty ( ) )
-					gpu.scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
-				else
-					gpu.scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
-
-			}
-
+			send_maps ( gpu, slot, item );
 			gpu.scene_material_flags ( slot, item ? item->flags : 0 );
+			send_illum ( gpu, slot, item, 0.0f );
 
 		}
 

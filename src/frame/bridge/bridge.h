@@ -99,6 +99,8 @@ namespace frame {
 
 		void scene_material_flags ( int32_t material, int32_t flags ) override;
 
+		void scene_material_illum ( int32_t material, const float* values ) override;
+
 		void scene_shadow_bounds ( const float* center, float radius, bool enabled ) override;
 
 		void scene_stage ( bool floor, const float* center, float half, optics::color tint, bool transparent ) override;

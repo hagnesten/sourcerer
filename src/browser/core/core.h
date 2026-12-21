@@ -508,6 +508,7 @@ namespace browser {
 		staple::list < model_texture > assets_model_textures;
 		int32_t assets_textures_revision = 0;
 		int32_t assets_textures_uploaded = -1;
+		int32_t assets_skin_source = -1;
 		int32_t assets_model_lod = 0;
 		uint64_t assets_model_groups = ~0ull;
 		int32_t assets_material_group = 0;

@@ -7,6 +7,8 @@ cbuffer scene : register ( b0 ) {
 	row_major float4x4 shadow_projection;
 	float4 floor_tint;
 	float4 holo_palette [ 8 ];
+	float4 illum_tint;
+	float4 illum_params;
 
 };
 
@@ -28,6 +30,7 @@ static const int FLAG_ROUGH_ONLY = 32;
 static const int FLAG_ALPHA_TEST = 64;
 static const int FLAG_GROUND = 256;
 static const int FLAG_STICKER_EFFECTS = 512;
+static const int FLAG_SELF_ILLUM = 1024;
 static const float STICKER_EFFECT_SPLIT = 0.5;
 static const float STICKER_EFFECT_SPAN = 0.45;
 
@@ -37,7 +40,8 @@ Texture2D color_texture : register ( t0 );
 Texture2D normal_texture : register ( t1 );
 Texture2D material_texture : register ( t2 );
 Texture2D occlusion_texture : register ( t3 );
-Texture2D shadow_texture : register ( t4 );
+Texture2D illum_texture : register ( t4 );
+Texture2D shadow_texture : register ( t5 );
 SamplerState wrap_sampler : register ( s0 );
 SamplerComparisonState shadow_sampler : register ( s1 );
 
@@ -288,6 +292,15 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 	float3 ambient_specular = sky_light ( reflected, roughness ) * ( f0 * scale_bias.x + scale_bias.y );
 
 	color += ( ambient_diffuse * 0.55 + ambient_specular * 0.8 ) * occlusion;
+
+	if ( textured && ( flags & FLAG_SELF_ILLUM ) ) {
+
+		float mask = illum_texture.Sample ( wrap_sampler, input.uv + illum_params.zw ).r;
+		float3 source = lerp ( float3 ( 1.0, 1.0, 1.0 ), albedo, illum_tint.w ) * illum_tint.rgb;
+
+		color += source * mask * illum_params.x * illum_params.y;
+
+	}
 
 	return float4 ( tone_map ( color ), 1.0 );
 
