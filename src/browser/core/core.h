@@ -636,6 +636,7 @@ namespace browser {
 		int32_t assets_hold_move = -1;
 		int32_t assets_hold_weapon = -1;
 		int32_t assets_hold_bone = -1;
+		float assets_hold_bind [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 		int32_t assets_hold_hand = -1;
 		int32_t assets_hold_vertex_start = -1;
 		int32_t assets_hold_index_start = -1;

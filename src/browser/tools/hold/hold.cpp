@@ -436,13 +436,22 @@ void browser::browser::assets_hold_attach_weapon ( ) {
 	if ( !formats::extract_asset ( assets_archive, assets_hold_weapon, bytes ) || !formats::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), weapon, problem ) )
 		return;
 
+	int32_t root = weapon.bones.empty ( ) ? -1 : 0;
+
+	for ( int32_t b = 0; b < weapon.bones.count ( ); b++ )
+		if ( staple::same_text ( weapon.bones [ static_cast < size_t > ( b ) ].name.get ( ), L"weapon_offset" ) )
+			root = b;
+
+	for ( int32_t k = 0; k < 16; k++ )
+		assets_hold_bind [ k ] = root >= 0 ? weapon.bones [ static_cast < size_t > ( root ) ].world [ k ] : ( k % 5 == 0 ? 1.0f : 0.0f );
+
 	formats::model_bone& held = assets_model.bones.emplace ( );
 
 	held.name.set ( L"held_weapon" );
 	held.parent = -1;
 
 	for ( int32_t k = 0; k < 16; k++ )
-		held.world [ k ] = k % 5 == 0 ? 1.0f : 0.0f;
+		held.world [ k ] = assets_hold_bind [ k ];
 
 	assets_hold_bone = assets_model.bones.count ( ) - 1;
 
