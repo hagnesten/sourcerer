@@ -22,6 +22,8 @@ namespace stage {
 
 	constexpr double illum_wrap_seconds = 3600.0;
 
+	constexpr int32_t illum_sample_edge = 256;
+
 	struct model_texture {
 
 		staple::text material;
@@ -34,6 +36,9 @@ namespace stage {
 		float illum [ model_illum_values ] = { 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f };
 		staple::list < uint8_t > illum_brightness_code;
 		staple::list < uint8_t > illum_scale_code;
+		staple::list < uint8_t > illum_sample;
+		int32_t illum_sample_width = 0;
+		int32_t illum_sample_height = 0;
 
 	};
 
@@ -46,6 +51,10 @@ namespace stage {
 	void illum_values ( const model_texture& texture, float time, float* out );
 
 	bool send_illum ( link::host& gpu, int32_t slot, const model_texture* texture, float time );
+
+	void read_illum_sample ( texture_source& source, const wchar_t* texture, model_texture& out );
+
+	float illum_mask_at ( const model_texture& texture, float u, float v );
 
 	void send_maps ( link::host& gpu, int32_t slot, const model_texture* texture );
 

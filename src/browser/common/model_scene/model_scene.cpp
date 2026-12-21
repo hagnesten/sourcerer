@@ -36,8 +36,12 @@ void stage::read_self_illum ( texture_source& source, const formats::material_in
 
 		if ( param.kind == formats::material_param_texture && staple::same_text ( name, L"g_tSelfIllumMask" ) ) {
 
-			if ( source.read_map ( param.value.get ( ), out.maps [ model_illum_map ] ) )
+			if ( source.read_map ( param.value.get ( ), out.maps [ model_illum_map ] ) ) {
+
 				out.flags |= link::scene_flag_self_illum;
+				read_illum_sample ( source, param.value.get ( ), out );
+
+			}
 
 		} else if ( staple::same_text ( name, L"g_vSelfIllumTint" ) && count >= 3 ) {
 
@@ -67,6 +71,53 @@ void stage::read_self_illum ( texture_source& source, const formats::material_in
 			out.illum_scale_code = dynamic.code;
 
 	}
+
+}
+
+void stage::read_illum_sample ( texture_source& source, const wchar_t* texture, model_texture& out ) {
+
+	staple::list < uint8_t > bytes;
+	formats::vtex_layout layout;
+	formats::texture_image image;
+	staple::text problem;
+
+	out.illum_sample.clear ( );
+	out.illum_sample_width = 0;
+	out.illum_sample_height = 0;
+
+	if ( !source.read_bytes ( staple::writer ( ).add ( texture ).add ( staple::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) || !formats::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+		return;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.info.mips && formats::vtex_level_width ( layout, mip ) > illum_sample_edge )
+		mip++;
+
+	if ( !formats::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) || image.hdr || image.rgba.count ( ) < image.width * image.height * 4 )
+		return;
+
+	out.illum_sample.resize ( static_cast < size_t > ( image.width ) * static_cast < size_t > ( image.height ) );
+
+	for ( int32_t i = 0; i < image.width * image.height; i++ )
+		out.illum_sample [ static_cast < size_t > ( i ) ] = image.rgba [ static_cast < size_t > ( i ) * 4 ];
+
+	out.illum_sample_width = image.width;
+	out.illum_sample_height = image.height;
+
+}
+
+float stage::illum_mask_at ( const model_texture& texture, float u, float v ) {
+
+	if ( texture.illum_sample.empty ( ) || texture.illum_sample_width <= 0 || texture.illum_sample_height <= 0 )
+		return 0.0f;
+
+	u -= math::floor ( u );
+	v -= math::floor ( v );
+
+	int32_t x = staple::min ( static_cast < int32_t > ( u * static_cast < float > ( texture.illum_sample_width ) ), texture.illum_sample_width - 1 );
+	int32_t y = staple::min ( static_cast < int32_t > ( v * static_cast < float > ( texture.illum_sample_height ) ), texture.illum_sample_height - 1 );
+
+	return static_cast < float > ( texture.illum_sample [ static_cast < size_t > ( y ) * static_cast < size_t > ( texture.illum_sample_width ) + static_cast < size_t > ( x ) ] ) / 255.0f;
 
 }
 
